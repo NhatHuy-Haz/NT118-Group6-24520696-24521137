@@ -2,7 +2,7 @@ require('dotenv').config({ path: require('path').resolve(__dirname, '.env') });
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-
+const path = require('path');
 const weakSecrets = ['JWT_SECRET', 'OTP_SECRET'].filter(
   (name) => !process.env[name] || Buffer.byteLength(process.env[name], 'utf8') < 32
 );
@@ -26,7 +26,7 @@ app.use('/v1', v1);
 
 app.use(notFound);
 app.use(errorHandler);
-
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err));
 process.on('uncaughtException', (err) => console.error('Uncaught exception:', err));
 

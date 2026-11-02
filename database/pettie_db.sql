@@ -1,4 +1,5 @@
 -- 1. Định nghĩa các kiểu ENUM (Bạn có thể thêm bớt giá trị tùy theo nhu cầu thực tế)
+SET search_path TO public;
 CREATE TYPE auth_provider_enum AS ENUM ('email', 'google', 'facebook');
 CREATE TYPE gender_enum AS ENUM ('male', 'female', 'other');
 
@@ -22,3 +23,16 @@ CREATE TABLE users (
 -- 3. Tạo các chỉ mục (Indexes)
 CREATE UNIQUE INDEX uq_users_email ON users (lower(email));
 CREATE UNIQUE INDEX uq_users_provider ON users (auth_provider, provider_user_id);
+
+CREATE TABLE otps (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(255) NOT NULL,
+    code_hash VARCHAR(255) NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    is_used BOOLEAN NOT NULL DEFAULT false,
+    attempt_count SMALLINT NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 5. Tạo chỉ mục (Index) cho bảng otps
+CREATE INDEX idx_otps_lookup ON otps (lower(email), created_at);

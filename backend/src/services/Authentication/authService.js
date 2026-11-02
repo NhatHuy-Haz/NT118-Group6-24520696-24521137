@@ -6,7 +6,6 @@ const pool = require('../../config/db');
 const AppError = require('../../utils/AppErorr');
 const { createAndSendOtp, verifyOtp } = require('../Mail/otpService');
 
-const googleClient = new OAuth2Client();
 const resetTokenError = () =>
   new AppError(400, 'Phiên đặt lại mật khẩu đã hết hạn', 'RESET_TOKEN_INVALID');
 
@@ -202,7 +201,5 @@ async function loginWithFirebase({ id_token }) {
   }
   return { token: signAccessToken(user.id), user: toPublicUser(user) };
 }
-
-
 
 module.exports = { register, login, sendOtp, verifyOtpCode, resetPassword, loginWithFirebase };
