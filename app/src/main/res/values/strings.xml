@@ -24,6 +24,7 @@
     <string name="otp_subtitle">We\'ve sent a 4-digit code to your email. Please enter it below to confirm your identity.</string>
     <string name="newpwd_title">New password</string>
     <string name="newpwd_subtitle">Please create a new password that is at least 8 characters long and contains a mix of characters.</string>
+
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>
