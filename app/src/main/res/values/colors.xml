@@ -8,4 +8,6 @@
     <color name="brand_primary">#FF4599C4</color>
     <color name="brand_secondary">#FFA8D5EA</color>
     <color name="stroke_muted">#FFE2E8F0</color>
+    <color name="bg_button">#FFE8F2FC</color>
+    <color name="bg_button_out">#CCDC2626</color>
 </resources>

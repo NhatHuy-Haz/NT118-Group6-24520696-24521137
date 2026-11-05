@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/startup">
+
+    <!-- Startup -->
+    <fragment
+        android:id="@+id/startup"
+        android:name="com.example.nt118_group6_24520696_24521137.startup"
+        tools:layout="@layout/fragment_startup">
+        <action
+            android:id="@+id/action_startup_to_onboarding_one"
+            app:destination="@id/startup_onboarding_one" />
+    </fragment>
+
+    <!-- Onboarding One -->
+    <fragment
+        android:id="@+id/startup_onboarding_one"
+        android:name="com.example.nt118_group6_24520696_24521137.startup_onboarding_one"
+        tools:layout="@layout/fragment_startup_onboarding_one">
+        <action
+            android:id="@+id/action_onboarding_one_to_two"
+            app:destination="@id/startup_onboarding_two" />
+        <action
+            android:id="@+id/action_onboarding_one_to_login"
+            app:destination="@id/auth_login" />
+    </fragment>
+
+    <!-- Onboarding Two -->
+    <fragment
+        android:id="@+id/startup_onboarding_two"
+        android:name="com.example.nt118_group6_24520696_24521137.startup_onboarding_two"
+        tools:layout="@layout/fragment_startup_onboarding_two">
+        <action
+            android:id="@+id/action_onboarding_two_to_three"
+            app:destination="@id/startup_onboarding_three" />
+        <action
+            android:id="@+id/action_onboarding_two_to_login"
+            app:destination="@id/auth_login" />
+    </fragment>
+
+    <!-- Onboarding Three -->
+    <fragment
+        android:id="@+id/startup_onboarding_three"
+        android:name="com.example.nt118_group6_24520696_24521137.startup_onboarding_three"
+        tools:layout="@layout/fragment_startup_onboarding_three">
+        <action
+            android:id="@+id/action_onboarding_three_to_login"
+            app:destination="@id/auth_login" />
+    </fragment>
+
+    <!-- LOGIN FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_login"
+        android:name="com.example.nt118_group6_24520696_24521137.auth_login"
+        android:label="auth_login"
+        tools:layout="@layout/fragment_auth_login">
+
+        <action
+            android:id="@+id/action_auth_login_to_auth_signup"
+            app:destination="@id/auth_signup" />
+
+        <action
+            android:id="@+id/action_auth_login_to_auth_forgot_pwd"
+            app:destination="@id/auth_forgot_pwd" />
+
+        <action
+            android:id="@+id/action_auth_login_to_home"
+            app:destination="@id/home"
+            app:popUpTo="@id/auth_login"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- SIGNUP FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_signup"
+        android:name="com.example.nt118_group6_24520696_24521137.auth_signup"
+        android:label="auth_signup"
+        tools:layout="@layout/fragment_auth_signup" />
+
+    <!-- FORGOT PASSWORD FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_forgot_pwd"
+        android:name="com.example.nt118_group6_24520696_24521137.auth_forgot_pwd"
+        android:label="auth_forgot_pwd"
+        tools:layout="@layout/fragment_auth_forgot_pwd">
+
+        <action
+            android:id="@+id/action_auth_forgot_pwd_to_auth_otp"
+            app:destination="@id/auth_otp" />
+    </fragment>
+
+    <!-- OTP FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_otp"
+        android:name="com.example.nt118_group6_24520696_24521137.auth_otp"
+        android:label="auth_otp"
+        tools:layout="@layout/fragment_auth_otp">
+
+        <action
+            android:id="@+id/action_auth_otp_to_auth_new_pwd"
+            app:destination="@id/auth_new_pwd" />
+    </fragment>
+
+    <!-- NEW PASSWORD FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_new_pwd"
+        android:name="com.example.nt118_group6_24520696_24521137.auth_new_pwd"
+        android:label="auth_new_pwd"
+        tools:layout="@layout/fragment_auth_new_pwd">
+
+        <action
+            android:id="@+id/action_auth_new_pwd_to_auth_login"
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/auth_login"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- HOME FRAGMENT -->
+    <fragment
+        android:id="@+id/home"
+        android:name="com.example.nt118_group6_24520696_24521137.home"
+        android:label="home"
+        tools:layout="@layout/fragment_home" />
+
+    <!-- Profile User Fragment -->
+    <fragment
+        android:id="@+id/profile_user"
+        android:name="com.example.nt118_group6_24520696_24521137.profile_user"
+        android:label="profile_user"
+        tools:layout="@layout/fragment_profile_user">
+
+        <action
+            android:id="@+id/action_profile_user_to_profile_user_edit"
+            app:destination="@id/profile_user_edit" />
+
+        <action
+            android:id="@+id/action_profile_user_to_profile_pet"
+            app:destination="@id/profile_pet" />
+
+        <action
+            android:id="@+id/action_profile_user_to_auth_login"
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Profile User Edit Fragment -->
+    <fragment
+        android:id="@+id/profile_user_edit"
+        android:name="com.example.nt118_group6_24520696_24521137.profile_user_edit"
+        android:label="profile_user_edit"
+        tools:layout="@layout/fragment_profile_user_edit" />
+
+    <!-- Profile Pet List Fragment -->
+    <fragment
+        android:id="@+id/profile_pet"
+        android:name="com.example.nt118_group6_24520696_24521137.profile_pet"
+        android:label="profile_pet"
+        tools:layout="@layout/fragment_profile_pet">
+
+        <action
+            android:id="@+id/action_profile_pet_to_profile_pet_add"
+            app:destination="@id/profile_pet_add" />
+
+        <action
+            android:id="@+id/action_profile_pet_to_profile_pet_detail"
+            app:destination="@id/profile_pet_edit" />
+    </fragment>
+
+    <!-- Profile Pet Detail Fragment (Sử dụng class profile_pet_edit) -->
+    <fragment
+        android:id="@+id/profile_pet_edit"
+        android:name="com.example.nt118_group6_24520696_24521137.profile_pet_edit"
+        android:label="profile_pet_detail"
+        tools:layout="@layout/fragment_profile_pet_edit">
+
+        <action
+            android:id="@+id/action_profile_pet_detail_to_profile_pet_edit_detail"
+            app:destination="@id/profile_pet_edit_detail" />
+    </fragment>
+
+    <!-- Profile Pet Edit Detail Fragment  -->
+    <fragment
+        android:id="@+id/profile_pet_edit_detail"
+        android:name="com.example.nt118_group6_24520696_24521137.profile_pet_edit_detail"
+        android:label="profile_pet_edit_detail"
+        tools:layout="@layout/fragment_profile_pet_edit_detail" />
+
+    <!-- Profile Pet Add Fragment  -->
+    <fragment
+        android:id="@+id/profile_pet_add"
+        android:name="com.example.nt118_group6_24520696_24521137.profile_pet_add"
+        android:label="profile_pet_add"
+        tools:layout="@layout/fragment_profile_pet_add" />
+
+</navigation>
