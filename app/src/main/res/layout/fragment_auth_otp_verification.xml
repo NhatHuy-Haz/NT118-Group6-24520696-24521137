@@ -139,7 +139,7 @@
                     android:layout_height="64dp"
                     android:layout_weight="1"
                     app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/txt_secondary"
                     app:strokeWidth="1dp">
@@ -157,7 +157,7 @@
                         android:fontFamily="@font/figtree"
                         android:textFontWeight="800"
                         android:textColor="@color/txt_primary"
-                        android:textSize="24sp"
+                        android:textSize="22sp"
                         android:importantForAutofill="no"
                         android:selectAllOnFocus="true" />
 
@@ -168,9 +168,9 @@
                     android:layout_width="0dp"
                     android:layout_height="64dp"
                     android:layout_weight="1"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="8dp"
                     app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/txt_secondary"
                     app:strokeWidth="1dp">
@@ -188,7 +188,7 @@
                         android:fontFamily="@font/figtree"
                         android:textFontWeight="800"
                         android:textColor="@color/txt_primary"
-                        android:textSize="24sp"
+                        android:textSize="22sp"
                         android:importantForAutofill="no"
                         android:selectAllOnFocus="true" />
 
@@ -199,9 +199,9 @@
                     android:layout_width="0dp"
                     android:layout_height="64dp"
                     android:layout_weight="1"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="8dp"
                     app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/txt_secondary"
                     app:strokeWidth="1dp">
@@ -219,7 +219,7 @@
                         android:fontFamily="@font/figtree"
                         android:textFontWeight="800"
                         android:textColor="@color/txt_primary"
-                        android:textSize="24sp"
+                        android:textSize="22sp"
                         android:importantForAutofill="no"
                         android:selectAllOnFocus="true" />
 
@@ -230,9 +230,9 @@
                     android:layout_width="0dp"
                     android:layout_height="64dp"
                     android:layout_weight="1"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="8dp"
                     app:cardBackgroundColor="@color/white"
-                    app:cardCornerRadius="16dp"
+                    app:cardCornerRadius="14dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/txt_secondary"
                     app:strokeWidth="1dp">
@@ -250,7 +250,69 @@
                         android:fontFamily="@font/figtree"
                         android:textFontWeight="800"
                         android:textColor="@color/txt_primary"
-                        android:textSize="24sp"
+                        android:textSize="22sp"
+                        android:importantForAutofill="no"
+                        android:selectAllOnFocus="true" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_otp5"
+                    android:layout_width="0dp"
+                    android:layout_height="64dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/txt_secondary"
+                    app:strokeWidth="1dp">
+
+                    <EditText
+                        android:id="@+id/et_otp5"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@android:color/transparent"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:digits="0123456789"
+                        android:maxLength="1"
+                        android:singleLine="true"
+                        android:fontFamily="@font/figtree"
+                        android:textFontWeight="800"
+                        android:textColor="@color/txt_primary"
+                        android:textSize="22sp"
+                        android:importantForAutofill="no"
+                        android:selectAllOnFocus="true" />
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_otp6"
+                    android:layout_width="0dp"
+                    android:layout_height="64dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/txt_secondary"
+                    app:strokeWidth="1dp">
+
+                    <EditText
+                        android:id="@+id/et_otp6"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@android:color/transparent"
+                        android:gravity="center"
+                        android:inputType="number"
+                        android:digits="0123456789"
+                        android:maxLength="1"
+                        android:singleLine="true"
+                        android:fontFamily="@font/figtree"
+                        android:textFontWeight="800"
+                        android:textColor="@color/txt_primary"
+                        android:textSize="22sp"
                         android:importantForAutofill="no"
                         android:selectAllOnFocus="true" />
 

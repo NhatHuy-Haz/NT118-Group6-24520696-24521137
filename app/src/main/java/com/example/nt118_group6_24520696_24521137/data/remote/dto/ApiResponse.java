@@ -13,6 +13,9 @@ public class ApiResponse<T> {
     @SerializedName("data")
     private T data;
 
+    @SerializedName("error")
+    private ApiError error;
+
     public boolean isSuccess() {
         return success;
     }
@@ -23,5 +26,25 @@ public class ApiResponse<T> {
 
     public T getData() {
         return data;
+    }
+
+    public ApiError getError() {
+        return error;
+    }
+
+    public static class ApiError {
+        @SerializedName("code")
+        private String code;
+
+        @SerializedName("message")
+        private String message;
+
+        public String getCode() {
+            return code;
+        }
+
+        public String getMessage() {
+            return message;
+        }
     }
 }

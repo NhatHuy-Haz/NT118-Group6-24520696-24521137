@@ -2,10 +2,14 @@ package com.example.nt118_group6_24520696_24521137;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.text.TextUtils;
+import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -13,18 +17,28 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
+
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Calendar;
 import java.util.Locale;
 
 public class auth_signup extends Fragment {
 
+    private AuthViewModel authViewModel;
+
     private TextView tvGenderMale, tvGenderFemale;
-    private String selectedGender = "Male";
-    private TextInputEditText etDob;
+    private String selectedGender = "male";
+    private TextInputEditText etDob, etFullname, etEmail, etPassword, etConfirmPassword;
+    private TextInputLayout tilFullname, tilEmail, tilPassword, tilConfirmPassword, tilDob;
+    private MaterialCheckBox cbTerms;
+    private MaterialButton btnCreateAccount, btnBack;
+    private TextView tvLogin;
     private View layoutSignupContent;
 
     @Nullable
@@ -32,24 +46,40 @@ public class auth_signup extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_auth_signup, container, false);
 
+        authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
+
         layoutSignupContent = view.findViewById(R.id.layout_signup_content);
 
-        MaterialButton btnCreateAccount = view.findViewById(R.id.btn_create_account);
-        TextView tvLogin = view.findViewById(R.id.tv_login);
-        MaterialButton btnBack = view.findViewById(R.id.btn_back);
+        btnCreateAccount = view.findViewById(R.id.btn_create_account);
+        tvLogin = view.findViewById(R.id.tv_login);
+        btnBack = view.findViewById(R.id.btn_back);
 
         tvGenderMale = view.findViewById(R.id.tv_gender_male);
         tvGenderFemale = view.findViewById(R.id.tv_gender_female);
+
+        tilFullname = view.findViewById(R.id.til_fullname);
+        etFullname = view.findViewById(R.id.et_fullname);
+
+        tilEmail = view.findViewById(R.id.til_email);
+        etEmail = view.findViewById(R.id.et_email);
+
+        tilPassword = view.findViewById(R.id.til_password);
+        etPassword = view.findViewById(R.id.et_password);
+
+        tilConfirmPassword = view.findViewById(R.id.til_confirm_password);
+        etConfirmPassword = view.findViewById(R.id.et_confirm_password);
+
+        tilDob = view.findViewById(R.id.til_dob);
         etDob = view.findViewById(R.id.et_dob);
 
-        // XỬ LÝ PADDING TỰ ĐỘNG DYNAMIC
+        cbTerms = view.findViewById(R.id.cb_terms);
+
+        // XỬ LÝ PADDING TỰ ĐỘNG DYNAMIC KHI BÀN PHÍM BẬT
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
             Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
-            int imeHeight = imeInsets.bottom; // Chiều cao bàn phím
+            int imeHeight = imeInsets.bottom;
 
             if (layoutSignupContent != null) {
-                // Bàn phím mở -> paddingBottom = imeHeight + 16dp
-                // Bàn phím đóng -> paddingBottom = 24dp (mặc định gọn gàng)
                 int bottomPadding = imeHeight > 0 ? imeHeight + dpToPx(16) : dpToPx(24);
 
                 layoutSignupContent.setPadding(
@@ -74,11 +104,114 @@ public class auth_signup extends Fragment {
 
         // Navigation
         View.OnClickListener backToLoginListener = v -> Navigation.findNavController(v).popBackStack();
-        if (btnCreateAccount != null) btnCreateAccount.setOnClickListener(backToLoginListener);
         if (tvLogin != null) tvLogin.setOnClickListener(backToLoginListener);
         if (btnBack != null) btnBack.setOnClickListener(backToLoginListener);
 
+        if (btnCreateAccount != null) {
+            btnCreateAccount.setOnClickListener(v -> performRegistration(view));
+        }
+
+        setupObservers(view);
+
         return view;
+    }
+
+    private void setupObservers(View view) {
+        authViewModel.getRegisterState().observe(getViewLifecycleOwner(), resource -> {
+            if (resource == null) return;
+
+            if (resource.isLoading()) {
+                setLoadingState(true);
+            } else if (resource.isSuccess()) {
+                setLoadingState(false);
+                Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
+                authViewModel.resetRegisterState();
+                Navigation.findNavController(view).navigate(R.id.home);
+            } else if (resource.isError()) {
+                setLoadingState(false);
+                Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void performRegistration(View view) {
+        if (tilFullname != null) tilFullname.setError(null);
+        if (tilEmail != null) tilEmail.setError(null);
+        if (tilPassword != null) tilPassword.setError(null);
+        if (tilConfirmPassword != null) tilConfirmPassword.setError(null);
+
+        String fullName = etFullname != null && etFullname.getText() != null
+                ? etFullname.getText().toString().trim() : "";
+        String email = etEmail != null && etEmail.getText() != null
+                ? etEmail.getText().toString().trim() : "";
+        String password = etPassword != null && etPassword.getText() != null
+                ? etPassword.getText().toString() : "";
+        String confirmPassword = etConfirmPassword != null && etConfirmPassword.getText() != null
+                ? etConfirmPassword.getText().toString() : "";
+        String phoneOrDob = etDob != null && etDob.getText() != null
+                ? etDob.getText().toString().trim() : null;
+
+        if (TextUtils.isEmpty(fullName)) {
+            if (tilFullname != null) tilFullname.setError("Vui lòng nhập họ tên");
+            if (etFullname != null) etFullname.requestFocus();
+            return;
+        }
+
+        if (fullName.length() > 100) {
+            if (tilFullname != null) tilFullname.setError("Họ tên tối đa 100 ký tự");
+            if (etFullname != null) etFullname.requestFocus();
+            return;
+        }
+
+        if (TextUtils.isEmpty(email)) {
+            if (tilEmail != null) tilEmail.setError("Vui lòng nhập email");
+            if (etEmail != null) etEmail.requestFocus();
+            return;
+        }
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            if (tilEmail != null) tilEmail.setError("Email không hợp lệ");
+            if (etEmail != null) etEmail.requestFocus();
+            return;
+        }
+
+        if (TextUtils.isEmpty(password)) {
+            if (tilPassword != null) tilPassword.setError("Vui lòng nhập mật khẩu");
+            if (etPassword != null) etPassword.requestFocus();
+            return;
+        }
+
+        if (password.length() < 8) {
+            if (tilPassword != null) tilPassword.setError("Mật khẩu tối thiểu 8 ký tự");
+            if (etPassword != null) etPassword.requestFocus();
+            return;
+        }
+
+        if (!password.equals(confirmPassword)) {
+            if (tilConfirmPassword != null) tilConfirmPassword.setError("Mật khẩu xác nhận không khớp");
+            if (etConfirmPassword != null) etConfirmPassword.requestFocus();
+            return;
+        }
+
+        if (cbTerms != null && !cbTerms.isChecked()) {
+            Toast.makeText(requireContext(), "Vui lòng đồng ý với Điều khoản dịch vụ và Chính sách bảo mật", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        authViewModel.register(fullName, email, password, phoneOrDob, selectedGender);
+    }
+
+    private void setLoadingState(boolean isLoading) {
+        if (btnCreateAccount != null) {
+            btnCreateAccount.setEnabled(!isLoading);
+            btnCreateAccount.setText(isLoading ? "Đang tạo tài khoản..." : "Create Account");
+        }
+        if (etFullname != null) etFullname.setEnabled(!isLoading);
+        if (etEmail != null) etEmail.setEnabled(!isLoading);
+        if (etPassword != null) etPassword.setEnabled(!isLoading);
+        if (etConfirmPassword != null) etConfirmPassword.setEnabled(!isLoading);
+        if (btnBack != null) btnBack.setEnabled(!isLoading);
+        if (tvLogin != null) tvLogin.setEnabled(!isLoading);
     }
 
     private int dpToPx(int dp) {
@@ -91,14 +224,14 @@ public class auth_signup extends Fragment {
         if (getContext() == null) return;
 
         if (isMale) {
-            selectedGender = "Male";
+            selectedGender = "male";
             tvGenderMale.setBackgroundResource(R.drawable.bg_gender_selected);
             tvGenderMale.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
 
             tvGenderFemale.setBackground(null);
             tvGenderFemale.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
         } else {
-            selectedGender = "Female";
+            selectedGender = "female";
             tvGenderMale.setBackground(null);
             tvGenderMale.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
 

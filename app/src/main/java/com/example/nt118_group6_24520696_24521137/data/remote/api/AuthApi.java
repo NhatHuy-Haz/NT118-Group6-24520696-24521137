@@ -1,6 +1,7 @@
 package com.example.nt118_group6_24520696_24521137.data.remote.api;
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.Header;
 import retrofit2.http.POST;
 
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ApiResponse;
@@ -10,6 +11,7 @@ import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.LoginRe
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.RegisterRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.ResetPasswordRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.SendOtpRequest;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.SendOtpResponse;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.VerifyOtpRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.VerifyOtpResponse;
 
@@ -35,7 +37,7 @@ public interface AuthApi {
 
     // Gửi OTP
     @POST("auth/otp/send")
-    Call<ApiResponse<Void>> sendOtp(
+    Call<ApiResponse<SendOtpResponse>> sendOtp(
             @Body SendOtpRequest request
     );
 
@@ -53,5 +55,7 @@ public interface AuthApi {
 
     // Đăng xuất
     @POST("auth/logout")
-    Call<Void> logout();
+    Call<Void> logout(
+            @Header("Authorization") String bearerToken
+    );
 }
