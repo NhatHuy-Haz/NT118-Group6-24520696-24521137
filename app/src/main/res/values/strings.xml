@@ -1,3 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NT118-Group6-24520696-24521137</string>
+    <string name="app_name">FINALE</string>
+    <string name="skip">Skip</string>
+    <string name="pettie">Pettie</string>
+    <string name="onboarding_one_title">Everything your pet needs, in one place</string>
+    <string name="onboarding_one_subtitle">Track daily habits, store records, and monitor overall happiness with simple, stress-free companion tools designed for your furry friends.</string>
+    <string name="onboarding_two_title">Never miss a vaccine or care reminder</string>
+    <string name="onboarding_two_subtitle">Get friendly, proactive notifications for upcoming vet visits, custom treatment plans, deworming, and daily walk goals.</string>
+    <string name="onboarding_three_title">Find trusted veterinary clinics nearby</string>
+    <string name="onboarding_three_subtitle">Connect with top-rated local veterinarians, search operating hours, and book instant consults for emergency or routine pet care.</string>
+    <string name="next">Next</string>
+    <string name="password">Password</string>
+    <string name="email">Email Address</string>
+    <string name="login">Log In</string>
+    <string name="back">Back</string>
+    <string name="signup_title">Create an accout</string>
+    <string name="signup_subtitle">Join our community of happy pet owners and get simple tools to monitor health and habit tracking.</string>
+    <string name="name">Full name</string>
+    <string name="agreement">I agree to the Terms of Service and Privacy Policy.</string>
+    <string name="forgot_title">Reset password</string>
+    <string name="forgot_subtitle">Please enter your registered email address below, and we\'ll send you an OTP verification code to reset it.</string>
+    <string name="otp_title">Verification Code</string>
+    <string name="otp_subtitle">We\'ve sent a 4-digit code to your email. Please enter it below to confirm your identity.</string>
+    <string name="newpwd_title">New password</string>
+    <string name="newpwd_subtitle">Please create a new password that is at least 8 characters long and contains a mix of characters.</string>
+
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

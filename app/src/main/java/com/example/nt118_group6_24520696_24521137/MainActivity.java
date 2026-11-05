@@ -1,24 +1,131 @@
 package com.example.nt118_group6_24520696_24521137;
 
 import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.navigation.NavController;
+import androidx.navigation.fragment.NavHostFragment;
 
 public class MainActivity extends AppCompatActivity {
+
+    private ImageView imgNavHome, imgNavSchedule, imgNavHealth, imgNavClinic, imgNavProfile;
+    private TextView tvNavHome, tvNavSchedule, tvNavHealth, tvNavClinic, tvNavProfile;
+    private View navItemHome, navItemSchedule, navItemHealth, navItemClinic, navItemProfile;
+    private View bottomNavContainer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+        View mainLayout = findViewById(R.id.layout_main_activity);
+        bottomNavContainer = findViewById(R.id.bottom_nav_container);
+
+        imgNavHome = findViewById(R.id.img_nav_home);
+        imgNavSchedule = findViewById(R.id.img_nav_schedule);
+        imgNavHealth = findViewById(R.id.img_nav_health);
+        imgNavClinic = findViewById(R.id.img_nav_clinic);
+        imgNavProfile = findViewById(R.id.img_nav_profile);
+
+        tvNavHome = findViewById(R.id.tv_nav_home);
+        tvNavSchedule = findViewById(R.id.tv_nav_schedule);
+        tvNavHealth = findViewById(R.id.tv_nav_health);
+        tvNavClinic = findViewById(R.id.tv_nav_clinic);
+        tvNavProfile = findViewById(R.id.tv_nav_profile);
+
+        navItemHome = findViewById(R.id.nav_item_home);
+        navItemSchedule = findViewById(R.id.nav_item_schedule);
+        navItemHealth = findViewById(R.id.nav_item_health);
+        navItemClinic = findViewById(R.id.nav_item_clinic);
+        navItemProfile = findViewById(R.id.nav_item_profile);
+
+        ViewCompat.setOnApplyWindowInsetsListener(mainLayout, (v, windowInsets) -> {
+            Insets systemBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
+            return windowInsets;
         });
+
+        NavHostFragment navHostFragment = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.fragment_container);
+
+        if (navHostFragment != null) {
+            NavController navController = navHostFragment.getNavController();
+
+            navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
+                int id = destination.getId();
+
+                // ẨN BOTTOM NAVIGATION BAR CHO CÁC MÀN HÌNH STARTUP, ONBOARDING VÀ AUTHENTICATION
+                if (id == R.id.startup ||
+                        id == R.id.startup_onboarding_one ||
+                        id == R.id.startup_onboarding_two ||
+                        id == R.id.startup_onboarding_three ||
+                        id == R.id.auth_login ||
+                        id == R.id.auth_signup ||
+                        id == R.id.auth_forgot_pwd ||
+                        id == R.id.auth_otp ||
+                        id == R.id.auth_new_pwd) {
+
+                    if (bottomNavContainer != null) {
+                        bottomNavContainer.setVisibility(View.GONE);
+                    }
+                    setSelectedNav(-1);
+                } else {
+                    if (bottomNavContainer != null) {
+                        bottomNavContainer.setVisibility(View.VISIBLE);
+                    }
+                    if (id == R.id.home) {
+                        setSelectedNav(0);
+                    } else if (id == R.id.profile_user) {
+                        setSelectedNav(4);
+                    }
+                }
+            });
+
+            navItemHome.setOnClickListener(v -> navController.navigate(R.id.home));
+            navItemProfile.setOnClickListener(v -> navController.navigate(R.id.profile_user));
+        }
+    }
+
+    private void setSelectedNav(int index) {
+        int activeColor = 0xFF4599C4;
+        int inactiveColor = 0xFF94A3B8;
+
+        imgNavHome.setImageResource(R.drawable.ic_home_inactive);
+        imgNavSchedule.setImageResource(R.drawable.ic_schedule_inactive);
+        imgNavHealth.setImageResource(R.drawable.ic_health_inactive);
+        imgNavClinic.setImageResource(R.drawable.ic_clinic_inactive);
+        imgNavProfile.setImageResource(R.drawable.ic_profile_inactive);
+
+        tvNavHome.setTextColor(inactiveColor);
+        tvNavSchedule.setTextColor(inactiveColor);
+        tvNavHealth.setTextColor(inactiveColor);
+        tvNavClinic.setTextColor(inactiveColor);
+        tvNavProfile.setTextColor(inactiveColor);
+
+        if (index == 0) {
+            imgNavHome.setImageResource(R.drawable.ic_home_active);
+            tvNavHome.setTextColor(activeColor);
+        } else if (index == 1) {
+            imgNavSchedule.setImageResource(R.drawable.ic_schedule_active);
+            tvNavSchedule.setTextColor(activeColor);
+        } else if (index == 2) {
+            imgNavHealth.setImageResource(R.drawable.ic_health_active);
+            tvNavHealth.setTextColor(activeColor);
+        } else if (index == 3) {
+            imgNavClinic.setImageResource(R.drawable.ic_clinic_active);
+            tvNavClinic.setTextColor(activeColor);
+        } else if (index == 4) {
+            imgNavProfile.setImageResource(R.drawable.ic_profile_active);
+            tvNavProfile.setTextColor(activeColor);
+        }
     }
 }
