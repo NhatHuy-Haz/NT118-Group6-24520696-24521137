@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1053287089502",
+    "project_id": "pettie-e724c",
+    "storage_bucket": "pettie-e724c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1053287089502:android:f497b649084ffc1298bbcf",
+        "android_client_info": {
+          "package_name": "com.example.nt118_group6_24520696_24521137"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1053287089502-9d1g8id0hhusvhj2jl4btkrou10iq6g0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.nt118_group6_24520696_24521137",
+            "certificate_hash": "cd4bcfa514d23e670ec491cc117bd5670d7cd66a"
+          }
+        },
+        {
+          "client_id": "1053287089502-qqv8rhbkedlhbooqj3f3uoc5r76uh4dd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWu11ePusfUUoZPvdE_47J3DLtxgDvJCQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1053287089502-qqv8rhbkedlhbooqj3f3uoc5r76uh4dd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

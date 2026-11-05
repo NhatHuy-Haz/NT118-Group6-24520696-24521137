@@ -1,0 +1,222 @@
+const pool = require('../config/db');
+const AppError = require('../utils/AppErorr');
+const { toAvatarUrl, removeAvatarByUrl } = require('../middlewares/petUpdateAva');
+const petColumns = `id, species_id, name, breed, gender, date_of_birth, weight_kg,
+                    avatar_url, health_id, last_vet_visit_date, created_at, updated_at`;
+
+const toPetResponse = (pet) => ({
+  ...pet,
+  gender: pet.gender ? pet.gender.toUpperCase() : null,
+});
+
+const ensurePetOwned = async (client, petId, userId) => {
+  const { rows } = await client.query(
+    `SELECT avatar_url FROM pets
+     WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
+     FOR UPDATE`,
+    [petId, userId]
+  );
+  if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+  return rows[0];
+};
+
+const ensureSpeciesExists = async (client, speciesId) => {
+  const { rows } = await client.query('SELECT 1 FROM pet_species WHERE id = $1', [speciesId]);
+  if (!rows[0]) throw new AppError(400, 'Loài thú cưng không hợp lệ', 'INVALID_SPECIES');
+};
+
+
+exports.listSpecies = async (req, res) => {
+  const { rows } = await pool.query(
+    'SELECT id, code, name FROM pet_species ORDER BY id'
+  );
+  res.json({ success: true, message: 'Lấy danh sách loài thành công', data: rows });
+};
+
+exports.listPets = async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT ${petColumns}
+     FROM pets
+     WHERE user_id = $1 AND deleted_at IS NULL
+     ORDER BY created_at DESC`,
+    [req.userId]
+  );
+  res.json({
+    success: true,
+    message: 'Lấy danh sách thú cưng thành công',
+    data: rows.map(toPetResponse),
+  });
+};
+
+exports.createPet = async (req, res) => {
+  const {
+    species_id,
+    name,
+    breed = null,
+    gender = null,
+    date_of_birth = null,
+    weight_kg = null,
+    avatar_url = null,
+    last_vet_visit_date = null,
+  } = req.body;
+
+  // ...giữ nguyên destructuring req.body
+const finalAvatarUrl = req.file ? toAvatarUrl(req.file.filename) : avatar_url;
+const normalizedGender = gender?.toLowerCase();
+const { rows } = await pool.query(
+  `INSERT INTO pets
+     (user_id, species_id, name, breed, gender, date_of_birth, weight_kg, avatar_url, last_vet_visit_date)
+   VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+   RETURNING ${petColumns}`,
+  [
+    req.userId, species_id, name, breed,
+    normalizedGender,                  // bỏ toLowerCase vì enum trong DB là chữ hoa
+    date_of_birth, weight_kg,
+    finalAvatarUrl,
+    last_vet_visit_date,
+  ]
+);
+  res.status(201).json({
+    success: true,
+    message: 'Tạo hồ sơ thú cưng thành công',
+    data: toPetResponse(rows[0]),
+  });
+};
+
+exports.getPet = async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT ${petColumns}
+     FROM pets
+     WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`,
+    [req.params.petId, req.userId]
+  );
+  if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+  res.json({
+    success: true,
+    message: 'Lấy thông tin thú cưng thành công',
+    data: toPetResponse(rows[0]),
+  });
+};
+
+exports.updatePet = async (req, res) => {
+  const body = { ...req.body };
+  if (req.file) body.avatar_url = toAvatarUrl(req.file.filename);
+
+  const fields = Object.keys(body);
+  const values = fields.map((field) => {
+    const value = body[field];
+    return field === 'gender' && value ? value.toLowerCase() : value;
+  });
+  const assignments = fields.map((field, index) => `${field} = $${index + 1}`);
+  assignments.push('updated_at = NOW()');
+  values.push(req.params.petId, req.userId);
+
+  const client = await pool.connect();
+  try {
+    const oldPet = await ensurePetOwned(client, req.params.petId, req.userId);
+    if (body.species_id !== undefined) {
+      await ensureSpeciesExists(client, body.species_id);
+    }
+
+    const { rows } = await client.query(
+      `UPDATE pets
+       SET ${assignments.join(', ')}
+       WHERE id = $${values.length - 1} AND user_id = $${values.length}
+         AND deleted_at IS NULL
+       RETURNING ${petColumns}`,
+      values
+    );
+    if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+
+    // Update thành công và có ảnh mới -> xóa ảnh cũ
+    if (req.file) removeAvatarByUrl(oldPet.avatar_url);
+
+    res.json({
+      success: true,
+      message: 'Cập nhật hồ sơ thú cưng thành công',
+      data: toPetResponse(rows[0]),
+    });
+  } finally {
+    client.release();
+  }
+};
+
+exports.deletePet = async (req, res) => {
+  const { rows } = await pool.query(
+    `UPDATE pets
+     SET deleted_at = NOW(), updated_at = NOW()
+     WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL
+     RETURNING id`,
+    [req.params.petId, req.userId]
+  );
+  if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+  res.json({ success: true, message: 'Đã xóa hồ sơ thú cưng', data: { id: rows[0].id } });
+};
+
+exports.getAllergies = async (req, res) => {
+  await ensurePetOwned(pool, req.params.petId, req.userId);
+  const { rows } = await pool.query(
+    `SELECT id, allergen
+     FROM pet_allergies
+     WHERE pet_id = $1
+     ORDER BY lower(allergen), allergen`,
+    [req.params.petId]
+  );
+  res.json({
+    success: true,
+    message: 'Lấy danh sách dị ứng thành công',
+    data: rows,
+  });
+};
+
+exports.replaceAllergies = async (req, res) => {
+  const client = await pool.connect();
+  let transactionStarted = false;
+  try {
+    await client.query('BEGIN');
+    transactionStarted = true;
+    await ensurePetOwned(client, req.params.petId, req.userId);
+    await client.query('DELETE FROM pet_allergies WHERE pet_id = $1', [req.params.petId]);
+
+    const { rows } = await client.query(
+      `INSERT INTO pet_allergies (pet_id, allergen)
+       SELECT $1, allergen
+       FROM unnest($2::text[]) AS items(allergen)
+       RETURNING id, allergen`,
+      [req.params.petId, req.body.allergies]
+    );
+    await client.query('COMMIT');
+    transactionStarted = false;
+    res.json({
+      success: true,
+      message: 'Cập nhật danh sách dị ứng thành công',
+      data: rows,
+    });
+  } catch (error) {
+    if (transactionStarted) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (rollbackError) {
+        console.error('Không thể hoàn tác cập nhật dị ứng:', rollbackError);
+      }
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+exports.getQrInfo = async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT id, name, health_id, qr_token
+     FROM pets
+     WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`,
+    [req.params.petId, req.userId]
+  );
+  if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+  res.json({
+    success: true,
+    message: 'Lấy thông tin mã QR thành công',
+    data: rows[0],
+  });
+};
