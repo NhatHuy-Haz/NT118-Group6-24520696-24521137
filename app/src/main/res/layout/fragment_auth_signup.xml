@@ -386,7 +386,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree"
-                        android:text="Date of birth"
+                        android:text="Phone number"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="600"
                         android:textSize="14sp" />
