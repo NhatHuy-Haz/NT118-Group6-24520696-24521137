@@ -13,8 +13,9 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => ok(res, 'Đăng nhập thành công', await auth.login(req.body));
 exports.firebase = async (req, res) => ok(res, 'Đăng nhập thành công', await auth.loginWithFirebase(req.body));
 exports.otpSend = async (req, res) => {
-  await auth.sendOtp(req.body);
-  ok(res, 'Nếu email tồn tại, mã OTP đã được gửi');
+    const data = await auth.sendOtp(req.body);
+
+    ok(res, 'Nếu email tồn tại, mã OTP đã được gửi', data);
 };
 exports.otpVerify = async (req, res) => ok(res, 'OTP hợp lệ', await auth.verifyOtpCode(req.body));
 exports.passwordReset = async (req, res) => {
