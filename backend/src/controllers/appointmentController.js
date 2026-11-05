@@ -1,0 +1,49 @@
+const pool = require('../config/db');
+const AppError = require('../utils/AppErorr');
+const appointmentService = require('../services/appointmentService');
+
+const getUserPets = async (userId, petId) => {
+  const values = [userId];
+  let petFilter = '';
+  if (petId) {
+    values.push(petId);
+    petFilter = ` AND id = $${values.length}`;
+  }
+  const { rows } = await pool.query(
+    `SELECT id, name
+     FROM pets
+     WHERE user_id = $1 AND deleted_at IS NULL${petFilter}
+     ORDER BY lower(name), id`,
+    values
+  );
+  if (petId && !rows[0]) {
+    throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+  }
+  return rows;
+};
+
+exports.listAppointments = async (req, res) => {
+  const { from, to, pet_id: petId } = req.validatedQuery;
+  const pets = await getUserPets(req.userId, petId);
+  const appointments = appointmentService.getMockAppointments({ pets, from, to, petId });
+  res.json({
+    success: true,
+    message: 'Lấy danh sách lịch hẹn thành công',
+    data: appointments,
+  });
+};
+
+exports.getAppointment = async (req, res) => {
+  const pets = await getUserPets(req.userId);
+  const appointment = appointmentService
+    .getMockAppointments({ pets })
+    .find((item) => item.id === req.params.appointmentId);
+  if (!appointment) {
+    throw new AppError(404, 'Không tìm thấy lịch hẹn', 'APPOINTMENT_NOT_FOUND');
+  }
+  res.json({
+    success: true,
+    message: 'Lấy thông tin lịch hẹn thành công',
+    data: appointment,
+  });
+};

@@ -1,0 +1,46 @@
+require('dotenv').config({ path: require('path').resolve(__dirname, '.env') });
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const path = require('path');
+
+const weakSecrets = ['JWT_SECRET', 'OTP_SECRET'].filter(
+  (name) => !process.env[name] || Buffer.byteLength(process.env[name], 'utf8') < 32
+);
+
+const authRoutes = require('./src/routes/authRoutes');
+const userRoutes = require('./src/routes/userRoutes');
+const petRoutes = require('./src/routes/petRoutes');
+const taskRoutes = require('./src/routes/taskRoutes');
+const appointmentRoutes = require('./src/routes/appointmentRoutes');
+const homeRoutes = require('./src/routes/homeRoutes');
+const { errorHandler, notFound } = require('./src/middlewares/errorHandler');
+
+const app = express();
+app.set('trust proxy', 1);
+app.use(helmet());
+app.use(cors());
+app.use(express.json());
+
+// Static phải đứng TRƯỚC notFound
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+
+app.get('/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
+
+const v1 = express.Router();
+v1.use('/auth', authRoutes);
+v1.use('/users', userRoutes);
+v1.use(petRoutes);
+v1.use(taskRoutes);
+v1.use(appointmentRoutes);
+v1.use(homeRoutes);
+app.use('/v1', v1);
+
+app.use(notFound);
+app.use(errorHandler);
+
+process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err));
+process.on('uncaughtException', (err) => console.error('Uncaught exception:', err));
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, '0.0.0.0', () => console.log(`Server chạy tại cổng ${PORT}`));
