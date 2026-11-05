@@ -47,16 +47,16 @@ async function findUserByEmail(email) {
 }
 
 // POST /auth/register -> đăng nhập luôn
-async function register({ full_name, email, password }) {
+async function register({ full_name, email, password, phone_number, gender }) {
   email = normalizeEmail(email);
   if (await findUserByEmail(email)) {
     throw new AppError(409, 'Email đã được sử dụng', 'EMAIL_EXISTS');
   }
   const passwordHash = await bcrypt.hash(password, 10);
   const { rows } = await pool.query(
-    `INSERT INTO users (full_name, email, password_hash, auth_provider)
-     VALUES ($1, $2, $3, 'email') RETURNING *`,
-    [full_name, email, passwordHash]
+    `INSERT INTO users (full_name, email, password_hash, auth_provider, phone_number, gender)
+     VALUES ($1, $2, $3, 'email', $4, $5) RETURNING *`,
+    [full_name, email, passwordHash, phone_number || null, gender || null]
   );
   return { token: signAccessToken(rows[0].id), user: toPublicUser(rows[0]) };
 }
