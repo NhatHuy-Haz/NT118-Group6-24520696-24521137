@@ -34,7 +34,7 @@
                 android:fontFamily="@font/figtree"
                 android:text="My Profile"
                 android:textColor="@color/txt_primary"
-                android:textFontWeight="800"
+                android:textFontWeight="700"
                 android:textSize="26sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -87,7 +87,7 @@
                         android:layout_marginTop="12dp"
                         android:fontFamily="@font/figtree"
                         android:textColor="@color/txt_primary"
-                        android:textFontWeight="700"
+                        android:textFontWeight="600"
                         android:textSize="18sp"
                         tools:text="Jung Hae In" />
 
@@ -154,7 +154,7 @@
                                 android:layout_height="16dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
-                                android:src="@drawable/ic_1" />
+                                android:src="@drawable/ic_setting1" />
 
                         </FrameLayout>
 
@@ -205,7 +205,7 @@
                                 android:layout_height="16dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
-                                android:src="@drawable/ic_2" />
+                                android:src="@drawable/ic_setting2" />
 
                         </FrameLayout>
 
@@ -256,7 +256,7 @@
                                 android:layout_height="16dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
-                                android:src="@drawable/ic_3" />
+                                android:src="@drawable/ic_setting3" />
 
                         </FrameLayout>
 
@@ -307,7 +307,7 @@
                                 android:layout_height="16dp"
                                 android:layout_gravity="center"
                                 android:contentDescription="@null"
-                                android:src="@drawable/ic_4" />
+                                android:src="@drawable/ic_setting4" />
 
                         </FrameLayout>
 
