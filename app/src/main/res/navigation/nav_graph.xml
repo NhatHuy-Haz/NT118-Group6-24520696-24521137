@@ -78,7 +78,13 @@
         android:id="@+id/auth_signup"
         android:name="com.example.nt118_group6_24520696_24521137.auth_signup"
         android:label="auth_signup"
-        tools:layout="@layout/fragment_auth_signup" />
+        tools:layout="@layout/fragment_auth_signup">
+        <action
+            android:id="@+id/action_auth_signup_to_home"
+            app:destination="@id/home"
+            app:popUpTo="@id/auth_login"
+            app:popUpToInclusive="true" />
+    </fragment>
 
     <!-- FORGOT PASSWORD FRAGMENT -->
     <fragment

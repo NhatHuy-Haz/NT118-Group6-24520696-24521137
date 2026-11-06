@@ -132,6 +132,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent">
 
+                <!-- Full Name -->
                 <LinearLayout
                     android:id="@+id/layout_fullname"
                     android:layout_width="match_parent"
@@ -178,6 +179,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
+                <!-- Email -->
                 <LinearLayout
                     android:id="@+id/layout_email"
                     android:layout_width="match_parent"
@@ -225,6 +227,55 @@
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
+                <!-- Phone Number (MỚI THÊM) -->
+                <LinearLayout
+                    android:id="@+id/layout_phone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_phone_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/figtree"
+                        android:text="Phone number"
+                        android:textColor="@color/txt_secondary"
+                        android:textFontWeight="600"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/til_phone"
+                        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        app:boxBackgroundColor="@color/white"
+                        app:boxCornerRadiusBottomEnd="14dp"
+                        app:boxCornerRadiusBottomStart="14dp"
+                        app:boxCornerRadiusTopEnd="14dp"
+                        app:boxCornerRadiusTopStart="14dp"
+                        app:boxStrokeColor="@color/stroke_muted"
+                        app:hintEnabled="false">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/et_phone"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/figtree"
+                            android:inputType="phone"
+                            android:imeOptions="actionNext"
+                            android:paddingHorizontal="16dp"
+                            android:paddingVertical="12dp"
+                            android:textColor="@color/txt_primary"
+                            android:textFontWeight="500"
+                            android:textSize="15sp" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+                </LinearLayout>
+
+                <!-- Password -->
                 <LinearLayout
                     android:id="@+id/layout_password"
                     android:layout_width="match_parent"
@@ -273,6 +324,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
+                <!-- Confirm Password -->
                 <LinearLayout
                     android:id="@+id/layout_confirm_password"
                     android:layout_width="match_parent"
@@ -321,6 +373,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
+                <!-- Gender -->
                 <LinearLayout
                     android:id="@+id/layout_gender"
                     android:layout_width="match_parent"
@@ -374,6 +427,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <!-- Date of Birth -->
                 <LinearLayout
                     android:id="@+id/layout_dob"
                     android:layout_width="match_parent"
@@ -422,6 +476,7 @@
                     </com.google.android.material.textfield.TextInputLayout>
                 </LinearLayout>
 
+                <!-- Terms -->
                 <LinearLayout
                     android:id="@+id/layout_terms"
                     android:layout_width="match_parent"
@@ -452,6 +507,7 @@
 
                 </LinearLayout>
 
+                <!-- Create Account Button -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btn_create_account"
                     android:layout_width="match_parent"
