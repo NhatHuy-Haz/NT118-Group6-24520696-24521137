@@ -15,7 +15,20 @@ public class SessionManager {
 
     private final SharedPreferences preferences;
     private final Gson gson;
+    private static final String KEY_ONBOARDING_COMPLETED =
+            "is_onboarding_completed";
 
+    public boolean isOnboardingCompleted() {
+        return preferences.getBoolean(
+                KEY_ONBOARDING_COMPLETED, false
+        );
+    }
+
+    public void setOnboardingCompleted() {
+        preferences.edit()
+                .putBoolean(KEY_ONBOARDING_COMPLETED, true)
+                .apply();
+    }
     public SessionManager(Context context) {
 
         preferences = context.getApplicationContext()
@@ -68,9 +81,9 @@ public class SessionManager {
 
     // Xóa phiên đăng nhập
     public void clearSession() {
-
         preferences.edit()
-                .clear()
+                .remove(KEY_TOKEN)
+                .remove(KEY_USER)
                 .apply();
     }
 }

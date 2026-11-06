@@ -6,17 +6,17 @@ exports.register = async (req, res) => {
 
   res.status(201).json({
     success: true,
-    message: 'Đăng ký thành công',
+    message: 'Registration successful',
     data: await auth.register(req.body),
   });
 };
-exports.login = async (req, res) => ok(res, 'Đăng nhập thành công', await auth.login(req.body));
-exports.firebase = async (req, res) => ok(res, 'Đăng nhập thành công', await auth.loginWithFirebase(req.body));
+exports.login = async (req, res) => ok(res, 'Login successful', await auth.login(req.body));
+exports.firebase = async (req, res) => ok(res, 'Login successful', await auth.loginWithFirebase(req.body));
 exports.otpSend = async (req, res) =>
-  ok(res, 'Nếu email tồn tại, mã OTP đã được gửi', await auth.sendOtp(req.body));
-exports.otpVerify = async (req, res) => ok(res, 'OTP hợp lệ', await auth.verifyOtpCode(req.body));
+  ok(res, 'If the email exists, an OTP code has been sent', await auth.sendOtp(req.body));
+exports.otpVerify = async (req, res) => ok(res, 'OTP verified successfully', await auth.verifyOtpCode(req.body));
 exports.passwordReset = async (req, res) => {
   await auth.resetPassword(req.body);
-  ok(res, 'Đặt lại mật khẩu thành công');
+  ok(res, 'Password reset successful');
 };
 exports.logout = (req, res) => res.status(204).end();

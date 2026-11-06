@@ -34,12 +34,19 @@ import com.google.firebase.auth.GoogleAuthProvider;
 import com.google.firebase.auth.OAuthProvider;
 
 import com.example.nt118_group6_24520696_24521137.data.repository.Resource;
+import com.facebook.CallbackManager;
+import com.facebook.FacebookCallback;
+import com.facebook.FacebookException;
+import com.facebook.login.LoginManager;
+import com.facebook.login.LoginResult;
+import com.google.firebase.auth.FacebookAuthProvider;
+import java.util.Arrays;
 
 public class auth_login extends Fragment {
 
     private static final String GOOGLE_WEB_CLIENT_ID =
             "1053287089502-qqv8rhbkedlhbooqj3f3uoc5r76uh4dd.apps.googleusercontent.com";
-
+    private CallbackManager callbackManager;
     private AuthViewModel authViewModel;
     private GoogleSignInClient googleSignInClient;
     private ActivityResultLauncher<Intent> googleSignInLauncher;
@@ -79,6 +86,25 @@ public class auth_login extends Fragment {
                     }
                 }
         );
+
+        callbackManager = CallbackManager.Factory.create();
+        LoginManager.getInstance().registerCallback(callbackManager, new FacebookCallback<LoginResult>() {
+            @Override
+            public void onSuccess(LoginResult loginResult) {
+                firebaseAuthWithFacebook(loginResult.getAccessToken().getToken());
+            }
+
+            @Override
+            public void onCancel() {
+                setLoadingState(false);
+            }
+
+            @Override
+            public void onError(@NonNull FacebookException error) {
+                setLoadingState(false);
+                Toast.makeText(requireContext(), "Facebook login failed: " + error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     @Nullable
@@ -223,18 +249,20 @@ public class auth_login extends Fragment {
 
     private void performFacebookLogin() {
         setLoadingState(true);
-        OAuthProvider.Builder provider = OAuthProvider.newBuilder("facebook.com");
-        FirebaseAuth.getInstance().startActivityForSignInWithProvider(requireActivity(), provider.build())
+        LoginManager.getInstance().logIn(requireActivity(), callbackManager,
+                Arrays.asList("email", "public_profile"));
+    }
+
+    private void firebaseAuthWithFacebook(String facebookAccessToken) {
+        AuthCredential credential = FacebookAuthProvider.getCredential(facebookAccessToken);
+        FirebaseAuth.getInstance().signInWithCredential(credential)
                 .addOnSuccessListener(authResult -> {
                     if (authResult.getUser() != null) {
                         authResult.getUser().getIdToken(false)
-                                .addOnSuccessListener(getTokenResult -> {
-                                    String idToken = getTokenResult.getToken();
-                                    authViewModel.loginWithFirebase(idToken);
-                                })
+                                .addOnSuccessListener(r -> authViewModel.loginWithFirebase(r.getToken()))
                                 .addOnFailureListener(e -> {
                                     setLoadingState(false);
-                                    Toast.makeText(requireContext(), "Lấy token Firebase thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(requireContext(), "Lấy token Firebase thất bại: " + e.getMessage(), Toast.LENGTH_LONG).show();
                                 });
                     } else {
                         setLoadingState(false);
@@ -243,7 +271,7 @@ public class auth_login extends Fragment {
                 })
                 .addOnFailureListener(e -> {
                     setLoadingState(false);
-                    Toast.makeText(requireContext(), "Fail to login: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Xác thực Firebase với Facebook thất bại: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
     }
 

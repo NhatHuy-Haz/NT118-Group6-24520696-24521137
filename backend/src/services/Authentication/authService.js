@@ -66,7 +66,7 @@ async function register({ full_name, email, password, phone_number, gender, date
 // POST /auth/login
 async function login({ email, password }) {
   const user = await findUserByEmail(email);
-  const generic = new AppError(401, 'Email hoặc mật khẩu không đúng', 'INVALID_CREDENTIALS');
+  const generic = new AppError(401, 'Email or password incorrect', 'INVALID_CREDENTIALS');
 
   if (!user || user.auth_provider !== 'email' || !user.password_hash) throw generic;
   if (!(await bcrypt.compare(password, user.password_hash))) throw generic;
