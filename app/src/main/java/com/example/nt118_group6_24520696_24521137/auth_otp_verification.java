@@ -19,10 +19,9 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
 import com.google.android.material.button.MaterialButton;
-
 import java.util.Locale;
 
-public class auth_otp extends Fragment {
+public class auth_otp_verification extends Fragment {
 
     private AuthViewModel authViewModel;
 

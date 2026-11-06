@@ -500,7 +500,6 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:fontFamily="@font/figtree"
-                        android:lineSpacingMultiplier="1.3"
                         android:text="@string/agreement"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="400"
@@ -555,7 +554,7 @@
                     android:fontFamily="@font/figtree"
                     android:text="@string/login"
                     android:textColor="@color/brand_primary"
-                    android:textFontWeight="700"
+                    android:textFontWeight="600"
                     android:textSize="15sp" />
 
             </LinearLayout>

@@ -63,8 +63,8 @@
                     android:fontFamily="@font/figtree"
                     android:text="Pet Profile"
                     android:textColor="@color/txt_primary"
-                    android:textFontWeight="700"
-                    android:textSize="16sp"
+                    android:textFontWeight="600"
+                    android:textSize="18sp"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
@@ -199,7 +199,7 @@
                                     android:fontFamily="@font/figtree"
                                     tools:text="24.5 kg"
                                     android:textColor="@color/txt_primary"
-                                    android:textFontWeight="700"
+                                    android:textFontWeight="600"
                                     android:textSize="14sp" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
@@ -242,7 +242,7 @@
                                     android:fontFamily="@font/figtree"
                                     tools:text="8 months"
                                     android:textColor="@color/txt_primary"
-                                    android:textFontWeight="700"
+                                    android:textFontWeight="600"
                                     android:textSize="14sp" />
                             </LinearLayout>
                         </com.google.android.material.card.MaterialCardView>
