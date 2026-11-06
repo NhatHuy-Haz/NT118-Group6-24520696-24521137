@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FINALE</string>
+    <string name="app_name">Pettie</string>
     <string name="skip">Skip</string>
     <string name="pettie">Pettie</string>
     <string name="onboarding_one_title">Everything your pet needs, in one place</string>
