@@ -26,7 +26,6 @@
             android:layout_height="wrap_content"
             android:paddingBottom="24dp">
 
-            <!-- 1. WELCOME HEADER -->
             <LinearLayout
                 android:id="@+id/layout_welcome"
                 android:layout_width="0dp"
@@ -61,7 +60,6 @@
 
             </LinearLayout>
 
-            <!-- 2. PETS LIST -->
             <HorizontalScrollView
                 android:id="@+id/scroll_pets"
                 android:layout_width="0dp"
@@ -79,7 +77,6 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <!-- PET 1 -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_pet_1"
                         android:layout_width="wrap_content"
@@ -87,7 +84,7 @@
                         app:cardBackgroundColor="@color/white"
                         app:cardCornerRadius="24dp"
                         app:cardElevation="0dp"
-                        app:strokeColor="@color/brand_primary"
+                        app:strokeColor="@color/stroke_muted"
                         app:strokeWidth="1dp">
 
                         <LinearLayout
@@ -118,13 +115,12 @@
                                 android:layout_marginStart="8dp"
                                 android:fontFamily="@font/figtree"
                                 tools:text="Pet 1"
-                                android:textColor="@color/brand_primary"
+                                android:textColor="@color/txt_secondary"
                                 android:textFontWeight="700"
                                 android:textSize="14sp" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- PET 2 -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_pet_2"
                         android:layout_width="wrap_content"
@@ -170,7 +166,6 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
-                    <!-- PET 3 -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_pet_3"
                         android:layout_width="wrap_content"
@@ -218,7 +213,6 @@
                 </LinearLayout>
             </HorizontalScrollView>
 
-            <!-- 3. WELLBEING NOTIFICATION -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_wellbeing"
                 android:layout_width="0dp"
@@ -275,7 +269,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 4. TODAY'S CARE HEADER -->
             <LinearLayout
                 android:id="@+id/layout_todays_care_header"
                 android:layout_width="0dp"
@@ -310,7 +303,6 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- 5. TODAY'S CARE LIST (GIỚI HẠN HIỂN THỊ 3 ITEM) -->
             <LinearLayout
                 android:id="@+id/layout_todays_care_list"
                 android:layout_width="0dp"
@@ -322,7 +314,6 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/layout_todays_care_header">
 
-                <!-- Task 1 -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_task_1"
                     android:layout_width="match_parent"
@@ -344,7 +335,7 @@
                             android:id="@+id/check_task_1"
                             android:layout_width="30dp"
                             android:layout_height="30dp"
-                            android:checked="true"
+                            android:checked="false"
                             android:padding="12dp"
                             app:buttonTint="@color/brand_primary"
                             app:useMaterialThemeColors="false"/>
@@ -380,7 +371,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Task 2 -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_task_2"
                     android:layout_width="match_parent"
@@ -439,7 +429,6 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Task 3 -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/card_task_3"
                     android:layout_width="match_parent"
@@ -500,7 +489,6 @@
 
             </LinearLayout>
 
-            <!-- 6. UPCOMING APPOINTMENTS HEADER (LIỀN SAU TODAY'S CARE LIST) -->
             <LinearLayout
                 android:id="@+id/layout_upcoming"
                 android:layout_width="0dp"
@@ -535,7 +523,6 @@
                     android:textSize="13sp" />
             </LinearLayout>
 
-            <!-- 7. UPCOMING APPOINTMENTS CARD -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_appointment"
                 android:layout_width="0dp"
@@ -625,7 +612,6 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
-    <!-- NÚT AI ASSISTANT PAWLY (CỐ ĐỊNH NỔI TRÊN GÓC DƯỚI BÊN PHẢI MÀN HÌNH) -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_ai_assistant"
         android:layout_width="wrap_content"
