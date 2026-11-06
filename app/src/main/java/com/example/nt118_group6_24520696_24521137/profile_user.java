@@ -14,6 +14,7 @@ import androidx.navigation.Navigation;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import android.widget.ImageView; import android.widget.TextView; import com.bumptech.glide.Glide; import com.example.nt118_group6_24520696_24521137.data.repository.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
 
 public class profile_user extends Fragment {
 
@@ -25,6 +26,9 @@ public class profile_user extends Fragment {
         View view = inflater.inflate(R.layout.fragment_profile_user, container, false);
 
         authViewModel = new ViewModelProvider(this).get(AuthViewModel.class);
+        ImageView avatar=view.findViewById(R.id.img_avatar_user); TextView name=view.findViewById(R.id.tv_user_name);
+        UserDto cached=authViewModel.getCurrentUser(); if(cached!=null){name.setText(cached.getFullName()); String u=cached.getAvatarUrl(); if(u==null||u.trim().isEmpty()) avatar.setImageResource(R.drawable.avatar_default); else Glide.with(this).load(imageUrl(u)).placeholder(R.drawable.avatar_default).error(R.drawable.avatar_default).into(avatar); showReminder(view,cached);}
+        new ProfileRepository(requireContext()).get(x->{if(x.isSuccess()&&x.getData()!=null){UserDto u=x.getData(); name.setText(u.getFullName()); String a=u.getAvatarUrl(); if(a==null||a.trim().isEmpty()) avatar.setImageResource(R.drawable.avatar_default); else Glide.with(this).load(imageUrl(a)).placeholder(R.drawable.avatar_default).error(R.drawable.avatar_default).into(avatar); showReminder(view,u);}});
 
         MaterialButton btnEditProfile = view.findViewById(R.id.btn_edit_profile);
         MaterialButton btnLogout = view.findViewById(R.id.btn_logout);
@@ -42,7 +46,7 @@ public class profile_user extends Fragment {
             btnLogout.setOnClickListener(v -> {
                 btnLogout.setEnabled(false);
                 authViewModel.logout();
-                Toast.makeText(requireContext(), "Đã đăng xuất", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), "Logout successfully", Toast.LENGTH_SHORT).show();
                 Navigation.findNavController(v).navigate(R.id.action_profile_user_to_auth_login);
             });
         }
@@ -56,4 +60,6 @@ public class profile_user extends Fragment {
 
         return view;
     }
+    private String imageUrl(String u){return u.startsWith("http")?u:"http://192.168.1.36:3000"+u;}
+    private void showReminder(View root, UserDto u){String p=u.getAuthProvider(); boolean social="google".equalsIgnoreCase(p)||"facebook".equalsIgnoreCase(p); boolean incomplete=u.getPhoneNumber()==null||u.getPhoneNumber().trim().isEmpty()||u.getGender()==null||u.getDateOfBirth()==null; if(social&&incomplete){TextView t=new TextView(requireContext()); t.setText("Complete your profile to get the most from Pettie."); t.setTextColor(getResources().getColor(R.color.brand_primary)); t.setPadding(0,12,0,4); ((android.view.ViewGroup)root.findViewById(R.id.layout_profile_card_content)).addView(t,1);}}
 }

@@ -86,12 +86,18 @@ public class AuthViewModel extends AndroidViewModel {
         return authRepository.getCurrentUser();
     }
 
-    public void register(String fullName, String email, String password, String dateOfBirth, String gender) {
+    // Phương thức register mới hỗ trợ phoneNumber
+    public void register(String fullName, String email, String phoneNumber, String password, String dateOfBirth, String gender) {
         if (registerState.getValue() != null && registerState.getValue().isLoading()) {
             return;
         }
         registerState.setValue(Resource.loading());
-        authRepository.register(fullName, email, password, dateOfBirth, gender, registerState::postValue);
+        authRepository.register(fullName, email, phoneNumber, password, dateOfBirth, gender, registerState::postValue);
+    }
+
+    // Phương thức register cũ để duy trì tương thích (overload)
+    public void register(String fullName, String email, String password, String dateOfBirth, String gender) {
+        register(fullName, email, null, password, dateOfBirth, gender);
     }
 
     public void login(String email, String password) {
@@ -231,4 +237,3 @@ public class AuthViewModel extends AndroidViewModel {
         stopOtpTimers();
     }
 }
-

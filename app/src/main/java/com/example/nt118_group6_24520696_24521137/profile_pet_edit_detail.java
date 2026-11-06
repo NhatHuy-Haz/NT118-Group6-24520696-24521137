@@ -21,6 +21,8 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.Calendar;
 import java.util.Locale;
+import com.example.nt118_group6_24520696_24521137.data.repository.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
+import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 
 public class profile_pet_edit_detail extends Fragment {
 
@@ -36,10 +38,13 @@ public class profile_pet_edit_detail extends Fragment {
         MaterialButton btnSave = view.findViewById(R.id.btn_save);
         TextInputEditText etDob = view.findViewById(R.id.et_dob);
         TextInputEditText etLastVisit = view.findViewById(R.id.et_last_visit);
+        TextInputEditText etName=view.findViewById(R.id.et_pet_name), etSpecies=view.findViewById(R.id.et_pet_type), etBreed=view.findViewById(R.id.et_breed), etWeight=view.findViewById(R.id.et_weight), etAllergies=view.findViewById(R.id.et_allergies);
+        String petId=getArguments()==null?null:getArguments().getString("pet_id"); final int[] speciesId={1};
         View layoutContent = view.findViewById(R.id.layout_profile_pet_edit_detail_content);
 
         tvGenderMale = view.findViewById(R.id.tv_gender_male);
         tvGenderFemale = view.findViewById(R.id.tv_gender_female);
+        if(petId!=null) { new PetRepository(requireContext()).get(petId,x->{if(!isAdded()||!x.isSuccess()||x.getData()==null)return; PetDto p=x.getData(); speciesId[0]=p.speciesId; etName.setText(p.name); etSpecies.setText(String.valueOf(p.speciesId)); etBreed.setText(p.breed); etWeight.setText(p.weight_kg==null?"":String.valueOf(p.weight_kg)); etDob.setText(DateUtils.api(p.date_of_birth)); etLastVisit.setText(DateUtils.api(p.last_vet_visit_date)); if("FEMALE".equalsIgnoreCase(p.gender)) updateGenderSelection(false);}); new PetRepository(requireContext()).allergies(petId,x->{if(!isAdded()||!x.isSuccess()||x.getData()==null)return; StringBuilder b=new StringBuilder(); for(AllergyDto a:x.getData()){if(b.length()>0)b.append(", ");b.append(a.allergen);} etAllergies.setText(b.toString());}); }
 
         // PADDING TỰ ĐỘNG THEO BÀN PHÍM
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
@@ -67,9 +72,7 @@ public class profile_pet_edit_detail extends Fragment {
 
         // Nút Save
         if (btnSave != null) {
-            btnSave.setOnClickListener(v ->
-                    Toast.makeText(requireContext(), "Pet profile updated successfully!", Toast.LENGTH_SHORT).show()
-            );
+            btnSave.setOnClickListener(v -> { try { speciesId[0]=Integer.parseInt(etSpecies.getText().toString().trim()); new PetRepository(requireContext()).update(petId,speciesId[0],etName.getText().toString().trim(),etBreed.getText().toString().trim(),selectedGender.toUpperCase(),DateUtils.api(etDob.getText().toString()),etWeight.getText().toString(),DateUtils.api(etLastVisit.getText().toString()),x->{if(!isAdded())return; if(x.isSuccess()){java.util.List<String> values=new java.util.ArrayList<>(); for(String a:etAllergies.getText().toString().split(",")){if(!a.trim().isEmpty())values.add(a.trim());} new PetRepository(requireContext()).replaceAllergies(petId,values,ar->{if(!isAdded())return; if(ar.isSuccess()){Toast.makeText(requireContext(),"Pet profile updated successfully!",Toast.LENGTH_SHORT).show();Navigation.findNavController(v).popBackStack();}else Toast.makeText(requireContext(),ar.getMessage(),Toast.LENGTH_LONG).show();});}else Toast.makeText(requireContext(),x.getMessage(),Toast.LENGTH_LONG).show();}); } catch(Exception e){Toast.makeText(requireContext(),"Enter a valid species ID",Toast.LENGTH_SHORT).show();} });
         }
 
         // DatePicker cho Date of Birth
@@ -117,7 +120,7 @@ public class profile_pet_edit_detail extends Fragment {
     private void showDatePicker(TextInputEditText etTarget) {
         Calendar calendar = Calendar.getInstance();
         new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
-            String date = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
+            String date = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
             etTarget.setText(date);
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
     }

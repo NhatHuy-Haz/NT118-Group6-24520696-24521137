@@ -68,11 +68,12 @@ public class AuthRepository {
         return sessionManager.getToken();
     }
 
-    public void register(String fullName, String email, String password,
+    // Phương thức register mới nhận thêm phoneNumber
+    public void register(String fullName, String email, String phoneNumber, String password,
                          String dateOfBirth, String gender,
                          RepositoryCallback<AuthResponse> callback) {
 
-        RegisterRequest request = new RegisterRequest(fullName, email, password, dateOfBirth, gender);
+        RegisterRequest request = new RegisterRequest(fullName, email, phoneNumber, password, dateOfBirth, gender);
         authApi.register(request).enqueue(new Callback<ApiResponse<AuthResponse>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AuthResponse>> call,
@@ -94,6 +95,13 @@ public class AuthRepository {
                 callback.onResult(Resource.error("Cannot connect to server. Please check your network connection.", "NETWORK_ERROR"));
             }
         });
+    }
+
+    // Phương thức register cũ để giữ backward compatibility
+    public void register(String fullName, String email, String password,
+                         String dateOfBirth, String gender,
+                         RepositoryCallback<AuthResponse> callback) {
+        register(fullName, email, null, password, dateOfBirth, gender, callback);
     }
 
     public void login(String email, String password, RepositoryCallback<AuthResponse> callback) {

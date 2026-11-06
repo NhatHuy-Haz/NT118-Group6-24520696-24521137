@@ -3,6 +3,13 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.Header;
 import retrofit2.http.POST;
+import retrofit2.http.GET;
+import retrofit2.http.PATCH;
+import retrofit2.http.Multipart;
+import retrofit2.http.Part;
+import retrofit2.http.Path;
+import okhttp3.MultipartBody;
+import okhttp3.RequestBody;
 
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ApiResponse;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.AuthResponse;
@@ -14,8 +21,17 @@ import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.SendOtp
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.SendOtpResponse;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.VerifyOtpRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.VerifyOtpResponse;
-
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
 public interface AuthApi {
+    @GET("users/me")
+    Call<ApiResponse<UserDto>> getProfile(@Header("Authorization") String token);
+
+    @Multipart
+    @PATCH("users/me")
+    Call<ApiResponse<UserDto>> updateProfile(@Header("Authorization") String token,
+            @Part("full_name") RequestBody fullName, @Part("phone_number") RequestBody phone,
+            @Part("gender") RequestBody gender, @Part("date_of_birth") RequestBody dob,
+            @Part MultipartBody.Part avatar);
 
     // Đăng ký
     @POST("auth/register")

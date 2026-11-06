@@ -21,6 +21,7 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.Calendar;
 import java.util.Locale;
+import com.example.nt118_group6_24520696_24521137.data.repository.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.*; import java.util.List;
 
 public class profile_pet_add extends Fragment {
 
@@ -36,6 +37,9 @@ public class profile_pet_add extends Fragment {
         MaterialButton btnAdd = view.findViewById(R.id.btn_add);
         TextInputEditText etDob = view.findViewById(R.id.et_dob);
         TextInputEditText etLastVisit = view.findViewById(R.id.et_last_visit);
+        TextInputEditText etName=view.findViewById(R.id.et_pet_name), etType=view.findViewById(R.id.et_pet_type), etBreed=view.findViewById(R.id.et_breed), etWeight=view.findViewById(R.id.et_weight);
+        final List<SpeciesDto>[] species=new List[]{null}; new PetRepository(requireContext()).species(x->{if(x.isSuccess())species[0]=x.getData();});
+        TextView hint=new TextView(requireContext()); hint.setText("Enter the species ID from the available species list (for example, 1)."); hint.setTextColor(ContextCompat.getColor(requireContext(),R.color.txt_secondary)); ((ViewGroup)view.findViewById(R.id.layout_pet_type)).addView(hint);
         View layoutContent = view.findViewById(R.id.layout_profile_pet_add_detail_content);
 
         tvGenderMale = view.findViewById(R.id.tv_gender_male);
@@ -67,9 +71,7 @@ public class profile_pet_add extends Fragment {
 
         // Action Add Pet
         if (btnAdd != null) {
-            btnAdd.setOnClickListener(v ->
-                    Toast.makeText(requireContext(), "Pet profile created successfully!", Toast.LENGTH_SHORT).show()
-            );
+            btnAdd.setOnClickListener(v -> {try{int id=Integer.parseInt(etType.getText().toString().trim()); new PetRepository(requireContext()).create(id,etName.getText().toString().trim(),etBreed.getText().toString().trim(),selectedGender.toUpperCase(),etDob.getText().toString(),etWeight.getText().toString(),etLastVisit.getText().toString(),x->{if(x.isSuccess()){Toast.makeText(requireContext(),"Pet profile created successfully!",Toast.LENGTH_SHORT).show();Navigation.findNavController(v).popBackStack();}else Toast.makeText(requireContext(),x.getMessage(),Toast.LENGTH_LONG).show();});}catch(Exception e){Toast.makeText(requireContext(),"Enter a valid species ID",Toast.LENGTH_SHORT).show();}});
         }
 
         // DatePicker cho Date of Birth
@@ -117,7 +119,7 @@ public class profile_pet_add extends Fragment {
     private void showDatePicker(TextInputEditText etTarget) {
         Calendar calendar = Calendar.getInstance();
         new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
-            String date = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
+            String date = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
             etTarget.setText(date);
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
     }

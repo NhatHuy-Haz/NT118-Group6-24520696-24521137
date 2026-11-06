@@ -34,8 +34,8 @@ public class auth_signup extends Fragment {
 
     private TextView tvGenderMale, tvGenderFemale;
     private String selectedGender = "male";
-    private TextInputEditText etDob, etFullname, etEmail, etPassword, etConfirmPassword;
-    private TextInputLayout tilFullname, tilEmail, tilPassword, tilConfirmPassword, tilDob;
+    private TextInputEditText etDob, etFullname, etEmail, etPhone, etPassword, etConfirmPassword;
+    private TextInputLayout tilFullname, tilEmail, tilPhone, tilPassword, tilConfirmPassword, tilDob;
     private MaterialCheckBox cbTerms;
     private MaterialButton btnCreateAccount, btnBack;
     private TextView tvLogin;
@@ -62,6 +62,9 @@ public class auth_signup extends Fragment {
 
         tilEmail = view.findViewById(R.id.til_email);
         etEmail = view.findViewById(R.id.et_email);
+
+        tilPhone = view.findViewById(R.id.til_phone);
+        etPhone = view.findViewById(R.id.et_phone);
 
         tilPassword = view.findViewById(R.id.til_password);
         etPassword = view.findViewById(R.id.et_password);
@@ -138,6 +141,7 @@ public class auth_signup extends Fragment {
     private void performRegistration(View view) {
         if (tilFullname != null) tilFullname.setError(null);
         if (tilEmail != null) tilEmail.setError(null);
+        if (tilPhone != null) tilPhone.setError(null);
         if (tilPassword != null) tilPassword.setError(null);
         if (tilConfirmPassword != null) tilConfirmPassword.setError(null);
 
@@ -145,6 +149,8 @@ public class auth_signup extends Fragment {
                 ? etFullname.getText().toString().trim() : "";
         String email = etEmail != null && etEmail.getText() != null
                 ? etEmail.getText().toString().trim() : "";
+        String phone = etPhone != null && etPhone.getText() != null
+                ? etPhone.getText().toString().trim() : "";
         String password = etPassword != null && etPassword.getText() != null
                 ? etPassword.getText().toString() : "";
         String confirmPassword = etConfirmPassword != null && etConfirmPassword.getText() != null
@@ -177,6 +183,18 @@ public class auth_signup extends Fragment {
             return;
         }
 
+        if (TextUtils.isEmpty(phone)) {
+            if (tilPhone != null) tilPhone.setError("Please enter your phone number");
+            if (etPhone != null) etPhone.requestFocus();
+            return;
+        }
+
+        if (!Patterns.PHONE.matcher(phone).matches() || phone.length() < 9 || phone.length() > 15) {
+            if (tilPhone != null) tilPhone.setError("Phone number is not valid");
+            if (etPhone != null) etPhone.requestFocus();
+            return;
+        }
+
         if (TextUtils.isEmpty(password)) {
             if (tilPassword != null) tilPassword.setError("Please enter your password.");
             if (etPassword != null) etPassword.requestFocus();
@@ -201,7 +219,7 @@ public class auth_signup extends Fragment {
             return;
         }
 
-        authViewModel.register(fullName, email, password, dateOfBirth, selectedGender != null ? selectedGender.toUpperCase() : "MALE");
+        authViewModel.register(fullName, email, phone, password, dateOfBirth, selectedGender != null ? selectedGender.toUpperCase() : "MALE");
     }
 
     private void setLoadingState(boolean isLoading) {
@@ -211,6 +229,7 @@ public class auth_signup extends Fragment {
         }
         if (etFullname != null) etFullname.setEnabled(!isLoading);
         if (etEmail != null) etEmail.setEnabled(!isLoading);
+        if (etPhone != null) etPhone.setEnabled(!isLoading);
         if (etPassword != null) etPassword.setEnabled(!isLoading);
         if (etConfirmPassword != null) etConfirmPassword.setEnabled(!isLoading);
         if (btnBack != null) btnBack.setEnabled(!isLoading);
@@ -252,7 +271,6 @@ public class auth_signup extends Fragment {
         DatePickerDialog datePickerDialog = new DatePickerDialog(
                 requireContext(),
                 (datePicker, selectedYear, selectedMonth, selectedDay) -> {
-                    // ✅ Đã sửa: Định dạng chuẩn YYYY-MM-DD cho PostgreSQL (Ví dụ: 2026-11-14)
                     String formattedDate = String.format(Locale.getDefault(), "%d-%02d-%02d", selectedYear, selectedMonth + 1, selectedDay);
                     if (etDob != null) {
                         etDob.setText(formattedDate);
