@@ -76,7 +76,7 @@ public class auth_new_pwd extends Fragment {
         if (tilConfirmNewPassword != null) tilConfirmNewPassword.setError(null);
 
         if (TextUtils.isEmpty(resetToken)) {
-            Toast.makeText(requireContext(), "Phiên đặt lại mật khẩu không hợp lệ, vui lòng thử lại từ đầu", Toast.LENGTH_LONG).show();
+            Toast.makeText(requireContext(), "Error: Reset token is empty", Toast.LENGTH_LONG).show();
             Navigation.findNavController(view).navigate(R.id.action_auth_new_pwd_to_auth_login);
             return;
         }
@@ -87,19 +87,19 @@ public class auth_new_pwd extends Fragment {
                 ? etConfirmNewPassword.getText().toString() : "";
 
         if (TextUtils.isEmpty(newPassword)) {
-            if (tilNewPassword != null) tilNewPassword.setError("Vui lòng nhập mật khẩu mới");
+            if (tilNewPassword != null) tilNewPassword.setError("Please enter new password");
             if (etNewPassword != null) etNewPassword.requestFocus();
             return;
         }
 
         if (newPassword.length() < 8) {
-            if (tilNewPassword != null) tilNewPassword.setError("Mật khẩu tối thiểu 8 ký tự");
+            if (tilNewPassword != null) tilNewPassword.setError("The character must be at least 8 characters long");
             if (etNewPassword != null) etNewPassword.requestFocus();
             return;
         }
 
         if (!newPassword.equals(confirmPassword)) {
-            if (tilConfirmNewPassword != null) tilConfirmNewPassword.setError("Mật khẩu xác nhận không khớp");
+            if (tilConfirmNewPassword != null) tilConfirmNewPassword.setError("The confirmation password does not match");
             if (etConfirmNewPassword != null) etConfirmNewPassword.requestFocus();
             return;
         }
@@ -110,7 +110,7 @@ public class auth_new_pwd extends Fragment {
     private void setLoadingState(boolean isLoading) {
         if (btnResetPassword != null) {
             btnResetPassword.setEnabled(!isLoading);
-            btnResetPassword.setText(isLoading ? "Đang cập nhật..." : "Reset Password");
+            btnResetPassword.setText(isLoading ? "Updating..." : "Reset Password");
         }
         if (etNewPassword != null) etNewPassword.setEnabled(!isLoading);
         if (etConfirmNewPassword != null) etConfirmNewPassword.setEnabled(!isLoading);

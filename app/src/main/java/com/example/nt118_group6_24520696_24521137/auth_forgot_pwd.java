@@ -88,13 +88,13 @@ public class auth_forgot_pwd extends Fragment {
                 ? etEmail.getText().toString().trim() : "";
 
         if (TextUtils.isEmpty(email)) {
-            if (tilEmail != null) tilEmail.setError("Vui lòng nhập email");
+            if (tilEmail != null) tilEmail.setError("Please enter your email");
             if (etEmail != null) etEmail.requestFocus();
             return;
         }
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            if (tilEmail != null) tilEmail.setError("Email không hợp lệ");
+            if (tilEmail != null) tilEmail.setError("Email is not valid");
             if (etEmail != null) etEmail.requestFocus();
             return;
         }
@@ -105,7 +105,7 @@ public class auth_forgot_pwd extends Fragment {
     private void setLoadingState(boolean isLoading) {
         if (btnSendOtp != null) {
             btnSendOtp.setEnabled(!isLoading);
-            btnSendOtp.setText(isLoading ? "Đang gửi OTP..." : "Send OTP");
+            btnSendOtp.setText(isLoading ? "Sending OTP..." : "Send OTP");
         }
         if (etEmail != null) etEmail.setEnabled(!isLoading);
         if (btnBack != null) btnBack.setEnabled(!isLoading);

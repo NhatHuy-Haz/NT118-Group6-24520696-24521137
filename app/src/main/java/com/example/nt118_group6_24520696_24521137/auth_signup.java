@@ -94,7 +94,8 @@ public class auth_signup extends Fragment {
 
         // Gender selection
         if (tvGenderMale != null) tvGenderMale.setOnClickListener(v -> updateGenderSelection(true));
-        if (tvGenderFemale != null) tvGenderFemale.setOnClickListener(v -> updateGenderSelection(false));
+        if (tvGenderFemale != null)
+            tvGenderFemale.setOnClickListener(v -> updateGenderSelection(false));
 
         // Date of Birth selection (Chặn hiện bàn phím ảo)
         if (etDob != null) {
@@ -126,7 +127,7 @@ public class auth_signup extends Fragment {
                 setLoadingState(false);
                 Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
                 authViewModel.resetRegisterState();
-                Navigation.findNavController(view).navigate(R.id.home);
+                Navigation.findNavController(view).navigate(R.id.action_auth_signup_to_home);
             } else if (resource.isError()) {
                 setLoadingState(false);
                 Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_LONG).show();
@@ -148,63 +149,65 @@ public class auth_signup extends Fragment {
                 ? etPassword.getText().toString() : "";
         String confirmPassword = etConfirmPassword != null && etConfirmPassword.getText() != null
                 ? etConfirmPassword.getText().toString() : "";
-        String phoneOrDob = etDob != null && etDob.getText() != null
-                ? etDob.getText().toString().trim() : null;
+        String dobText = etDob != null && etDob.getText() != null
+                ? etDob.getText().toString().trim() : "";
+        String dateOfBirth = TextUtils.isEmpty(dobText) ? null : dobText;
 
         if (TextUtils.isEmpty(fullName)) {
-            if (tilFullname != null) tilFullname.setError("Vui lòng nhập họ tên");
+            if (tilFullname != null) tilFullname.setError("Please enter your full name");
             if (etFullname != null) etFullname.requestFocus();
             return;
         }
 
         if (fullName.length() > 100) {
-            if (tilFullname != null) tilFullname.setError("Họ tên tối đa 100 ký tự");
+            if (tilFullname != null) tilFullname.setError("Full name must not exceed 100 characters.");
             if (etFullname != null) etFullname.requestFocus();
             return;
         }
 
         if (TextUtils.isEmpty(email)) {
-            if (tilEmail != null) tilEmail.setError("Vui lòng nhập email");
+            if (tilEmail != null) tilEmail.setError("Please enter your email");
             if (etEmail != null) etEmail.requestFocus();
             return;
         }
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            if (tilEmail != null) tilEmail.setError("Email không hợp lệ");
+            if (tilEmail != null) tilEmail.setError("Email is not valid");
             if (etEmail != null) etEmail.requestFocus();
             return;
         }
 
         if (TextUtils.isEmpty(password)) {
-            if (tilPassword != null) tilPassword.setError("Vui lòng nhập mật khẩu");
+            if (tilPassword != null) tilPassword.setError("Please enter your password.");
             if (etPassword != null) etPassword.requestFocus();
             return;
         }
 
         if (password.length() < 8) {
-            if (tilPassword != null) tilPassword.setError("Mật khẩu tối thiểu 8 ký tự");
+            if (tilPassword != null) tilPassword.setError("Password must be at least 8 characters long.");
             if (etPassword != null) etPassword.requestFocus();
             return;
         }
 
         if (!password.equals(confirmPassword)) {
-            if (tilConfirmPassword != null) tilConfirmPassword.setError("Mật khẩu xác nhận không khớp");
+            if (tilConfirmPassword != null)
+                tilConfirmPassword.setError("Confirmation password does not match.");
             if (etConfirmPassword != null) etConfirmPassword.requestFocus();
             return;
         }
 
         if (cbTerms != null && !cbTerms.isChecked()) {
-            Toast.makeText(requireContext(), "Vui lòng đồng ý với Điều khoản dịch vụ và Chính sách bảo mật", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Please agree to the Terms of Service and Privacy Policy.", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        authViewModel.register(fullName, email, password, phoneOrDob, selectedGender);
+        authViewModel.register(fullName, email, password, dateOfBirth, selectedGender != null ? selectedGender.toUpperCase() : "MALE");
     }
 
     private void setLoadingState(boolean isLoading) {
         if (btnCreateAccount != null) {
             btnCreateAccount.setEnabled(!isLoading);
-            btnCreateAccount.setText(isLoading ? "Đang tạo tài khoản..." : "Create Account");
+            btnCreateAccount.setText(isLoading ? "Creating..." : "Create Account");
         }
         if (etFullname != null) etFullname.setEnabled(!isLoading);
         if (etEmail != null) etEmail.setEnabled(!isLoading);
@@ -249,7 +252,8 @@ public class auth_signup extends Fragment {
         DatePickerDialog datePickerDialog = new DatePickerDialog(
                 requireContext(),
                 (datePicker, selectedYear, selectedMonth, selectedDay) -> {
-                    String formattedDate = String.format(Locale.getDefault(), "%02d/%02d/%d", selectedDay, selectedMonth + 1, selectedYear);
+                    // ✅ Đã sửa: Định dạng chuẩn YYYY-MM-DD cho PostgreSQL (Ví dụ: 2026-11-14)
+                    String formattedDate = String.format(Locale.getDefault(), "%d-%02d-%02d", selectedYear, selectedMonth + 1, selectedDay);
                     if (etDob != null) {
                         etDob.setText(formattedDate);
                     }

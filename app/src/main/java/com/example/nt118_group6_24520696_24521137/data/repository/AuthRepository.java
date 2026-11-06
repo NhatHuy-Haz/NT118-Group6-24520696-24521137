@@ -69,10 +69,10 @@ public class AuthRepository {
     }
 
     public void register(String fullName, String email, String password,
-                         String phoneNumber, String gender,
+                         String dateOfBirth, String gender,
                          RepositoryCallback<AuthResponse> callback) {
 
-        RegisterRequest request = new RegisterRequest(fullName, email, password, phoneNumber, gender);
+        RegisterRequest request = new RegisterRequest(fullName, email, password, dateOfBirth, gender);
         authApi.register(request).enqueue(new Callback<ApiResponse<AuthResponse>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AuthResponse>> call,
@@ -91,7 +91,7 @@ public class AuthRepository {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<AuthResponse>> call, @NonNull Throwable t) {
-                callback.onResult(Resource.error("Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.", "NETWORK_ERROR"));
+                callback.onResult(Resource.error("Cannot connect to server. Please check your network connection.", "NETWORK_ERROR"));
             }
         });
     }
@@ -116,7 +116,7 @@ public class AuthRepository {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<AuthResponse>> call, @NonNull Throwable t) {
-                callback.onResult(Resource.error("Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.", "NETWORK_ERROR"));
+                callback.onResult(Resource.error("Cannot connect to server. Please check your network connection.", "NETWORK_ERROR"));
             }
         });
     }
@@ -141,7 +141,7 @@ public class AuthRepository {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<AuthResponse>> call, @NonNull Throwable t) {
-                callback.onResult(Resource.error("Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.", "NETWORK_ERROR"));
+                callback.onResult(Resource.error("Cannot connect to server. Please check your network connection.", "NETWORK_ERROR"));
             }
         });
     }
@@ -162,7 +162,7 @@ public class AuthRepository {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<SendOtpResponse>> call, @NonNull Throwable t) {
-                callback.onResult(Resource.error("Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.", "NETWORK_ERROR"));
+                callback.onResult(Resource.error("Cannot connect to server. Please check your network connection.", "NETWORK_ERROR"));
             }
         });
     }
@@ -183,7 +183,7 @@ public class AuthRepository {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<VerifyOtpResponse>> call, @NonNull Throwable t) {
-                callback.onResult(Resource.error("Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.", "NETWORK_ERROR"));
+                callback.onResult(Resource.error("Cannot connect to server. Please check your network connection.", "NETWORK_ERROR"));
             }
         });
     }
@@ -204,7 +204,7 @@ public class AuthRepository {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<Void>> call, @NonNull Throwable t) {
-                callback.onResult(Resource.error("Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng.", "NETWORK_ERROR"));
+                callback.onResult(Resource.error("Cannot connect to server. Please check your network connection.", "NETWORK_ERROR"));
             }
         });
     }
@@ -217,17 +217,17 @@ public class AuthRepository {
             authApi.logout("Bearer " + token).enqueue(new Callback<Void>() {
                 @Override
                 public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                    callback.onResult(Resource.success(null, "Đăng xuất thành công"));
+                    callback.onResult(Resource.success(null, "Logout successfully"));
                 }
 
                 @Override
                 public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
                     // Local session is already cleared
-                    callback.onResult(Resource.success(null, "Đăng xuất thành công"));
+                    callback.onResult(Resource.success(null, "Logout successfully"));
                 }
             });
         } else {
-            callback.onResult(Resource.success(null, "Đăng xuất thành công"));
+            callback.onResult(Resource.success(null, "Logout successfully"));
         }
     }
 
@@ -247,7 +247,7 @@ public class AuthRepository {
         }
         String msg = (fallbackMessage != null && !fallbackMessage.isEmpty())
                 ? fallbackMessage
-                : "Đã xảy ra lỗi. Vui lòng thử lại.";
+                : "Something went wrong. Please try again";
         return new ErrorDetails(msg, "UNKNOWN_ERROR");
     }
 

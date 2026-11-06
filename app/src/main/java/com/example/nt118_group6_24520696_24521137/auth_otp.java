@@ -129,9 +129,9 @@ public class auth_otp extends Fragment {
             }
 
             if (seconds != null && seconds > 0) {
-                tvVerificationSubtitle.setText(baseSubtitle + "\nMã hết hạn sau: " + timeText);
+                tvVerificationSubtitle.setText(baseSubtitle + "\nExpries in: " + timeText);
             } else {
-                tvVerificationSubtitle.setText(baseSubtitle + "\nMã OTP đã hết hạn, vui lòng gửi lại mã mới.");
+                tvVerificationSubtitle.setText(baseSubtitle + "\nOTP is expried, please enter new code.");
             }
         });
 
@@ -211,7 +211,7 @@ public class auth_otp extends Fragment {
 
         String code = codeBuilder.toString();
         if (code.length() < 6) {
-            Toast.makeText(requireContext(), "Vui lòng nhập đủ 6 chữ số mã OTP", Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), "Please enter 6 digits OTP ", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -228,7 +228,7 @@ public class auth_otp extends Fragment {
     private void setLoadingState(boolean isLoading) {
         if (btnVerify != null) {
             btnVerify.setEnabled(!isLoading);
-            btnVerify.setText(isLoading ? "Đang xác minh..." : "Verify");
+            btnVerify.setText(isLoading ? "Verifying..." : "Verify");
         }
         for (EditText input : otpInputs) {
             if (input != null) input.setEnabled(!isLoading);

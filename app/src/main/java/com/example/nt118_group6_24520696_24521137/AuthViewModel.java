@@ -86,12 +86,12 @@ public class AuthViewModel extends AndroidViewModel {
         return authRepository.getCurrentUser();
     }
 
-    public void register(String fullName, String email, String password, String phoneNumber, String gender) {
+    public void register(String fullName, String email, String password, String dateOfBirth, String gender) {
         if (registerState.getValue() != null && registerState.getValue().isLoading()) {
             return;
         }
         registerState.setValue(Resource.loading());
-        authRepository.register(fullName, email, password, phoneNumber, gender, registerState::postValue);
+        authRepository.register(fullName, email, password, dateOfBirth, gender, registerState::postValue);
     }
 
     public void login(String email, String password) {

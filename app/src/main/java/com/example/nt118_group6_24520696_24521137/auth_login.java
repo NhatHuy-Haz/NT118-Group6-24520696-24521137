@@ -71,10 +71,10 @@ public class auth_login extends Fragment {
                             if (account != null && account.getIdToken() != null) {
                                 firebaseAuthWithGoogle(account.getIdToken());
                             } else {
-                                Toast.makeText(requireContext(), "Không lấy được thông tin đăng nhập Google", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(requireContext(), "Unable to retrieve information from Google", Toast.LENGTH_SHORT).show();
                             }
                         } catch (ApiException e) {
-                            Toast.makeText(requireContext(), "Đăng nhập Google thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                            Toast.makeText(requireContext(), "Fail to login " + e.getMessage(), Toast.LENGTH_SHORT).show();
                         }
                     }
                 }
@@ -175,19 +175,19 @@ public class auth_login extends Fragment {
         String password = etPassword.getText() != null ? etPassword.getText().toString().trim() : "";
 
         if (TextUtils.isEmpty(email)) {
-            tilEmail.setError("Vui lòng nhập email");
+            tilEmail.setError("Please enter your email");
             etEmail.requestFocus();
             return;
         }
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-            tilEmail.setError("Email không hợp lệ");
+            tilEmail.setError("Email is not valid");
             etEmail.requestFocus();
             return;
         }
 
         if (TextUtils.isEmpty(password)) {
-            tilPassword.setError("Vui lòng nhập mật khẩu");
+            tilPassword.setError("Please enter your password");
             etPassword.requestFocus();
             return;
         }
@@ -243,14 +243,14 @@ public class auth_login extends Fragment {
                 })
                 .addOnFailureListener(e -> {
                     setLoadingState(false);
-                    Toast.makeText(requireContext(), "Đăng nhập Facebook thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), "Fail to login: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }
 
     private void setLoadingState(boolean isLoading) {
         if (btnLogin != null) {
             btnLogin.setEnabled(!isLoading);
-            btnLogin.setText(isLoading ? "Đang đăng nhập..." : getString(R.string.login));
+            btnLogin.setText(isLoading ? "Logging..." : getString(R.string.login));
         }
         if (btnGoogle != null) btnGoogle.setEnabled(!isLoading);
         if (btnFacebook != null) btnFacebook.setEnabled(!isLoading);

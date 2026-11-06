@@ -14,4 +14,12 @@ public class ExampleUnitTest {
     public void addition_isCorrect() {
         assertEquals(4, 2 + 2);
     }
+
+    @Test
+    public void testRegisterRequestGsonSerialization() {
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.RegisterRequest request =
+                new com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.RegisterRequest("Name", "test@test.com", "pass1234", "MALE", "2000-01-01");
+        gson.toJson(request);
+    }
 }
