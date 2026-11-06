@@ -10,4 +10,8 @@
     <color name="stroke_muted">#FFE2E8F0</color>
     <color name="bg_button">#FFE8F2FC</color>
     <color name="bg_button_out">#CCDC2626</color>
+    <color name="red_txt">#FFB91C1C</color>
+    <color name="green_txt">#FF2D6A4F</color>
+    <color name="blue_txt">#FF0369A1</color>
+    <color name="brand_tint">#1A4599C4</color>
 </resources>

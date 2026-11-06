@@ -9,7 +9,6 @@
     android:background="@color/bg_main"
     tools:context=".startup_onboarding_three">
 
-    <!-- HEADER -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_onboarding_header"
         android:layout_width="0dp"
@@ -71,7 +70,6 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- FOOTER -->
     <LinearLayout
         android:id="@+id/layout_footer_actions"
         android:layout_width="0dp"
@@ -130,7 +128,6 @@
 
     </LinearLayout>
 
-    <!-- CONTENT AREA -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_content"
         android:layout_width="0dp"
@@ -141,7 +138,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- ILLUSTRATION -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_illustration"
             android:layout_width="0dp"
@@ -167,9 +163,6 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- TITLE -->
-
-        <!-- SUBTITLE -->
         <TextView
             android:id="@+id/tv_onboarding_title"
             android:layout_width="0dp"

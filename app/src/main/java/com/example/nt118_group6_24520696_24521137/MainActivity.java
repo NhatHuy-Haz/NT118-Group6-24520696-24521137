@@ -63,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
             navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
                 int id = destination.getId();
 
-                // ẨN BOTTOM NAVIGATION BAR CHO CÁC MÀN HÌNH STARTUP, ONBOARDING VÀ AUTHENTICATION
+                // ẨN BOTTOM NAVIGATION BAR CHO CÁC MÀN HÌNH STARTUP, ONBOARDING, AUTH, BOTTOM SHEET VÀ CHI TIẾT HEALTH
                 if (id == R.id.startup ||
                         id == R.id.startup_onboarding_one ||
                         id == R.id.startup_onboarding_two ||
@@ -72,7 +72,15 @@ public class MainActivity extends AppCompatActivity {
                         id == R.id.auth_signup ||
                         id == R.id.auth_forgot_pwd ||
                         id == R.id.auth_otp ||
-                        id == R.id.auth_new_pwd) {
+                        id == R.id.auth_new_pwd ||
+                        id == R.id.booking ||
+                        id == R.id.payment ||
+                        id == R.id.confirmation ||
+                        id == R.id.reschedule ||
+                        id == R.id.schedule_add ||
+                        id == R.id.health_qr ||
+                        id == R.id.health_test ||
+                        id == R.id.health_medication) {
 
                     if (bottomNavContainer != null) {
                         bottomNavContainer.setVisibility(View.GONE);
@@ -82,16 +90,34 @@ public class MainActivity extends AppCompatActivity {
                     if (bottomNavContainer != null) {
                         bottomNavContainer.setVisibility(View.VISIBLE);
                     }
+
                     if (id == R.id.home) {
                         setSelectedNav(0);
+                    } else if (id == R.id.schedule_care || id == R.id.schedule_meeting) {
+                        // KHI Ở MÀN HÌNH DAILY CARE HOẶC APPOINTMENT SCHEDULE -> BRIGHT TAB SCHEDULE (INDEX 1)
+                        setSelectedNav(1);
+                    } else if (id == R.id.health) {
+                        // MÀN HÌNH HEALTH TRANG CHỦ -> BRIGHT TAB HEALTH (INDEX 2)
+                        setSelectedNav(2);
+                    } else if (id == R.id.finding_clinic ||
+                            id == R.id.clinic_detail ||
+                            id == R.id.upcoming_appointment ||
+                            id == R.id.history_appointment ||
+                            id == R.id.review) {
+                        // KHI ĐANG Ở CÁC MÀN HÌNH THUỘC LUỒNG CLINIC THÌ BRIGHT TAB CLINIC (INDEX 3)
+                        setSelectedNav(3);
                     } else if (id == R.id.profile_user) {
                         setSelectedNav(4);
                     }
                 }
             });
 
-            navItemHome.setOnClickListener(v -> navController.navigate(R.id.home));
-            navItemProfile.setOnClickListener(v -> navController.navigate(R.id.profile_user));
+            // GÁN SỰ KIỆN CLICK CHUYỂN TAB
+            if (navItemHome != null) navItemHome.setOnClickListener(v -> navController.navigate(R.id.home));
+            if (navItemSchedule != null) navItemSchedule.setOnClickListener(v -> navController.navigate(R.id.schedule_care));
+            if (navItemHealth != null) navItemHealth.setOnClickListener(v -> navController.navigate(R.id.health));
+            if (navItemClinic != null) navItemClinic.setOnClickListener(v -> navController.navigate(R.id.finding_clinic));
+            if (navItemProfile != null) navItemProfile.setOnClickListener(v -> navController.navigate(R.id.profile_user));
         }
     }
 
