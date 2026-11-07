@@ -55,7 +55,7 @@ const appointmentQuery = z.object({
   }
 });
 
-const homeQuery = z.object({ date: date.optional() }).strict();
+const homeQuery = z.object({ date: date.optional(), pet_id: z.uuid().optional() }).strict();
 const completionDate = z.iso.date();
 
 module.exports = {

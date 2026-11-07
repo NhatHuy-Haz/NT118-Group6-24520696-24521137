@@ -1,79 +1,148 @@
 package com.example.nt118_group6_24520696_24521137;
 
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
+import java.util.ArrayList;
+import java.util.List;
 
 public class health_qr extends Fragment {
-
-    private MaterialCardView cardPet1, cardPet2, cardPet3;
-    private TextView tvPet1, tvPet2, tvPet3;
+    private LinearLayout petContainer;
+    private TextView petName, petId;
+    private List<PetDto> pets = new ArrayList<>();
+    private List<MaterialCardView> petCards = new ArrayList<>();
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
         return inflater.inflate(R.layout.fragment_health_qr, container, false);
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state);
 
-        // 1. Nút Back quay lại màn hình trước
-        View btnBack = view.findViewById(R.id.btn_back);
-        if (btnBack != null) {
-            btnBack.setOnClickListener(v -> Navigation.findNavController(view).navigateUp());
+        View back = view.findViewById(R.id.btn_back);
+        if (back != null) {
+            back.setOnClickListener(v -> Navigation.findNavController(view).navigateUp());
         }
 
-        // 2. Nút Lưu Mã QR
-        MaterialButton btnSaveQr = view.findViewById(R.id.btn_save_qr);
-        if (btnSaveQr != null) {
-            btnSaveQr.setOnClickListener(v ->
-                    Toast.makeText(requireContext(), "QR Code Saved to Gallery", Toast.LENGTH_SHORT).show()
-            );
+        MaterialButton save = view.findViewById(R.id.btn_save_qr);
+        if (save != null) {
+            save.setOnClickListener(v ->
+                    Toast.makeText(requireContext(), "QR Code Saved to Gallery", Toast.LENGTH_SHORT).show());
         }
 
-        // 3. Chọn Pet Chips
-        cardPet1 = view.findViewById(R.id.card_pet_1);
-        cardPet2 = view.findViewById(R.id.card_pet_2);
-        cardPet3 = view.findViewById(R.id.card_pet_3);
-        tvPet1 = view.findViewById(R.id.tv_pet_1);
-        tvPet2 = view.findViewById(R.id.tv_pet_2);
-        tvPet3 = view.findViewById(R.id.tv_pet_3);
-
-        if (cardPet1 != null) cardPet1.setOnClickListener(v -> selectPet(1));
-        if (cardPet2 != null) cardPet2.setOnClickListener(v -> selectPet(2));
-        if (cardPet3 != null) cardPet3.setOnClickListener(v -> selectPet(3));
-
-        selectPet(1);
+        petContainer = view.findViewById(R.id.layout_pets);
+        petName = view.findViewById(R.id.tv_pet_name);
+        petId = view.findViewById(R.id.tv_pet_id);
+        loadPets();
     }
 
-    private void selectPet(int petIndex) {
-        int brandPrimary = ContextCompat.getColor(requireContext(), R.color.brand_primary);
-        int strokeMuted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
-        int txtPrimary = ContextCompat.getColor(requireContext(), R.color.txt_primary);
-        int txtSecondary = ContextCompat.getColor(requireContext(), R.color.txt_secondary);
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
 
-        MaterialCardView[] cards = new MaterialCardView[]{cardPet1, cardPet2, cardPet3};
-        TextView[] tvs = new TextView[]{tvPet1, tvPet2, tvPet3};
+    private void loadPets() {
+        new PetRepository(requireContext()).list(result -> {
+            if (!isAdded() || !result.isSuccess() || result.getData() == null) return;
+            pets = result.getData();
+            if (petContainer == null) return;
+            renderPetChips();
+            if (!pets.isEmpty()) selectPet(0);
+        });
+    }
 
-        for (int i = 0; i < cards.length; i++) {
-            if (cards[i] == null) continue;
-            boolean isSelected = (i + 1 == petIndex);
+    /** Vẽ pet chip giống hệt pet card ở màn home (không có chip "All"). */
+    private void renderPetChips() {
+        petContainer.removeAllViews();
+        petContainer.setOrientation(LinearLayout.HORIZONTAL);
+        petCards = new ArrayList<>();
 
-            cards[i].setStrokeColor(isSelected ? brandPrimary : strokeMuted);
-            cards[i].setStrokeWidth(isSelected ? 4 : 2);
-            if (tvs[i] != null) tvs[i].setTextColor(isSelected ? txtPrimary : txtSecondary);
+        int white = ContextCompat.getColor(requireContext(), R.color.white);
+        int muted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
+        int secondary = ContextCompat.getColor(requireContext(), R.color.txt_secondary);
+        Typeface font = ResourcesCompat.getFont(requireContext(), R.font.figtree);
+
+        for (int i = 0; i < pets.size(); i++) {
+            final int index = i;
+            PetDto pet = pets.get(i);
+
+            // Card ngoài: cao 44dp, bo 24dp, viền mảnh
+            MaterialCardView card = new MaterialCardView(requireContext());
+            card.setCardBackgroundColor(white);
+            card.setRadius(dp(24));
+            card.setCardElevation(0);
+            card.setStrokeColor(muted);
+            card.setStrokeWidth(2);
+
+            // Hàng ngang: avatar tròn + tên
+            LinearLayout row = new LinearLayout(requireContext());
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(12), 0, dp(12), 0);
+
+            MaterialCardView avatar = new MaterialCardView(requireContext());
+            avatar.setRadius(dp(16));
+            avatar.setCardElevation(0);
+            ImageView image = new ImageView(requireContext());
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setContentDescription(null);
+            avatar.addView(image, new ViewGroup.LayoutParams(-1, -1));
+            row.addView(avatar, new LinearLayout.LayoutParams(dp(32), dp(32)));
+
+            TextView name = new TextView(requireContext());
+            name.setText(pet.name);
+            name.setTextSize(14);
+            name.setTextColor(secondary);
+            if (font != null) name.setTypeface(font);
+            LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(-2, -2);
+            nameParams.setMarginStart(dp(8));
+            row.addView(name, nameParams);
+
+            card.addView(row, new ViewGroup.LayoutParams(-2, -1));
+
+            // Khoảng cách 12dp giữa các chip
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(44));
+            params.setMargins(0, 0, i == pets.size() - 1 ? 0 : dp(12), 0);
+            petContainer.addView(card, params);
+
+            card.setOnClickListener(v -> selectPet(index));
+            petCards.add(card);
+        }
+    }
+
+    private void selectPet(int index) {
+        if (index < 0 || index >= pets.size()) return;
+        PetDto pet = pets.get(index);
+        stylePetCards(index);
+        if (petName != null) petName.setText(pet.name == null ? "" : pet.name);
+        if (petId != null) petId.setText(pet.id == null ? "" : "Pet ID: " + pet.id);
+    }
+
+    private void stylePetCards(int selected) {
+        int primary = ContextCompat.getColor(requireContext(), R.color.brand_primary);
+        int muted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
+        for (int i = 0; i < petCards.size(); i++) {
+            petCards.get(i).setStrokeColor(i == selected ? primary : muted);
+            petCards.get(i).setStrokeWidth(i == selected ? 4 : 2);
         }
     }
 }
