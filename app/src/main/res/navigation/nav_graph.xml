@@ -118,13 +118,6 @@
             app:popUpToInclusive="true" />
     </fragment>
 
-    <!-- HOME FRAGMENT -->
-    <fragment
-        android:id="@+id/home"
-        android:name="com.example.nt118_group6_24520696_24521137.home"
-        android:label="home"
-        tools:layout="@layout/fragment_home" />
-
     <!-- Profile User Fragment -->
     <fragment
         android:id="@+id/profile_user"
@@ -376,8 +369,12 @@
     <fragment
         android:id="@+id/home"
         android:name="com.example.nt118_group6_24520696_24521137.home"
-        android:label="home"
+        android:label="fragment_home"
         tools:layout="@layout/fragment_home">
+
+        <action
+            android:id="@+id/action_home_to_home_chat"
+            app:destination="@id/home_chat" />
         <action
             android:id="@+id/action_home_to_schedule_care"
             app:destination="@id/schedule_care" />
@@ -385,6 +382,13 @@
             android:id="@+id/action_home_to_schedule_meeting"
             app:destination="@id/schedule_meeting" />
     </fragment>
+
+    <!-- HOME CHAT SCREEN -->
+    <fragment
+        android:id="@+id/home_chat"
+        android:name="com.example.nt118_group6_24520696_24521137.home_chat"
+        android:label="fragment_home_chat"
+        tools:layout="@layout/fragment_home_chat" />
 
     <!-- SCHEDULE CARE SCREEN -->
     <fragment

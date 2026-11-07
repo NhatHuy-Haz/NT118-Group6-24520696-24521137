@@ -59,7 +59,7 @@ public class health extends Fragment {
         if (cardPet2 != null) cardPet2.setOnClickListener(v -> selectPet(2));
         if (cardPet3 != null) cardPet3.setOnClickListener(v -> selectPet(3));
 
-        selectPet(1); // Chọn mặc định thú cún đầu tiên
+        selectPet(1);
     }
 
     private void selectPet(int petIndex) {
