@@ -18,9 +18,11 @@ public final class DateUtils {
         if (value == null || value.trim().isEmpty()) return null;
         String v = value.trim();
         try { return LocalDate.parse(v, API); } catch (DateTimeParseException ignored) { }
+        try { return LocalDate.parse(v, DISPLAY); } catch (DateTimeParseException ignored) { }
         try { return Instant.parse(v).atZone(USER_ZONE).toLocalDate(); } catch (DateTimeParseException ignored) { }
         try { return OffsetDateTime.parse(v).atZoneSameInstant(USER_ZONE).toLocalDate(); } catch (DateTimeParseException ignored) { return null; }
     }
+
     public static String display(String value) { LocalDate d=parse(value); return d==null ? "Not set" : DISPLAY.format(d); }
     public static String api(String value) { LocalDate d=parse(value); return d==null ? "" : API.format(d); }
     public static String age(String value) { LocalDate d=parse(value); if(d==null)return "Not set"; Period p=Period.between(d,LocalDate.now(USER_ZONE)); if(p.isNegative())return "Not set"; if(p.getYears()>0)return p.getYears()+" year"+(p.getYears()==1?"":"s")+(p.getMonths()>0?" "+p.getMonths()+" month"+(p.getMonths()==1?"":"s"):""); if(p.getMonths()>0)return p.getMonths()+" month"+(p.getMonths()==1?"":"s"); return "Less than 1 month"; }

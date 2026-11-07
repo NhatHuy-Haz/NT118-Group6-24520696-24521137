@@ -34,8 +34,33 @@ public class profile_pet_edit extends Fragment {
 
         // 3. Chọn Delete Pet -> Xóa và trở về screen profile_pet
         btnDeletePet.setOnClickListener(v -> {
-            Toast.makeText(requireContext(), "Pet profile deleted!", Toast.LENGTH_SHORT).show();
-            Navigation.findNavController(v).popBackStack();
+            if (petId == null) return;
+            new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Delete pet")
+                    .setMessage("Delete this pet profile?")
+                    .setNegativeButton("Cancel", null)
+                    .setPositiveButton("Delete", (dialog, which) -> {
+                        btnDeletePet.setEnabled(false);
+
+                        new PetRepository(requireContext()).delete(petId, x -> {
+                            if (!isAdded()) return;
+
+                            btnDeletePet.setEnabled(true);
+
+                            if (x.isSuccess()) {
+                                Toast.makeText(requireContext(),
+                                        "Pet profile deleted!",
+                                        Toast.LENGTH_SHORT).show();
+
+                                Navigation.findNavController(v).popBackStack();
+                            } else {
+                                Toast.makeText(requireContext(),
+                                        x.getMessage(),
+                                        Toast.LENGTH_LONG).show();
+                            }
+                        });
+                    })
+                    .show();
         });
 
         return view;

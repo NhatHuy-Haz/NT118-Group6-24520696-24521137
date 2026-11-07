@@ -8,4 +8,17 @@ public class PetRepository { public interface C<T>{void r(Resource<T>x);} privat
  public void update(String id,int species,String name,String breed,String gender,String dob,String weight,String visit,C<PetDto> c){api.update(t(),id,b(String.valueOf(species)),b(name),b(breed),b(gender),b(dob),b(weight),b(visit),null).enqueue(new Callback<ApiResponse<PetDto>>(){public void onResponse(Call<ApiResponse<PetDto>>q,Response<ApiResponse<PetDto>>r){if(r.isSuccessful()&&r.body()!=null&&r.body().isSuccess())c.r(Resource.success(r.body().getData(),r.body().getMessage()));else c.r(Resource.error(error(r,"Pet update failed"),"HTTP_ERROR"));}public void onFailure(Call<ApiResponse<PetDto>>q,Throwable e){c.r(Resource.error(e.getMessage()==null?"Cannot connect to server":e.getMessage(),"NETWORK_ERROR"));}});}
  public void species(C<List<SpeciesDto>> c){api.species(t()).enqueue(new Callback<ApiResponse<List<SpeciesDto>>>(){public void onResponse(Call<ApiResponse<List<SpeciesDto>>>q,Response<ApiResponse<List<SpeciesDto>>>r){if(r.isSuccessful()&&r.body()!=null&&r.body().isSuccess())c.r(Resource.success(r.body().getData(),r.body().getMessage()));else c.r(Resource.error("Unable to load species","HTTP_ERROR"));}public void onFailure(Call<ApiResponse<List<SpeciesDto>>>q,Throwable e){c.r(Resource.error("Cannot connect to server","NETWORK_ERROR"));}});}
  public void create(int id,String n,String breed,String gender,String dob,String weight,String visit,C<PetDto> c){api.create(t(),b(String.valueOf(id)),b(n),b(breed),b(gender),b(dob),b(weight),b(visit),null).enqueue(new Callback<ApiResponse<PetDto>>(){public void onResponse(Call<ApiResponse<PetDto>>q,Response<ApiResponse<PetDto>>r){if(r.isSuccessful()&&r.body()!=null&&r.body().isSuccess())c.r(Resource.success(r.body().getData(),r.body().getMessage()));else c.r(Resource.error("Pet data is invalid","HTTP_ERROR"));}public void onFailure(Call<ApiResponse<PetDto>>q,Throwable e){c.r(Resource.error("Cannot connect to server","NETWORK_ERROR"));}});}
+ public void delete(String id, C<Object> c) {
+  api.delete(t(), id).enqueue(new Callback<ApiResponse<Object>>() {
+   public void onResponse(Call<ApiResponse<Object>> q, Response<ApiResponse<Object>> r) {
+    if (r.isSuccessful() && r.body() != null && r.body().isSuccess())
+     c.r(Resource.success(r.body().getData(), r.body().getMessage()));
+    else
+     c.r(Resource.error(error(r, "Unable to delete pet"), "HTTP_ERROR"));
+   }
+   public void onFailure(Call<ApiResponse<Object>> q, Throwable e) {
+    c.r(Resource.error(e.getMessage() == null ? "Cannot connect to server" : e.getMessage(), "NETWORK_ERROR"));
+   }
+  });
+ }
 }

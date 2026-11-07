@@ -1,6 +1,7 @@
 package com.example.nt118_group6_24520696_24521137.data.repository;
 
 import android.content.Context;
+import android.util.Log;
 import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
@@ -140,15 +141,18 @@ public class AuthRepository {
                     if (authResponse != null && authResponse.getToken() != null) {
                         sessionManager.saveSession(authResponse.getToken(), authResponse.getUser());
                     }
+                    Log.d("AuthRepository", "loginWithFirebase success: user=" + (authResponse != null && authResponse.getUser() != null ? authResponse.getUser().getEmail() : "null"));
                     callback.onResult(Resource.success(authResponse, response.body().getMessage()));
                 } else {
                     ErrorDetails err = extractError(response.errorBody(), response.message());
+                    Log.e("AuthRepository", "loginWithFirebase HTTP error code: " + response.code() + ", msg: " + err.message + ", errCode: " + err.code);
                     callback.onResult(Resource.error(err.message, err.code));
                 }
             }
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<AuthResponse>> call, @NonNull Throwable t) {
+                Log.e("AuthRepository", "loginWithFirebase network failure", t);
                 callback.onResult(Resource.error("Cannot connect to server. Please check your network connection.", "NETWORK_ERROR"));
             }
         });

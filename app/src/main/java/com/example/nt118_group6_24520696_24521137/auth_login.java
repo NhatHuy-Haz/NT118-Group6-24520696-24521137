@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.util.Log;
 import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -23,6 +24,7 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.button.MaterialButton;
@@ -44,6 +46,7 @@ import java.util.Arrays;
 
 public class auth_login extends Fragment {
 
+    private static final String TAG = "AuthLogin";
     private static final String GOOGLE_WEB_CLIENT_ID =
             "1053287089502-qqv8rhbkedlhbooqj3f3uoc5r76uh4dd.apps.googleusercontent.com";
     private CallbackManager callbackManager;
@@ -71,18 +74,28 @@ public class auth_login extends Fragment {
         googleSignInLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
-                    if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
-                        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(result.getData());
-                        try {
-                            GoogleSignInAccount account = task.getResult(ApiException.class);
-                            if (account != null && account.getIdToken() != null) {
-                                firebaseAuthWithGoogle(account.getIdToken());
-                            } else {
-                                Toast.makeText(requireContext(), "Unable to retrieve information from Google", Toast.LENGTH_SHORT).show();
-                            }
-                        } catch (ApiException e) {
-                            Toast.makeText(requireContext(), "Fail to login " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Log.d(TAG, "Google Sign In result code: " + result.getResultCode());
+                    Intent data = result.getData();
+                    if (data == null) {
+                        setLoadingState(false);
+                        Log.w(TAG, "Google Sign In returned no data, resultCode=" + result.getResultCode());
+                        return;
+                    }
+                    Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+                    try {
+                        GoogleSignInAccount account = task.getResult(ApiException.class);
+                        if (account != null && account.getIdToken() != null) {
+                            firebaseAuthWithGoogle(account.getIdToken());
+                        } else {
+                            setLoadingState(false);
+                            Toast.makeText(requireContext(), "Unable to retrieve information from Google", Toast.LENGTH_SHORT).show();
                         }
+                    } catch (ApiException e) {
+                        setLoadingState(false);
+                        int statusCode = e.getStatusCode();
+                        Log.e(TAG, "Google Sign In failed. Code: " + statusCode
+                                + " (" + GoogleSignInStatusCodes.getStatusCodeString(statusCode) + ")", e);
+                        Toast.makeText(requireContext(), "Google Sign In failed, code " + statusCode, Toast.LENGTH_LONG).show();
                     }
                 }
         );
@@ -137,6 +150,8 @@ public class auth_login extends Fragment {
 
         // Đăng nhập Google
         btnGoogle.setOnClickListener(v -> {
+            setLoadingState(true);
+            Log.d(TAG, "Starting Google Sign In flow...");
             googleSignInClient.signOut().addOnCompleteListener(task -> {
                 Intent signInIntent = googleSignInClient.getSignInIntent();
                 googleSignInLauncher.launch(signInIntent);
@@ -223,26 +238,32 @@ public class auth_login extends Fragment {
 
     private void firebaseAuthWithGoogle(String googleIdToken) {
         setLoadingState(true);
+        Log.d(TAG, "firebaseAuthWithGoogle: authenticating credential with Firebase...");
         AuthCredential credential = GoogleAuthProvider.getCredential(googleIdToken, null);
         FirebaseAuth.getInstance().signInWithCredential(credential)
                 .addOnSuccessListener(authResult -> {
                     if (authResult.getUser() != null) {
+                        Log.d(TAG, "Firebase Auth success for user UID: " + authResult.getUser().getUid());
                         authResult.getUser().getIdToken(false)
                                 .addOnSuccessListener(getTokenResult -> {
                                     String idToken = getTokenResult.getToken();
+                                    Log.d(TAG, "Firebase ID Token retrieved successfully. Submitting to backend...");
                                     authViewModel.loginWithFirebase(idToken);
                                 })
                                 .addOnFailureListener(e -> {
                                     setLoadingState(false);
+                                    Log.e(TAG, "Lấy token Firebase thất bại", e);
                                     Toast.makeText(requireContext(), "Lấy token Firebase thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                                 });
                     } else {
                         setLoadingState(false);
+                        Log.e(TAG, "FirebaseUser is null after successful credential sign-in");
                         Toast.makeText(requireContext(), "Người dùng Firebase không hợp lệ", Toast.LENGTH_SHORT).show();
                     }
                 })
                 .addOnFailureListener(e -> {
                     setLoadingState(false);
+                    Log.e(TAG, "Xác thực Firebase với Google thất bại", e);
                     Toast.makeText(requireContext(), "Xác thực Firebase với Google thất bại: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
     }

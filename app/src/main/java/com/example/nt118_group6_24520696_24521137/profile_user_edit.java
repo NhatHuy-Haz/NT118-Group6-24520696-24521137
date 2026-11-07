@@ -1,5 +1,6 @@
 package com.example.nt118_group6_24520696_24521137;
 
+
 import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -22,7 +23,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import java.util.Calendar;
 import java.util.Locale;
 import com.example.nt118_group6_24520696_24521137.data.repository.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
-
+import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 public class profile_user_edit extends Fragment {
 
     private TextView tvGenderMale, tvGenderFemale;
@@ -42,7 +43,7 @@ public class profile_user_edit extends Fragment {
         tvGenderMale = view.findViewById(R.id.tv_gender_male);
         tvGenderFemale = view.findViewById(R.id.tv_gender_female);
         UserDto current=new com.example.nt118_group6_24520696_24521137.data.local.SessionManager(requireContext()).getUser();
-        if(current!=null){ etName.setText(current.getFullName()); etEmail.setText(current.getEmail()); etEmail.setEnabled(false); etPhone.setText(current.getPhoneNumber()); etDob.setText(current.getDateOfBirth()); if("female".equals(current.getGender())) updateGenderSelection(false); }
+        if(current!=null){ etName.setText(current.getFullName()); etEmail.setText(current.getEmail()); etEmail.setEnabled(false); etPhone.setText(current.getPhoneNumber()); etDob.setText(DateUtils.api(current.getDateOfBirth()));; if("female".equals(current.getGender())) updateGenderSelection(false); }
 
         // --- XỬ LÝ PADDING TỰ ĐỘNG THEO BÀN PHÍM ---
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {

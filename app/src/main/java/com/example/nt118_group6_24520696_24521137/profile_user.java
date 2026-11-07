@@ -15,6 +15,7 @@ import androidx.navigation.Navigation;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import android.widget.ImageView; import android.widget.TextView; import com.bumptech.glide.Glide; import com.example.nt118_group6_24520696_24521137.data.repository.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
+import android.view.Gravity;
 
 public class profile_user extends Fragment {
 
@@ -61,5 +62,40 @@ public class profile_user extends Fragment {
         return view;
     }
     private String imageUrl(String u){return u.startsWith("http")?u:"http://192.168.1.36:3000"+u;}
-    private void showReminder(View root, UserDto u){String p=u.getAuthProvider(); boolean social="google".equalsIgnoreCase(p)||"facebook".equalsIgnoreCase(p); boolean incomplete=u.getPhoneNumber()==null||u.getPhoneNumber().trim().isEmpty()||u.getGender()==null||u.getDateOfBirth()==null; if(social&&incomplete){TextView t=new TextView(requireContext()); t.setText("Complete your profile to get the most from Pettie."); t.setTextColor(getResources().getColor(R.color.brand_primary)); t.setPadding(0,12,0,4); ((android.view.ViewGroup)root.findViewById(R.id.layout_profile_card_content)).addView(t,1);}}
+
+    private void showReminder(View root, UserDto u) {
+        String p = u.getAuthProvider();
+
+        boolean social = "google".equalsIgnoreCase(p)
+                || "facebook".equalsIgnoreCase(p);
+
+        boolean incomplete = u.getPhoneNumber() == null
+                || u.getPhoneNumber().trim().isEmpty()
+                || u.getGender() == null
+                || u.getDateOfBirth() == null;
+
+        ViewGroup content = root.findViewById(R.id.layout_profile_card_content);
+
+        if (content == null) return;
+
+        // Chỉ hiển thị reminder cho tài khoản social chưa hoàn thiện profile
+        if (social && incomplete) {
+
+            // Tránh thêm thông báo nhiều lần
+            if (content.findViewWithTag("profile_reminder") != null) {
+                return;
+            }
+
+            TextView t = new TextView(requireContext());
+            t.setTag("profile_reminder");
+            t.setText("Please complete your profile at pettie.");
+
+            t.setTextColor(requireContext().getResources()
+                    .getColor(R.color.brand_primary));
+            t.setGravity(Gravity.CENTER);
+            t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+            t.setPadding(0, 12, 0, 4);
+            content.addView(t, 1);
+        }
+    }
 }
