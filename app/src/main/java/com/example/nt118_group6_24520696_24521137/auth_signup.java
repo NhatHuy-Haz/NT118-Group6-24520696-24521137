@@ -100,7 +100,7 @@ public class auth_signup extends Fragment {
         if (tvGenderFemale != null)
             tvGenderFemale.setOnClickListener(v -> updateGenderSelection(false));
 
-        // Date of Birth selection (Chặn hiện bàn phím ảo)
+        // Date of Birth selection
         if (etDob != null) {
             etDob.setShowSoftInputOnFocus(false);
             etDob.setOnClickListener(v -> showDatePicker());

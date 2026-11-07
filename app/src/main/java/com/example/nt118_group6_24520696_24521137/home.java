@@ -57,6 +57,13 @@ public class home extends Fragment {
             );
         }
         selectPet(1);
+
+        View btnPawly = view.findViewById(R.id.card_ai_assistant);
+        if (btnPawly != null) {
+            btnPawly.setOnClickListener(v ->
+                    Navigation.findNavController(view).navigate(R.id.action_home_to_home_chat)
+            );
+        }
     }
 
     private void selectPet(int petIndex) {

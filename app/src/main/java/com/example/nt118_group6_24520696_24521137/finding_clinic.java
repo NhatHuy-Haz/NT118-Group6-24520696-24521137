@@ -38,7 +38,6 @@ public class finding_clinic extends Fragment {
                 @Override
                 public void onTextChanged(CharSequence s, int start, int before, int count) {
                     String query = s.toString().trim();
-                    // Bạn có thể xử lý lọc danh sách phòng khám theo từ khóa 'query' tại đây
                 }
 
                 @Override

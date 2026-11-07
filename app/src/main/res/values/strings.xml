@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">FINALE</string>
+    <string name="app_name">Pettie</string>
     <string name="skip">Skip</string>
     <string name="pettie">Pettie</string>
     <string name="onboarding_one_title">Everything your pet needs, in one place</string>
@@ -24,16 +24,13 @@
     <string name="otp_subtitle">We\'ve sent a 6-digit code to your email. Please enter it below to confirm your identity.</string>
     <string name="newpwd_title">New password</string>
     <string name="newpwd_subtitle">Please create a new password that is at least 8 characters long and contains a mix of characters.</string>
-<<<<<<< HEAD
     <string name="facebook_app_id">1116064051002293</string>
     <string name="fb_login_protocol_scheme">fb1116064051002293</string>
     <string name="facebook_client_token">3f8924843e2776afd7c514491072b102</string>
 
-=======
     <string name="book">Book an appointment</string>
     <string name="privacy_title">Your pet\'s health record</string>
     <string name="privacy_subtitle">Authorized vets can scan this QR code to identify your pet and access its medical history, including examinations, diagnoses, vaccinations, prescriptions, and medical records.</string>
->>>>>>> thnhngan/test
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>
