@@ -42,14 +42,11 @@ public class auth_signup extends Fragment {
         tvGenderFemale = view.findViewById(R.id.tv_gender_female);
         etDob = view.findViewById(R.id.et_dob);
 
-        // XỬ LÝ PADDING TỰ ĐỘNG DYNAMIC
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
             Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
-            int imeHeight = imeInsets.bottom; // Chiều cao bàn phím
+            int imeHeight = imeInsets.bottom;
 
             if (layoutSignupContent != null) {
-                // Bàn phím mở -> paddingBottom = imeHeight + 16dp
-                // Bàn phím đóng -> paddingBottom = 24dp (mặc định gọn gàng)
                 int bottomPadding = imeHeight > 0 ? imeHeight + dpToPx(16) : dpToPx(24);
 
                 layoutSignupContent.setPadding(
@@ -66,7 +63,7 @@ public class auth_signup extends Fragment {
         if (tvGenderMale != null) tvGenderMale.setOnClickListener(v -> updateGenderSelection(true));
         if (tvGenderFemale != null) tvGenderFemale.setOnClickListener(v -> updateGenderSelection(false));
 
-        // Date of Birth selection (Chặn hiện bàn phím ảo)
+        // Date of Birth selection
         if (etDob != null) {
             etDob.setShowSoftInputOnFocus(false);
             etDob.setOnClickListener(v -> showDatePicker());
