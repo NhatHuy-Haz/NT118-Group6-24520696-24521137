@@ -1,5 +1,6 @@
 package com.example.nt118_group6_24520696_24521137;
 
+
 import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -21,7 +22,8 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.Calendar;
 import java.util.Locale;
-
+import com.example.nt118_group6_24520696_24521137.data.repository.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
+import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 public class profile_user_edit extends Fragment {
 
     private TextView tvGenderMale, tvGenderFemale;
@@ -34,11 +36,14 @@ public class profile_user_edit extends Fragment {
 
         MaterialCardView cardBack = view.findViewById(R.id.card_back);
         MaterialButton btnSave = view.findViewById(R.id.btn_save);
-        TextInputEditText etDob = view.findViewById(R.id.et_dob);
+        TextInputEditText etDob = view.findViewById(R.id.et_dob), etEmail=view.findViewById(R.id.et_email);
+        TextInputEditText etName=view.findViewById(R.id.et_name), etPhone=view.findViewById(R.id.et_phone);
         View layoutEditUserContent = view.findViewById(R.id.layout_edit_user_content);
 
         tvGenderMale = view.findViewById(R.id.tv_gender_male);
         tvGenderFemale = view.findViewById(R.id.tv_gender_female);
+        UserDto current=new com.example.nt118_group6_24520696_24521137.data.local.SessionManager(requireContext()).getUser();
+        if(current!=null){ etName.setText(current.getFullName()); etEmail.setText(current.getEmail()); etEmail.setEnabled(false); etPhone.setText(current.getPhoneNumber()); etDob.setText(DateUtils.api(current.getDateOfBirth()));; if("female".equals(current.getGender())) updateGenderSelection(false); }
 
         // --- XỬ LÝ PADDING TỰ ĐỘNG THEO BÀN PHÍM ---
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
@@ -69,9 +74,7 @@ public class profile_user_edit extends Fragment {
 
         // Bấm Save -> Cập nhật dữ liệu
         if (btnSave != null) {
-            btnSave.setOnClickListener(v ->
-                    Toast.makeText(requireContext(), "User profile updated successfully!", Toast.LENGTH_SHORT).show()
-            );
+            btnSave.setOnClickListener(v -> { btnSave.setEnabled(false); new ProfileRepository(requireContext()).update(new ProfileUpdate(etName.getText().toString().trim(),etPhone.getText().toString().trim(),selectedGender.toLowerCase(),etDob.getText().toString()),x->{btnSave.setEnabled(true); if(x.isSuccess()){Toast.makeText(requireContext(),"User profile updated successfully!",Toast.LENGTH_SHORT).show(); Navigation.findNavController(v).popBackStack();}else Toast.makeText(requireContext(),x.getMessage(),Toast.LENGTH_LONG).show();}); });
         }
 
         // DatePicker cho Date of Birth (Tắt bàn phím ảo)
@@ -108,10 +111,10 @@ public class profile_user_edit extends Fragment {
         }
     }
 
-    private void showDatePicker(TextInputEditText etTarget) {
+    private void showDatePicker(TextInputEditText    etTarget) {
         Calendar calendar = Calendar.getInstance();
         new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
-            String date = String.format(Locale.getDefault(), "%02d/%02d/%d", dayOfMonth, month + 1, year);
+            String date = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
             etTarget.setText(date);
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
     }

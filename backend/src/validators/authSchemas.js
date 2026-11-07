@@ -24,6 +24,7 @@ register: z.object({
     .regex(/^\+?\d{8,15}$/, 'Số điện thoại không hợp lệ')
     .optional(),
   gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
+  date_of_birth: z.string().optional(),
 }),
   otpSend: z.object({ email }),
   otpVerify: z.object({ email, code }),
