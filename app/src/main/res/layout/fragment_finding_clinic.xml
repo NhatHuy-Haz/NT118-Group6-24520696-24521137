@@ -165,7 +165,7 @@
                                 android:ellipsize="end"
                                 android:fontFamily="@font/figtree"
                                 android:maxLines="1"
-                                tools:text="Paws and Claws Animal Hospital"
+                                android:text="Paws and Claws Animal Hospital"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="700"
                                 android:textSize="16sp" />
@@ -190,7 +190,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="4dp"
                                     android:fontFamily="@font/figtree"
-                                    tools:text="4.9"
+                                    android:text="4.9"
                                     android:textColor="@color/txt_primary"
                                     android:textFontWeight="600"
                                     android:textSize="13sp" />
@@ -225,7 +225,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="4dp"
                                     android:fontFamily="@font/figtree"
-                                    tools:text="0.8km away"
+                                    android:text="0.8km away"
                                     android:textColor="@color/brand_primary"
                                     android:textFontWeight="500"
                                     android:textSize="13sp" />
@@ -239,7 +239,7 @@
                                 android:fontFamily="@font/figtree"
                                 android:paddingHorizontal="8dp"
                                 android:paddingVertical="4dp"
-                                tools:text="OPEN"
+                                android:text="OPEN"
                                 android:textAllCaps="true"
                                 android:textColor="@color/green_txt"
                                 android:textFontWeight="700"
@@ -296,7 +296,7 @@
                                 android:ellipsize="end"
                                 android:fontFamily="@font/figtree"
                                 android:maxLines="1"
-                                tools:text="Metro Urgent Veterinary Care"
+                                android:text="Baeksang Internationl Hospital"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="700"
                                 android:textSize="16sp" />
@@ -317,11 +317,11 @@
 
                                 <TextView
                                     android:id="@+id/tv_rating_2"
-                                    android:layout_width="15dp"
+                                    android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="4dp"
                                     android:fontFamily="@font/figtree"
-                                    tools:text="4.7"
+                                    android:text="4.1"
                                     android:textColor="@color/txt_primary"
                                     android:textFontWeight="600"
                                     android:textSize="13sp" />
@@ -356,7 +356,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="4dp"
                                     android:fontFamily="@font/figtree"
-                                    tools:text="1.2km away"
+                                    android:text="1.2km away"
                                     android:textColor="@color/brand_primary"
                                     android:textFontWeight="500"
                                     android:textSize="13sp" />
@@ -370,7 +370,7 @@
                                 android:fontFamily="@font/figtree"
                                 android:paddingHorizontal="8dp"
                                 android:paddingVertical="4dp"
-                                tools:text="closed"
+                                android:text="closed"
                                 android:textAllCaps="true"
                                 android:textColor="@color/red_txt"
                                 android:textFontWeight="700"

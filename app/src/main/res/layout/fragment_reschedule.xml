@@ -139,7 +139,7 @@
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
                                 android:textSize="14sp"
-                                tools:text="Mochi" />
+                                android:text="Mochi" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -185,7 +185,7 @@
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
                                 android:textSize="14sp"
-                                tools:text="Luna" />
+                                android:text="Luna" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -229,7 +229,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="Rabies Booster" />
+                            android:text="Rabies Booster" />
 
                         <TextView
                             android:id="@+id/tv_service_price_1"
@@ -239,7 +239,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="\$77.00" />
+                            android:text="\$77.00" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
@@ -270,7 +270,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="Wellness Exam" />
+                            android:text="Wellness Exam" />
 
                         <TextView
                             android:id="@+id/tv_service_price_2"
@@ -280,7 +280,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="\$50.00" />
+                            android:text="\$50.00" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

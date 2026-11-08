@@ -40,22 +40,9 @@ public class profile_pet_add extends Fragment {
         TextInputEditText etName=view.findViewById(R.id.et_pet_name), etType=view.findViewById(R.id.et_pet_type), etBreed=view.findViewById(R.id.et_breed), etWeight=view.findViewById(R.id.et_weight);
         final List<SpeciesDto>[] species = new List[]{null};
 
-        TextView hint = new TextView(requireContext());
-        hint.setText("Enter the pet type (for example: Dog, Cat).");
-        hint.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
-        ((ViewGroup) view.findViewById(R.id.layout_pet_type)).addView(hint);
-
         new PetRepository(requireContext()).species(x -> {
             if (x.isSuccess() && x.getData() != null) {
                 species[0] = x.getData();
-                StringBuilder names = new StringBuilder();
-                for (SpeciesDto s : x.getData()) {
-                    if (names.length() > 0) names.append(", ");
-                    String c = s.code != null ? s.code : s.name;
-                    names.append(c.substring(0, 1).toUpperCase(Locale.ROOT)
-                            + c.substring(1).toLowerCase(Locale.ROOT));   // dog -> Dog
-                }
-                hint.setText("Available types: " + names);
             }
         });
 

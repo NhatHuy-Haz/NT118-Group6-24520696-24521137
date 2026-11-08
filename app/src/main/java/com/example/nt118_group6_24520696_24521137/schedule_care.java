@@ -9,16 +9,19 @@ import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.TaskDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.TaskRepository;
 import com.google.android.material.card.MaterialCardView;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -27,6 +30,7 @@ import java.util.List;
 import java.util.Locale;
 
 public class schedule_care extends Fragment {
+
     private MaterialCardView[] petCards, taskCards;
     private TextView[] petLabels, dayLabels, dayNumbers, taskTitles, taskTimes;
     private CheckBox[] checks;
@@ -57,7 +61,8 @@ public class schedule_care extends Fragment {
         TextView appointmentTab = view.findViewById(R.id.tv_tab_appointment);
         if (appointmentTab != null) {
             appointmentTab.setOnClickListener(v ->
-                    Navigation.findNavController(view).navigate(R.id.action_schedule_care_to_schedule_meeting));
+                    Navigation.findNavController(view).navigate(R.id.action_schedule_care_to_schedule_meeting)
+            );
         }
 
         View newTask = view.findViewById(R.id.btn_new_task);
@@ -70,35 +75,78 @@ public class schedule_care extends Fragment {
         }
 
         petCards = new MaterialCardView[]{
-                view.findViewById(R.id.card_pet_1), view.findViewById(R.id.card_pet_2), view.findViewById(R.id.card_pet_3)};
+                view.findViewById(R.id.card_pet_1),
+                view.findViewById(R.id.card_pet_2),
+                view.findViewById(R.id.card_pet_3)
+        };
+
         petLabels = new TextView[]{
-                view.findViewById(R.id.tv_pet_1), view.findViewById(R.id.tv_pet_2), view.findViewById(R.id.tv_pet_3)};
+                view.findViewById(R.id.tv_pet_1),
+                view.findViewById(R.id.tv_pet_2),
+                view.findViewById(R.id.tv_pet_3)
+        };
+
         dayCards = new LinearLayout[]{
-                view.findViewById(R.id.day_mon), view.findViewById(R.id.day_tue), view.findViewById(R.id.day_wed),
-                view.findViewById(R.id.day_thu), view.findViewById(R.id.day_fri), view.findViewById(R.id.day_sat)};
+                view.findViewById(R.id.day_mon),
+                view.findViewById(R.id.day_tue),
+                view.findViewById(R.id.day_wed),
+                view.findViewById(R.id.day_thu),
+                view.findViewById(R.id.day_fri),
+                view.findViewById(R.id.day_sat)
+        };
+
         dayLabels = new TextView[]{
-                view.findViewById(R.id.tv_day_mon_label), view.findViewById(R.id.tv_day_tue_label),
-                view.findViewById(R.id.tv_day_wed_label), view.findViewById(R.id.tv_day_thu_label),
-                view.findViewById(R.id.tv_day_fri_label), view.findViewById(R.id.tv_day_sat_label)};
+                view.findViewById(R.id.tv_day_mon_label),
+                view.findViewById(R.id.tv_day_tue_label),
+                view.findViewById(R.id.tv_day_wed_label),
+                view.findViewById(R.id.tv_day_thu_label),
+                view.findViewById(R.id.tv_day_fri_label),
+                view.findViewById(R.id.tv_day_sat_label)
+        };
+
         dayNumbers = new TextView[]{
-                view.findViewById(R.id.tv_day_mon_num), view.findViewById(R.id.tv_day_tue_num),
-                view.findViewById(R.id.tv_day_wed_num), view.findViewById(R.id.tv_day_thu_num),
-                view.findViewById(R.id.tv_day_fri_num), view.findViewById(R.id.tv_day_sat_num)};
+                view.findViewById(R.id.tv_day_mon_num),
+                view.findViewById(R.id.tv_day_tue_num),
+                view.findViewById(R.id.tv_day_wed_num),
+                view.findViewById(R.id.tv_day_thu_num),
+                view.findViewById(R.id.tv_day_fri_num),
+                view.findViewById(R.id.tv_day_sat_num)
+        };
+
         taskItems = new LinearLayout[]{
-                view.findViewById(R.id.item_task_1), view.findViewById(R.id.item_task_2),
-                view.findViewById(R.id.item_task_3), view.findViewById(R.id.item_task_4)};
+                view.findViewById(R.id.item_task_1),
+                view.findViewById(R.id.item_task_2),
+                view.findViewById(R.id.item_task_3),
+                view.findViewById(R.id.item_task_4)
+        };
+
         taskCards = new MaterialCardView[]{
-                view.findViewById(R.id.card_task_1), view.findViewById(R.id.card_task_2),
-                view.findViewById(R.id.card_task_3), view.findViewById(R.id.card_task_4)};
+                view.findViewById(R.id.card_task_1),
+                view.findViewById(R.id.card_task_2),
+                view.findViewById(R.id.card_task_3),
+                view.findViewById(R.id.card_task_4)
+        };
+
         taskTitles = new TextView[]{
-                view.findViewById(R.id.tv_task_1_title), view.findViewById(R.id.tv_task_2_title),
-                view.findViewById(R.id.tv_task_3_title), view.findViewById(R.id.tv_task_4_title)};
+                view.findViewById(R.id.tv_task_1_title),
+                view.findViewById(R.id.tv_task_2_title),
+                view.findViewById(R.id.tv_task_3_title),
+                view.findViewById(R.id.tv_task_4_title)
+        };
+
         taskTimes = new TextView[]{
-                view.findViewById(R.id.tv_time_1), view.findViewById(R.id.tv_time_2),
-                view.findViewById(R.id.tv_time_3), view.findViewById(R.id.tv_time_4)};
+                view.findViewById(R.id.tv_time_1),
+                view.findViewById(R.id.tv_time_2),
+                view.findViewById(R.id.tv_time_3),
+                view.findViewById(R.id.tv_time_4)
+        };
+
         checks = new CheckBox[]{
-                view.findViewById(R.id.check_task_1), view.findViewById(R.id.check_task_2),
-                view.findViewById(R.id.check_task_3), view.findViewById(R.id.check_task_4)};
+                view.findViewById(R.id.check_task_1),
+                view.findViewById(R.id.check_task_2),
+                view.findViewById(R.id.check_task_3),
+                view.findViewById(R.id.check_task_4)
+        };
 
         // Ghi nhớ width gốc của các tiêu đề
         originalTitleWidths = new int[taskTitles.length];
@@ -196,16 +244,25 @@ public class schedule_care extends Fragment {
     }
 
     private void renderDates() {
-        TextView title = getView() == null ? null : getView().findViewById(R.id.tv_schedule_title);
-        Calendar first = dateAt(0);
+        View view = getView();
+        if (view == null) return;
+
+        TextView title = view.findViewById(R.id.tv_schedule_title);
         if (title != null) {
-            title.setText("My Schedule • "
-                    + new SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(first.getTime()));
+            title.setText("My Schedule");
         }
+
+        TextView tvMonthYear = view.findViewById(R.id.tv_month_year);
+        Calendar first = dateAt(0);
+        if (tvMonthYear != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.US);
+            tvMonthYear.setText(sdf.format(first.getTime()));
+        }
+
         for (int i = 0; i < dayCards.length; i++) {
             Calendar date = dateAt(i);
             String value = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date.getTime());
-            dayLabels[i].setText(new SimpleDateFormat("EEE", Locale.getDefault()).format(date.getTime()));
+            dayLabels[i].setText(new SimpleDateFormat("EEE", Locale.US).format(date.getTime()));
             dayNumbers[i].setText(String.valueOf(date.get(Calendar.DAY_OF_MONTH)));
             boolean selected = value.equals(selectedDate);
             dayCards[i].setBackgroundResource(selected ? R.drawable.bg_calendar_active : R.drawable.bg_calendar_inactive);
@@ -295,9 +352,18 @@ public class schedule_care extends Fragment {
         taskTimes[0].setText("");
         taskTimes[0].setVisibility(View.GONE);
         checks[0].setVisibility(View.GONE);
+
+        // Đặt margin của card về 0dp để card căn giữa mượt mà
+        ViewGroup.LayoutParams cardLp = taskCards[0].getLayoutParams();
+        if (cardLp instanceof ViewGroup.MarginLayoutParams) {
+            ((ViewGroup.MarginLayoutParams) cardLp).setMarginStart(0);
+            taskCards[0].setLayoutParams(cardLp);
+        }
+
         taskTitles[0].setText(message);
         taskTitles[0].setGravity(Gravity.CENTER);
         taskTitles[0].setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+
         ViewGroup.LayoutParams lp = taskTitles[0].getLayoutParams();
         if (lp != null) {
             lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
