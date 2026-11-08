@@ -22,3 +22,8 @@ captures/
 .gradle/
 build/
 local.properties
+.android/cache
+
+node_modules/
+.env
+npm-debug.log*
