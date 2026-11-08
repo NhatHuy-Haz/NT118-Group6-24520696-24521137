@@ -36,7 +36,9 @@ CREATE TABLE otps (
 
 -- 5. Tạo chỉ mục (Index) cho bảng otps
 CREATE INDEX idx_otps_lookup ON otps (lower(email), created_at);
-
+CREATE SCHEMA public;
+SELECT current_schema();
+SELECT * FROM users;
 
 -- 1. Tạo Sequence cho health_id và Enum cho gender (nếu chưa có)
 CREATE SEQUENCE IF NOT EXISTS pet_health_id_seq START WITH 1 INCREMENT BY 1;
@@ -79,8 +81,9 @@ COMMENT ON COLUMN pets.deleted_at IS 'Delete pet profile: đánh dấu, KHÔNG x
 
 -- Index cho bảng pets
 CREATE INDEX idx_pets_user_active ON pets(user_id);
-CREATE UNIQUE INDEX uq_pets_user_name ON pets(user_id, lower(name));
-
+CREATE UNIQUE INDEX uq_pets_user_name
+  ON pets (user_id, lower(name)) WHERE deleted_at IS NULL;
+  
 -- 4. Bảng pet_allergies
 CREATE TABLE pet_allergies (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -90,7 +93,20 @@ CREATE TABLE pet_allergies (
 
 -- Index cho bảng pet_allergies
 CREATE UNIQUE INDEX uq_pet_allergies ON pet_allergies(pet_id, lower(allergen));
+INSERT INTO pet_species (code, name) VALUES
+  ('dog', 'Chó'),
+  ('cat', 'Mèo'),
+  ('hamster', 'Hamster'),
+  ('rabbit', 'Thỏ'),
+  ('bird', 'Chim'),
+  ('fish', 'Cá'),
+  ('other', 'Khác')
+ON CONFLICT (code) DO NOTHING;
 
+SELECT * FROM pets ORDER BY id;
+SELECT * FROM pet_species ORDER BY id;
+
+SELECT * FROM tasks;
 
 -- 1. Tạo các kiểu ENUM
 CREATE TYPE repeat_type_enum AS ENUM ('once', 'daily', 'weekly');
