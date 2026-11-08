@@ -14,11 +14,11 @@ public class MockAppointmentRepository {
         appointments = new ArrayList<>();
         AppointmentDto appointment = new AppointmentDto();
         appointment.id = "mock-appointment-1";
-        appointment.title = "Routine health check";
+        appointment.title = "Rabies Booster Due";
         appointment.pet_name = "babi";
-        appointment.clinic_name = "Pettie Veterinary Clinic";
+        appointment.clinic_name = "Pet Health Centre, 447E Le Van Viet street, Thu Duc ward";
         appointment.appointment_date = "2026-11-09";
-        appointment.appointment_time = "10:30";
+        appointment.appointment_time = "08:00";
         appointment.status = "scheduled";
         appointments.add(appointment);
     }

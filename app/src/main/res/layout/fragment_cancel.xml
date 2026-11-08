@@ -106,7 +106,7 @@
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="600"
                         android:textSize="13sp"
-                        tools:text="Paws and Claws Hospital" />
+                        android:text="Paws and Claws Hospital" />
 
                     <TextView
                         android:id="@+id/tv_context_id"
@@ -117,7 +117,7 @@
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="400"
                         android:textSize="13sp"
-                        tools:text="#PT-8832" />
+                        android:text="#PT-8832" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -162,7 +162,7 @@
                             android:textColor="@color/brand_primary"
                             android:textFontWeight="600"
                             android:textSize="15sp"
-                            tools:text="$77.00" />
+                            android:text="$77.00" />
                     </LinearLayout>
 
                     <View
@@ -195,7 +195,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="600"
                             android:textSize="14sp"
-                            tools:text="MoMo Wallet" />
+                            android:text="MoMo Wallet" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -219,7 +219,7 @@
                     android:textColor="@color/green_txt"
                     android:textFontWeight="500"
                     android:textSize="13sp"
-                    tools:text="Free cancellation if canceled 24h in advance." />
+                    android:text="Free cancellation if canceled 24h in advance." />
             </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout

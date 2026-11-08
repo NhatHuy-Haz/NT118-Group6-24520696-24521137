@@ -128,7 +128,8 @@
                                 android:fontFamily="@font/figtree"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
-                                android:textSize="14sp" />
+                                android:textSize="14sp"
+                                android:text="Milo"/>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -173,7 +174,8 @@
                                 android:fontFamily="@font/figtree"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="500"
-                                android:textSize="14sp" />
+                                android:textSize="14sp"
+                                android:text="Cofe"/>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -218,7 +220,8 @@
                                 android:fontFamily="@font/figtree"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="500"
-                                android:textSize="14sp" />
+                                android:textSize="14sp"
+                                android:text="Sugar"/>
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
 
@@ -254,11 +257,12 @@
                         android:fontFamily="@font/figtree"
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="700"
-                        android:textSize="20sp" />
+                        android:textSize="20sp"
+                        android:text="Sugar"/>
 
                     <FrameLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="220dp"
+                        android:layout_width="250dp"
+                        android:layout_height="250dp"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/bg_gender_track">
 
@@ -268,7 +272,8 @@
                             android:layout_height="match_parent"
                             android:contentDescription="@null"
                             android:padding="24dp"
-                            android:scaleType="fitCenter" />
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_launcher_foreground"/>
                     </FrameLayout>
 
                     <TextView
@@ -279,7 +284,8 @@
                         android:fontFamily="@font/figtree"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="500"
-                        android:textSize="13sp" />
+                        android:textSize="13sp"
+                        android:text="ID: #PT-8832"/>
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

@@ -83,7 +83,6 @@ public class home_chat extends Fragment {
         if (etChatInput == null) return;
         String userMessage = etChatInput.getText().toString().trim();
         if (!userMessage.isEmpty()) {
-            Toast.makeText(requireContext(), "Sending: " + userMessage, Toast.LENGTH_SHORT).show();
             etChatInput.setText("");
         }
     }

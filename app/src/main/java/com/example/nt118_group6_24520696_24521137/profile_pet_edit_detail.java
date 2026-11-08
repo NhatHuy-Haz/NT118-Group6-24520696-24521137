@@ -1,3 +1,4 @@
+
 package com.example.nt118_group6_24520696_24521137;
 
 import android.app.DatePickerDialog;
@@ -7,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -15,15 +17,19 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
 
-import java.util.Calendar;
-import java.util.Locale;
-import com.example.nt118_group6_24520696_24521137.data.repository.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
 import com.example.nt118_group6_24520696_24521137.data.DateUtils;
+import com.example.nt118_group6_24520696_24521137.data.repository.*;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
+
+import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
+
 public class profile_pet_edit_detail extends Fragment {
 
     private TextView tvGenderMale, tvGenderFemale;
@@ -31,59 +37,115 @@ public class profile_pet_edit_detail extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_profile_pet_edit_detail, container, false);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+        View view = inflater.inflate(
+                R.layout.fragment_profile_pet_edit_detail,
+                container,
+                false
+        );
 
         MaterialCardView cardBack = view.findViewById(R.id.card_back);
         MaterialButton btnSave = view.findViewById(R.id.btn_save);
+
         TextInputEditText etDob = view.findViewById(R.id.et_dob);
         TextInputEditText etLastVisit = view.findViewById(R.id.et_last_visit);
-        TextInputEditText etName=view.findViewById(R.id.et_pet_name), etSpecies=view.findViewById(R.id.et_pet_type), etBreed=view.findViewById(R.id.et_breed), etWeight=view.findViewById(R.id.et_weight), etAllergies=view.findViewById(R.id.et_allergies);
-        String petId=getArguments()==null?null:getArguments().getString("pet_id"); final int[] speciesId={1};
-        View layoutContent = view.findViewById(R.id.layout_profile_pet_edit_detail_content);
+
+        TextInputEditText etName = view.findViewById(R.id.et_pet_name);
+        TextInputEditText etSpecies = view.findViewById(R.id.et_pet_type);
+        TextInputEditText etBreed = view.findViewById(R.id.et_breed);
+        TextInputEditText etWeight = view.findViewById(R.id.et_weight);
+        TextInputEditText etAllergies = view.findViewById(R.id.et_allergies);
+
+        String petId = getArguments() == null
+                ? null
+                : getArguments().getString("pet_id");
+
+        final int[] speciesId = {1};
+
+        View layoutContent = view.findViewById(
+                R.id.layout_profile_pet_edit_detail_content
+        );
 
         tvGenderMale = view.findViewById(R.id.tv_gender_male);
         tvGenderFemale = view.findViewById(R.id.tv_gender_female);
+
         final List<SpeciesDto>[] species = new List[]{null};
 
         if (petId != null) {
             PetRepository repo = new PetRepository(requireContext());
+
             // Tải species trước, xong mới tải pet để đổi ID -> tên được
             repo.species(sx -> {
                 if (!isAdded()) return;
-                if (sx.isSuccess() && sx.getData() != null) species[0] = sx.getData();
+
+                if (sx.isSuccess() && sx.getData() != null) {
+                    species[0] = sx.getData();
+                }
 
                 repo.get(petId, x -> {
-                    if (!isAdded() || !x.isSuccess() || x.getData() == null) return;
+                    if (!isAdded() || !x.isSuccess() || x.getData() == null) {
+                        return;
+                    }
+
                     PetDto p = x.getData();
+
                     speciesId[0] = p.speciesId;
+
                     etName.setText(p.name);
                     etSpecies.setText(speciesLabel(p.speciesId, species[0]));
                     etBreed.setText(p.breed);
-                    etWeight.setText(p.weight_kg == null ? "" : String.valueOf(p.weight_kg));
+
+                    etWeight.setText(
+                            p.weight_kg == null
+                                    ? ""
+                                    : String.valueOf(p.weight_kg)
+                    );
+
                     etDob.setText(DateUtils.api(p.date_of_birth));
                     etLastVisit.setText(DateUtils.api(p.last_vet_visit_date));
-                    if ("FEMALE".equalsIgnoreCase(p.gender)) updateGenderSelection(false);
+
+                    if ("FEMALE".equalsIgnoreCase(p.gender)) {
+                        updateGenderSelection(false);
+                    }
                 });
 
                 repo.allergies(petId, x -> {
-                    if (!isAdded() || !x.isSuccess() || x.getData() == null) return;
+                    if (!isAdded() || !x.isSuccess() || x.getData() == null) {
+                        return;
+                    }
+
                     StringBuilder b = new StringBuilder();
+
                     for (AllergyDto a : x.getData()) {
-                        if (b.length() > 0) b.append(", ");
+                        if (b.length() > 0) {
+                            b.append(", ");
+                        }
+
                         b.append(a.allergen);
                     }
+
                     etAllergies.setText(b.toString());
                 });
             });
         }
+
         // PADDING TỰ ĐỘNG THEO BÀN PHÍM
         ViewCompat.setOnApplyWindowInsetsListener(view, (v, insets) -> {
-            Insets imeInsets = insets.getInsets(WindowInsetsCompat.Type.ime());
+            Insets imeInsets = insets.getInsets(
+                    WindowInsetsCompat.Type.ime()
+            );
+
             int imeHeight = imeInsets.bottom;
 
             if (layoutContent != null) {
-                int bottomPadding = imeHeight > 0 ? imeHeight + dpToPx(16) : dpToPx(24);
+                int bottomPadding = imeHeight > 0
+                        ? imeHeight + dpToPx(16)
+                        : dpToPx(24);
+
                 layoutContent.setPadding(
                         layoutContent.getPaddingLeft(),
                         layoutContent.getPaddingTop(),
@@ -91,33 +153,65 @@ public class profile_pet_edit_detail extends Fragment {
                         bottomPadding
                 );
             }
+
             return insets;
         });
 
         // Chuyển đổi giới tính Male/Female
-        if (tvGenderMale != null) tvGenderMale.setOnClickListener(v -> updateGenderSelection(true));
-        if (tvGenderFemale != null) tvGenderFemale.setOnClickListener(v -> updateGenderSelection(false));
+        if (tvGenderMale != null) {
+            tvGenderMale.setOnClickListener(v ->
+                    updateGenderSelection(true)
+            );
+        }
+
+        if (tvGenderFemale != null) {
+            tvGenderFemale.setOnClickListener(v ->
+                    updateGenderSelection(false)
+            );
+        }
 
         // Nút Back
-        if (cardBack != null) cardBack.setOnClickListener(v -> Navigation.findNavController(v).popBackStack());
+        if (cardBack != null) {
+            cardBack.setOnClickListener(v ->
+                    Navigation.findNavController(v).popBackStack()
+            );
+        }
 
         // Nút Save
         if (btnSave != null) {
             btnSave.setOnClickListener(v -> {
-                Integer sid = findSpeciesId(etSpecies.getText() != null ? etSpecies.getText().toString() : "", species[0]);
+                Integer sid = findSpeciesId(
+                        etSpecies.getText() != null
+                                ? etSpecies.getText().toString()
+                                : "",
+                        species[0]
+                );
+
                 if (sid == null) {
-                    Toast.makeText(requireContext(), "Unknown pet type. Try Dog, Cat, Hamster, Rabbit, Bird, Fish or Other.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(
+                            requireContext(),
+                            "Unknown pet type. Try Dog, Cat, Hamster, Rabbit, Bird, Fish or Other.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+
                     return;
                 }
+
                 speciesId[0] = sid;
 
                 List<String> values = new java.util.ArrayList<>();
+
                 for (String a : etAllergies.getText().toString().split(",")) {
-                    if (!a.trim().isEmpty()) values.add(a.trim());
+                    if (!a.trim().isEmpty()) {
+                        values.add(a.trim());
+                    }
                 }
 
                 PetRepository repo = new PetRepository(requireContext());
-                repo.update(petId, sid,
+
+                repo.update(
+                        petId,
+                        sid,
                         etName.getText().toString().trim(),
                         etBreed.getText().toString().trim(),
                         selectedGender.toUpperCase(),
@@ -126,20 +220,39 @@ public class profile_pet_edit_detail extends Fragment {
                         DateUtils.api(etLastVisit.getText().toString()),
                         x -> {
                             if (!isAdded()) return;
+
                             if (!x.isSuccess()) {
-                                Toast.makeText(requireContext(), x.getMessage(), Toast.LENGTH_LONG).show();
+                                Toast.makeText(
+                                        requireContext(),
+                                        x.getMessage(),
+                                        Toast.LENGTH_LONG
+                                ).show();
+
                                 return;
                             }
+
                             repo.replaceAllergies(petId, values, ar -> {
                                 if (!isAdded()) return;
+
                                 if (ar.isSuccess()) {
-                                    Toast.makeText(requireContext(), "Pet profile updated successfully!", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(
+                                            requireContext(),
+                                            "Pet profile updated successfully!",
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+
                                     Navigation.findNavController(v).popBackStack();
+
                                 } else {
-                                    Toast.makeText(requireContext(), ar.getMessage(), Toast.LENGTH_LONG).show();
+                                    Toast.makeText(
+                                            requireContext(),
+                                            ar.getMessage(),
+                                            Toast.LENGTH_LONG
+                                    ).show();
                                 }
                             });
-                        });
+                        }
+                );
             });
         }
 
@@ -148,7 +261,10 @@ public class profile_pet_edit_detail extends Fragment {
             etDob.setShowSoftInputOnFocus(false);
             etDob.setFocusable(false);
             etDob.setClickable(true);
-            etDob.setOnClickListener(v -> showDatePicker(etDob));
+
+            etDob.setOnClickListener(v ->
+                    showDatePicker(etDob)
+            );
         }
 
         // DatePicker cho Last Pet Visit
@@ -156,7 +272,10 @@ public class profile_pet_edit_detail extends Fragment {
             etLastVisit.setShowSoftInputOnFocus(false);
             etLastVisit.setFocusable(false);
             etLastVisit.setClickable(true);
-            etLastVisit.setOnClickListener(v -> showDatePicker(etLastVisit));
+
+            etLastVisit.setOnClickListener(v ->
+                    showDatePicker(etLastVisit)
+            );
         }
 
         return view;
@@ -164,54 +283,122 @@ public class profile_pet_edit_detail extends Fragment {
 
     private int dpToPx(int dp) {
         if (getContext() == null) return dp;
-        float density = requireContext().getResources().getDisplayMetrics().density;
+
+        float density = requireContext()
+                .getResources()
+                .getDisplayMetrics()
+                .density;
+
         return Math.round((float) dp * density);
     }
 
     private void updateGenderSelection(boolean isMale) {
         if (getContext() == null) return;
+
         if (isMale) {
             selectedGender = "Male";
-            tvGenderMale.setBackgroundResource(R.drawable.bg_gender_selected);
-            tvGenderMale.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+
+            tvGenderMale.setBackgroundResource(
+                    R.drawable.bg_gender_selected
+            );
+
+            tvGenderMale.setTextColor(
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.white
+                    )
+            );
+
             tvGenderFemale.setBackground(null);
-            tvGenderFemale.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
+
+            tvGenderFemale.setTextColor(
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.txt_secondary
+                    )
+            );
+
         } else {
             selectedGender = "Female";
+
             tvGenderMale.setBackground(null);
-            tvGenderMale.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
-            tvGenderFemale.setBackgroundResource(R.drawable.bg_gender_selected);
-            tvGenderFemale.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+
+            tvGenderMale.setTextColor(
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.txt_secondary
+                    )
+            );
+
+            tvGenderFemale.setBackgroundResource(
+                    R.drawable.bg_gender_selected
+            );
+
+            tvGenderFemale.setTextColor(
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.white
+                    )
+            );
         }
     }
 
     private void showDatePicker(TextInputEditText etTarget) {
         Calendar calendar = Calendar.getInstance();
-        new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
-            String date = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
-            etTarget.setText(date);
-        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+
+        new DatePickerDialog(
+                requireContext(),
+                (view, year, month, dayOfMonth) -> {
+                    String date = String.format(
+                            Locale.US,
+                            "%04d-%02d-%02d",
+                            year,
+                            month + 1,
+                            dayOfMonth
+                    );
+
+                    etTarget.setText(date);
+                },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        ).show();
     }
+
     private String speciesLabel(int id, List<SpeciesDto> list) {
         if (list != null) {
             for (SpeciesDto s : list) {
                 if (s.id == id) {
                     String c = s.code != null ? s.code : s.name;
-                    return c.substring(0, 1).toUpperCase(Locale.ROOT) + c.substring(1).toLowerCase(Locale.ROOT);
+
+                    return c.substring(0, 1).toUpperCase(Locale.ROOT)
+                            + c.substring(1).toLowerCase(Locale.ROOT);
                 }
             }
         }
+
         return String.valueOf(id);
     }
 
     private Integer findSpeciesId(String input, List<SpeciesDto> list) {
         if (input == null || list == null) return null;
+
         String key = input.trim().toLowerCase(Locale.ROOT);
+
         if (key.isEmpty()) return null;
+
         for (SpeciesDto s : list) {
-            if (s.name != null && s.name.trim().toLowerCase(Locale.ROOT).equals(key)) return s.id;
-            if (s.code != null && s.code.trim().toLowerCase(Locale.ROOT).equals(key)) return s.id;
+            if (s.name != null
+                    && s.name.trim().toLowerCase(Locale.ROOT).equals(key)) {
+                return s.id;
+            }
+
+            if (s.code != null
+                    && s.code.trim().toLowerCase(Locale.ROOT).equals(key)) {
+                return s.id;
+            }
         }
+
         return null;
     }
 }

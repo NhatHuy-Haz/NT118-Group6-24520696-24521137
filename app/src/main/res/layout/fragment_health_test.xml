@@ -146,7 +146,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree"
-                        tools:text="Sep 28, 2026"
+                        android:text="Dec 28, 2025"
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="400"
                         android:textSize="12sp" />
@@ -169,7 +169,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/figtree"
-                        tools:text="Acute gastroenteritis · improving"
+                        android:text="Acute gastroenteritis · improving"
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="600"
                         android:textSize="12sp" />
@@ -226,7 +226,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Milo_CBC_followup.pdf"
+                                android:text="Milo_CBC_followup.pdf"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
                                 android:textSize="13sp" />
@@ -293,7 +293,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree"
-                        tools:text="Sep 28, 2026"
+                        android:text="Feb 14, 2026"
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="400"
                         android:textSize="12sp" />
@@ -316,7 +316,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:fontFamily="@font/figtree"
-                        tools:text="Acute gastroenteritis · improving"
+                        android:text="Acute gastroenteritis · improving"
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="600"
                         android:textSize="12sp" />
@@ -373,7 +373,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Milo_CBC_followup.pdf"
+                                android:text="Milo_CBC_followup.pdf"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
                                 android:textSize="13sp" />
@@ -447,7 +447,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Abdominal_Xray_AP.jpg"
+                                android:text="Abdominal_Xray_AP.jpg"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
                                 android:textSize="13sp" />

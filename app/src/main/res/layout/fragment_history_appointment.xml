@@ -162,7 +162,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="ID: #PT-8832"
+                                android:text="ID: #PT-8832"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
                                 android:textSize="13sp" />
@@ -204,7 +204,7 @@
                                     android:ellipsize="end"
                                     android:fontFamily="@font/figtree"
                                     android:maxLines="1"
-                                    tools:text="Paws &amp; Claws Hospital"
+                                    android:text="Paws and Claws Hospital"
                                     android:textColor="@color/txt_primary"
                                     android:textFontWeight="700"
                                     android:textSize="15sp" />
@@ -215,7 +215,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
                                     android:fontFamily="@font/figtree"
-                                    tools:text="Rabies Booster"
+                                    android:text="Rabies Booster"
                                     android:textColor="@color/txt_secondary"
                                     android:textFontWeight="400"
                                     android:textSize="13sp" />
@@ -255,7 +255,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="6dp"
                                     android:fontFamily="@font/figtree"
-                                    tools:text="Oct 12, 10:30 AM"
+                                    android:text="Oct 25, 10:30 AM"
                                     android:textColor="@color/txt_primary"
                                     android:textFontWeight="700"
                                     android:textSize="13sp" />
@@ -266,7 +266,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Mochi"
+                                android:text="Mochi"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="600"
                                 android:textSize="13sp" />
@@ -369,7 +369,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="ID: #PT-8112"
+                                android:text="ID: #PT-8112"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
                                 android:textSize="13sp" />
@@ -411,7 +411,7 @@
                                     android:ellipsize="end"
                                     android:fontFamily="@font/figtree"
                                     android:maxLines="1"
-                                    tools:text="Paws &amp; Claws Hospital"
+                                    android:text="Jungu Clinic"
                                     android:textColor="@color/txt_primary"
                                     android:textFontWeight="700"
                                     android:textSize="15sp" />
@@ -422,7 +422,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginTop="4dp"
                                     android:fontFamily="@font/figtree"
-                                    tools:text="Wellness Exam"
+                                    android:text="Wellness Exam"
                                     android:textColor="@color/txt_secondary"
                                     android:textFontWeight="400"
                                     android:textSize="13sp" />
@@ -462,7 +462,7 @@
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="6dp"
                                     android:fontFamily="@font/figtree"
-                                    tools:text="Oct 12, 8:30 AM"
+                                    android:text="Oct 31, 8:30 AM"
                                     android:textColor="@color/txt_primary"
                                     android:textFontWeight="700"
                                     android:textSize="13sp" />
@@ -473,7 +473,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Luna"
+                                android:text="Luna"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="600"
                                 android:textSize="13sp" />

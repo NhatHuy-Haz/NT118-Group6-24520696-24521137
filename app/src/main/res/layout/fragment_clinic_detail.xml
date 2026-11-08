@@ -64,7 +64,7 @@
                     android:ellipsize="end"
                     android:fontFamily="@font/figtree"
                     android:maxLines="1"
-                    tools:text="Paws and Claws Animal Hospital"
+                    android:text="Paws and Claws Animal Hospital"
                     android:textColor="@color/txt_primary"
                     android:textFontWeight="700"
                     android:textSize="19sp" />
@@ -123,7 +123,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:fontFamily="@font/figtree"
-                        tools:text="4.9"
+                        android:text="4.9"
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="600"
                         android:textSize="14sp" />
@@ -177,7 +177,7 @@
                         android:checkable="false"
                         android:clickable="false"
                         android:fontFamily="@font/figtree"
-                        tools:text="Wellness Exams"
+                        android:text="Wellness Exams"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="400"
                         android:textSize="13sp"
@@ -195,7 +195,7 @@
                         android:checkable="false"
                         android:clickable="false"
                         android:fontFamily="@font/figtree"
-                        tools:text="Vaccinations"
+                        android:text="Vaccinations"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="400"
                         android:textSize="13sp"
@@ -213,7 +213,7 @@
                         android:checkable="false"
                         android:clickable="false"
                         android:fontFamily="@font/figtree"
-                        tools:text="Dental Care"
+                        android:text="Dental Care"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="400"
                         android:textSize="13sp"
@@ -231,7 +231,7 @@
                         android:checkable="false"
                         android:clickable="false"
                         android:fontFamily="@font/figtree"
-                        tools:text="Digital X-Ray"
+                        android:text="Digital X-Ray"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="400"
                         android:textSize="13sp"
@@ -301,7 +301,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="@font/figtree"
-                            tools:text="Monday - Friday"
+                            android:text="Monday - Friday"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="400"
                             android:textSize="13sp" />
@@ -311,7 +311,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/figtree"
-                            tools:text="8:00 AM - 7:00 PM"
+                            android:text="8:00 AM - 7:00 PM"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="600"
                             android:textSize="13sp" />
@@ -329,7 +329,7 @@
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:fontFamily="@font/figtree"
-                            tools:text="Saturday"
+                            android:text="Saturday"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="400"
                             android:textSize="13sp" />
@@ -339,7 +339,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/figtree"
-                            tools:text="9:00 AM - 4:00 PM"
+                            android:text="9:00 AM - 4:00 PM"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="600"
                             android:textSize="13sp" />
@@ -399,7 +399,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree"
-                        tools:text="+84 123 456 789"
+                        android:text="+18 123 456 789"
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="400"
                         android:textSize="13sp" />
@@ -465,7 +465,7 @@
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="400"
                         android:textSize="13sp"
-                        tools:text="352 Wall Street, Illuminia, Texas" />
+                        android:text="352 Wall Street, Illuminia, Texas" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

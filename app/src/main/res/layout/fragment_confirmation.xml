@@ -106,7 +106,7 @@
                                 android:layout_marginStart="12dp"
                                 android:fontFamily="@font/figtree"
                                 android:gravity="end"
-                                tools:text="Paws and Claws Animal Hospital"
+                                android:text="Pet Hospital"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="14sp" />
@@ -134,7 +134,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Mochi"
+                                android:text="Mochi"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="14sp" />
@@ -162,7 +162,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Rabies Booster"
+                                android:text="Rabies Booster"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="14sp" />
@@ -190,7 +190,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Oct 12, 10:30 AM"
+                                android:text="Oct 12, 10:30 AM"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="14sp" />

@@ -258,6 +258,19 @@
                 </LinearLayout>
             </HorizontalScrollView>
 
+            <TextView
+                android:id="@+id/tv_month_year"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:fontFamily="@font/figtree"
+                android:textColor="@color/txt_secondary"
+                android:textFontWeight="600"
+                android:textSize="14sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/scroll_pets"
+                tools:text="November 2026" />
+
             <HorizontalScrollView
                 android:id="@+id/scroll_calendar"
                 android:layout_width="0dp"
@@ -267,7 +280,7 @@
                 android:scrollbars="none"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/scroll_pets">
+                app:layout_constraintTop_toBottomOf="@id/tv_month_year">
 
                 <LinearLayout
                     android:id="@+id/layout_calendar"

@@ -128,7 +128,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Mochi"
+                                android:text="Mochi"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="13sp" />
@@ -156,7 +156,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Rabies Booster"
+                                android:text="Rabies Booster"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="13sp" />
@@ -184,7 +184,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Wed, Oct 12 • 10:30 AM"
+                                android:text="Tue, Nov 11 • 10:30 AM"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="13sp" />
@@ -242,7 +242,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="$77.00"
+                                android:text="$77.00"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="13sp" />
@@ -277,7 +277,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="$77.00"
+                                android:text="$77.00"
                                 android:textColor="@color/brand_primary"
                                 android:textFontWeight="800"
                                 android:textSize="16sp" />

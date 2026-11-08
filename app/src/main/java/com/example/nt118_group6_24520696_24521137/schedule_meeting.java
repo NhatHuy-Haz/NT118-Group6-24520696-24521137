@@ -155,12 +155,20 @@ public class schedule_meeting extends Fragment {
 
     private void renderDates(View view) {
         TextView title = view.findViewById(R.id.tv_schedule_title);
-        title.setText("My Schedule • "
-                + new SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(new java.util.Date()));
+        if (title != null) {
+            title.setText("My Schedule");
+        }
+
+        TextView tvMonthYear = view.findViewById(R.id.tv_month_year);
+        if (tvMonthYear != null) {
+            SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.US);
+            tvMonthYear.setText(sdf.format(new java.util.Date()));
+        }
+
         for (int i = 0; i < dayCards.length; i++) {
             Calendar date = Calendar.getInstance();
             date.add(Calendar.DAY_OF_YEAR, i);
-            dayLabels[i].setText(new SimpleDateFormat("EEE", Locale.getDefault()).format(date.getTime()));
+            dayLabels[i].setText(new SimpleDateFormat("EEE", Locale.US).format(date.getTime()));
             dayNumbers[i].setText(String.valueOf(date.get(Calendar.DAY_OF_MONTH)));
             boolean selected = dateAt(i).equals(selectedDate);
             dayCards[i].setBackgroundResource(selected ? R.drawable.bg_calendar_active : R.drawable.bg_calendar_inactive);
@@ -268,8 +276,22 @@ public class schedule_meeting extends Fragment {
         appointmentItems[0].setVisibility(View.VISIBLE);
         appointmentTimes[0].setText("");
         appointmentTimes[0].setVisibility(View.GONE);
+
+        // Đặt margin của card về 0dp tương tự schedule_care
         setCardMarginStart(0, 0);
+
         appointmentTitles[0].setText(message);
+        appointmentTitles[0].setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+
+        try {
+            android.graphics.Typeface font = androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.figtree);
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P && font != null) {
+                appointmentTitles[0].setTypeface(android.graphics.Typeface.create(font, 500, false));
+            } else if (font != null) {
+                appointmentTitles[0].setTypeface(font, android.graphics.Typeface.NORMAL);
+            }
+        } catch (Exception ignored) {}
+
         appointmentTitles[0].setGravity(Gravity.CENTER);
         appointmentTitles[0].setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
         setWidth(appointmentTitles[0], ViewGroup.LayoutParams.MATCH_PARENT);
@@ -282,8 +304,9 @@ public class schedule_meeting extends Fragment {
 
     private void renderAppointments() {
         List<AppointmentDto> appointments = new ArrayList<>();
+
         for (AppointmentDto appointment : appointmentRepository.list(selectedPetName)) {
-            if (!dateFilterApplied || selectedDate.equals(appointment.appointment_date)) {
+            if (selectedDate != null && selectedDate.equals(appointment.appointment_date)) {
                 appointments.add(appointment);
             }
         }
@@ -298,15 +321,15 @@ public class schedule_meeting extends Fragment {
         for (int i = 0; i < appointments.size() && i < appointmentItems.length; i++) {
             AppointmentDto a = appointments.get(i);
             appointmentItems[i].setVisibility(View.VISIBLE);
+
             resetItemStyle(i);
             appointmentTimes[i].setText(formatTime(a.appointment_time));
-            String detail = a.clinic_name + "\n"
-                    + formatDate(a.appointment_date) + " • " + formatTime(a.appointment_time);
+
             if (appointmentSubtitles[i] != null) {
-                appointmentTitles[i].setText(a.title + " • " + a.pet_name);
-                appointmentSubtitles[i].setText(detail);
+                appointmentTitles[i].setText(a.title);
+                appointmentSubtitles[i].setText(a.clinic_name);
             } else {
-                appointmentTitles[i].setText(a.title + " • " + a.pet_name + "\n" + detail);
+                appointmentTitles[i].setText(a.title + "\n" + a.clinic_name);
             }
         }
     }

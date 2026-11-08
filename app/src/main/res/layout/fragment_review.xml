@@ -62,7 +62,7 @@
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
                     android:fontFamily="@font/figtree"
-                    tools:text="Paws and Claws Reviews"
+                    android:text="Paws and Claws Reviews"
                     android:textColor="@color/txt_primary"
                     android:textFontWeight="700"
                     android:textSize="19sp" />
@@ -108,7 +108,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
-                                tools:text="4.9"
+                                android:text="4.9"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="800"
                                 android:textSize="32sp" />
@@ -153,17 +153,6 @@
                                     android:contentDescription="@null"
                                     android:src="@drawable/ic_star_coral_filled" />
                             </LinearLayout>
-
-                            <TextView
-                                android:id="@+id/tv_review_count"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:fontFamily="@font/figtree"
-                                tools:text="124 Reviews"
-                                android:textColor="@color/txt_secondary"
-                                android:textFontWeight="400"
-                                android:textSize="11sp" />
                         </LinearLayout>
 
                         <View
@@ -219,7 +208,7 @@
                                     android:layout_marginStart="8dp"
                                     android:fontFamily="@font/figtree"
                                     android:gravity="end"
-                                    tools:text="84%"
+                                    android:text="84%"
                                     android:textColor="@color/txt_secondary"
                                     android:textFontWeight="400"
                                     android:textSize="11sp" />
@@ -267,7 +256,7 @@
                                     android:layout_marginStart="8dp"
                                     android:fontFamily="@font/figtree"
                                     android:gravity="end"
-                                    tools:text="10%"
+                                    android:text="10%"
                                     android:textColor="@color/txt_secondary"
                                     android:textFontWeight="400"
                                     android:textSize="11sp" />
@@ -315,7 +304,7 @@
                                     android:layout_marginStart="8dp"
                                     android:fontFamily="@font/figtree"
                                     android:gravity="end"
-                                    tools:text="2%"
+                                    android:text="2%"
                                     android:textColor="@color/txt_secondary"
                                     android:textFontWeight="400"
                                     android:textSize="11sp" />
@@ -363,7 +352,7 @@
                                     android:layout_marginStart="8dp"
                                     android:fontFamily="@font/figtree"
                                     android:gravity="end"
-                                    tools:text="2%"
+                                    android:text="2%"
                                     android:textColor="@color/txt_secondary"
                                     android:textFontWeight="400"
                                     android:textSize="11sp" />
@@ -411,7 +400,7 @@
                                     android:layout_marginStart="8dp"
                                     android:fontFamily="@font/figtree"
                                     android:gravity="end"
-                                    tools:text="2%"
+                                    android:text="2%"
                                     android:textColor="@color/txt_secondary"
                                     android:textFontWeight="400"
                                     android:textSize="11sp" />
@@ -476,7 +465,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:fontFamily="@font/figtree"
-                                        tools:text="Eleanor Shellstrop"
+                                        android:text="Eleanor Shellstrop"
                                         android:textColor="@color/txt_primary"
                                         android:textFontWeight="700"
                                         android:textSize="13sp" />
@@ -487,7 +476,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="2dp"
                                         android:fontFamily="@font/figtree"
-                                        tools:text="2 days ago"
+                                        android:text="2 days ago"
                                         android:textColor="@color/txt_secondary"
                                         android:textFontWeight="400"
                                         android:textSize="11sp" />
@@ -541,7 +530,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:fontFamily="@font/figtree"
-                            tools:text="Dr. Jenkins was extremely gentle with Buster during his dental cleaning. The holistic options they offered for post-care recovery were amazing."
+                            android:text="Dr. Jenkins was extremely gentle with Buster during his dental cleaning. The holistic options they offered for post-care recovery were amazing."
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="400"
                             android:textSize="13sp" />
@@ -604,7 +593,7 @@
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:fontFamily="@font/figtree"
-                                        tools:text="Danny Rand"
+                                        android:text="Danny Rand"
                                         android:textColor="@color/txt_primary"
                                         android:textFontWeight="700"
                                         android:textSize="13sp" />
@@ -615,7 +604,7 @@
                                         android:layout_height="wrap_content"
                                         android:layout_marginTop="2dp"
                                         android:fontFamily="@font/figtree"
-                                        tools:text="1 week ago"
+                                        android:text="1 week ago"
                                         android:textColor="@color/txt_secondary"
                                         android:textFontWeight="400"
                                         android:textSize="11sp" />
@@ -669,7 +658,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
                             android:fontFamily="@font/figtree"
-                            tools:text="Clean facility and very modern workspace. Booking through the Pettie app made check-in absolutely seamless. Highly recommend."
+                            android:text="Clean facility and very modern workspace. Booking through the Pettie app made check-in absolutely seamless. Highly recommend."
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="400"
                             android:textSize="13sp" />

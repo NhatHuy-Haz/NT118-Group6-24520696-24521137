@@ -168,7 +168,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="700"
                             android:textSize="15sp"
-                            tools:text="Acute gastroenteritis secondary to dietary indiscretion" />
+                            android:text="Acute gastroenteritis secondary to dietary indiscretion" />
 
                         <TextView
                             android:id="@+id/tv_diagnosis_detail"
@@ -180,7 +180,7 @@
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="400"
                             android:textSize="13sp"
-                            tools:text="Diagnostic imaging showed no foreign body or obstruction." />
+                            android:text="Diagnostic imaging showed no foreign body or obstruction." />
 
                         <View
                             android:layout_width="match_parent"
@@ -205,7 +205,7 @@
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="13sp"
-                                tools:text="Dr. Maya Chen" />
+                                android:text="Dr. Maya Chen" />
 
                             <LinearLayout
                                 android:layout_width="wrap_content"
@@ -222,7 +222,7 @@
                                     android:textColor="@color/txt_primary"
                                     android:textFontWeight="500"
                                     android:textSize="13sp"
-                                    tools:text="Sep 28, 2026" />
+                                    android:text="Sep 28, 2026" />
                             </LinearLayout>
                         </LinearLayout>
                     </LinearLayout>
@@ -319,7 +319,7 @@
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
                                 android:textSize="13sp"
-                                tools:text="Medication.pdf" />
+                                android:text="Medication.pdf" />
                         </LinearLayout>
 
                         <!-- NÚT PREVIEW (CON MẮT) -->

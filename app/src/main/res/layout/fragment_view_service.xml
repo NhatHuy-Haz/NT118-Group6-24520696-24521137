@@ -164,7 +164,7 @@
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="500"
                         android:textSize="14sp"
-                        tools:text="Rabies Booster" />
+                        android:text="Rabies Booster" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -180,7 +180,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="$77.00" />
+                            android:text="$77.00" />
 
                         <com.google.android.material.radiobutton.MaterialRadioButton
                             android:id="@+id/radio_service_0"
@@ -231,7 +231,7 @@
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="500"
                         android:textSize="14sp"
-                        tools:text="Wellness Exam" />
+                        android:text="Wellness Exam" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -247,7 +247,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="$50.00" />
+                            android:text="$50.00" />
 
                         <com.google.android.material.radiobutton.MaterialRadioButton
                             android:id="@+id/radio_service_1"
@@ -298,7 +298,7 @@
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="500"
                         android:textSize="14sp"
-                        tools:text="Dental Cleaning" />
+                        android:text="Dental Cleaning" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -314,7 +314,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="$85.00" />
+                            android:text="$85.00" />
 
                         <com.google.android.material.radiobutton.MaterialRadioButton
                             android:id="@+id/radio_service_2"
@@ -365,7 +365,7 @@
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="500"
                         android:textSize="14sp"
-                        tools:text="Vaccination Package" />
+                        android:text="Vaccination Package" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -381,7 +381,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="$120.00" />
+                            android:text="$120.00" />
 
                         <com.google.android.material.radiobutton.MaterialRadioButton
                             android:id="@+id/radio_service_3"
@@ -432,7 +432,7 @@
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="500"
                         android:textSize="14sp"
-                        tools:text="Rabies Booster" />
+                        android:text="General Health Check" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -448,7 +448,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
                             android:textSize="14sp"
-                            tools:text="$77.00" />
+                            android:text="$100.00" />
 
                         <com.google.android.material.radiobutton.MaterialRadioButton
                             android:id="@+id/radio_service_4"
