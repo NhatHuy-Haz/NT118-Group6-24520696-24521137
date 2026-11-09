@@ -17,7 +17,7 @@ public class MockAppointmentRepository {
         appointment.title = "Rabies Booster Due";
         appointment.pet_name = "babi";
         appointment.clinic_name = "Pet Health Centre, 447E Le Van Viet street, Thu Duc ward";
-        appointment.appointment_date = "2026-11-09";
+        appointment.appointment_date = "2026-11-11";
         appointment.appointment_time = "08:00";
         appointment.status = "scheduled";
         appointments.add(appointment);

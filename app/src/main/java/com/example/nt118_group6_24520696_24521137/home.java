@@ -1,6 +1,7 @@
 package com.example.nt118_group6_24520696_24521137;
 
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -46,6 +47,8 @@ public class home extends Fragment {
     private String selectedPetId;
     private int dataRequestGeneration;
     private boolean resumedOnce;
+
+    private int[] originalTitleWidths;
 
     @Nullable
     @Override
@@ -102,6 +105,12 @@ public class home extends Fragment {
                 view.findViewById(R.id.check_task_2),
                 view.findViewById(R.id.check_task_3)
         };
+
+        originalTitleWidths = new int[taskTitles.length];
+        for (int i = 0; i < taskTitles.length; i++) {
+            ViewGroup.LayoutParams lp = taskTitles[i] == null ? null : taskTitles[i].getLayoutParams();
+            originalTitleWidths[i] = lp == null ? ViewGroup.LayoutParams.WRAP_CONTENT : lp.width;
+        }
 
         taskSummary = view.findViewById(R.id.tv_wellbeing);
         appointmentTitle = view.findViewById(R.id.tv_appointment_title);
@@ -263,19 +272,70 @@ public class home extends Fragment {
     }
 
     private void renderTasks() {
+        // 1. Thanh thông báo màu cam luôn hiển thị tổng số task trong ngày
         taskSummary.setText("You have " + tasks.size() + (tasks.size() == 1 ? " task today!" : " tasks today!"));
+
+        if (tasks == null || tasks.isEmpty()) {
+            // 2. Khi không có task: Hiển thị card đầu tiên làm trạng thái rỗng và căn giữa tuyệt đối
+            for (int i = 0; i < taskCards.length; i++) {
+                if (i == 0) {
+                    taskCards[i].setVisibility(View.VISIBLE);
+
+                    // Căn chỉnh layout của card để chữ nằm ở chính giữa hoàn toàn
+                    ViewGroup.LayoutParams cardLp = taskCards[i].getLayoutParams();
+                    if (cardLp instanceof ViewGroup.MarginLayoutParams) {
+                        ((ViewGroup.MarginLayoutParams) cardLp).setMarginStart(0);
+                        taskCards[i].setLayoutParams(cardLp);
+                    }
+
+                    taskTitles[i].setText("No tasks scheduled");
+                    taskTitles[i].setGravity(Gravity.CENTER);
+                    taskTitles[i].setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+
+                    ViewGroup.LayoutParams lp = taskTitles[i].getLayoutParams();
+                    if (lp != null) {
+                        lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+                        taskTitles[i].setLayoutParams(lp);
+                    }
+
+                    if (taskTimes[i] != null) taskTimes[i].setVisibility(View.GONE);
+                    if (checks[i] != null) checks[i].setVisibility(View.GONE);
+                } else {
+                    taskCards[i].setVisibility(View.GONE);
+                }
+            }
+            return;
+        }
+
+        // 3. Khi có task: Hiển thị danh sách task bình thường
         for (int i = 0; i < taskCards.length; i++) {
             if (i < tasks.size()) {
                 TaskDto task = tasks.get(i);
                 taskCards[i].setVisibility(View.VISIBLE);
+
+                // Khôi phục lại style và căn trái cho title/time/checkbox
+                taskTitles[i].setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                taskTitles[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+                ViewGroup.LayoutParams lp = taskTitles[i].getLayoutParams();
+                if (lp != null) {
+                    lp.width = originalTitleWidths[i];
+                    taskTitles[i].setLayoutParams(lp);
+                }
+
                 String names = task.getPetNames();
                 taskTitles[i].setText((task.title == null ? "" : task.title) + (names.isEmpty() ? "" : " • " + names));
                 taskTitles[i].setPaintFlags(task.completed ? taskTitles[i].getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG : taskTitles[i].getPaintFlags() & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
-                taskTimes[i].setText(task.task_time == null ? "" : task.task_time);
-                checks[i].setVisibility(View.VISIBLE);
-                checks[i].setChecked(task.completed);
-                final int index = i;
-                checks[i].setOnClickListener(v -> updateCompletion(index));
+
+                if (taskTimes[i] != null) {
+                    taskTimes[i].setVisibility(View.VISIBLE);
+                    taskTimes[i].setText(task.task_time == null ? "" : task.task_time);
+                }
+                if (checks[i] != null) {
+                    checks[i].setVisibility(View.VISIBLE);
+                    checks[i].setChecked(task.completed);
+                    final int index = i;
+                    checks[i].setOnClickListener(v -> updateCompletion(index));
+                }
             } else {
                 taskCards[i].setVisibility(View.GONE);
             }
@@ -291,7 +351,7 @@ public class home extends Fragment {
             return;
         }
         AppointmentDto a = appointments.get(0);
-        appointmentTitle.setText((a.title == null ? "Appointment" : a.title) + (a.pet_name == null ? "" : " • " + a.pet_name));
+        appointmentTitle.setText(a.title == null ? "Appointment" : a.title);
         appointmentClinic.setText(a.clinic_name == null ? "" : a.clinic_name);
         appointmentDate.setText(formatDate(a.appointment_date));
         appointmentTime.setText(formatTime(a.appointment_time));
@@ -299,7 +359,8 @@ public class home extends Fragment {
 
     private String formatDate(String value) {
         try {
-            return new SimpleDateFormat("EEE, MMM d, yyyy", Locale.getDefault()).format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(value));
+            return new SimpleDateFormat("MMM d, yyyy", Locale.US)
+                    .format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(value));
         } catch (Exception ignored) {
             return value == null ? "" : value;
         }
