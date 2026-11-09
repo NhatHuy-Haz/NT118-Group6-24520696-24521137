@@ -22,6 +22,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import java.util.ArrayList;
 import java.util.List;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 
 public class health_qr extends Fragment {
     private LinearLayout petContainer;
@@ -105,6 +106,15 @@ public class health_qr extends Fragment {
             ImageView image = new ImageView(requireContext());
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
             image.setContentDescription(null);
+
+// Load avatar của pet, dùng ảnh mặc định nếu không có hoặc tải ảnh thất bại.
+            ImageUtils.loadAvatar(
+                    requireContext(),
+                    image,
+                    pet.avatar_url,
+                    R.drawable.avatar_default
+            );
+
             avatar.addView(image, new ViewGroup.LayoutParams(-1, -1));
             row.addView(avatar, new LinearLayout.LayoutParams(dp(32), dp(32)));
 

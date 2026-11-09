@@ -13,7 +13,7 @@ exports.register = async (req, res) => {
 exports.login = async (req, res) => ok(res, 'Login successful', await auth.login(req.body));
 exports.firebase = async (req, res) => ok(res, 'Login successful', await auth.loginWithFirebase(req.body));
 exports.otpSend = async (req, res) =>
-  ok(res, 'If the email exists, an OTP code has been sent', await auth.sendOtp(req.body));
+  ok(res, 'An OTP code has been sent', await auth.sendOtp(req.body));
 exports.otpVerify = async (req, res) => ok(res, 'OTP verified successfully', await auth.verifyOtpCode(req.body));
 exports.passwordReset = async (req, res) => {
   await auth.resetPassword(req.body);

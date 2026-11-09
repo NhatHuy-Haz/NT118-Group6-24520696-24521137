@@ -54,4 +54,6 @@ dependencies {
     implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
     implementation("com.facebook.android:facebook-login:latest.release")
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("androidx.activity:activity:1.9.3")
+    implementation("com.github.bumptech.glide:glide:4.16.0")
 }

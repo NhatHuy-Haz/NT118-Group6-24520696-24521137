@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -16,6 +17,7 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
@@ -35,6 +37,7 @@ import java.util.Locale;
 public class home extends Fragment {
 
     private MaterialCardView[] petCards, taskCards;
+    private ImageView[] petAvatars;
     private MaterialCardView allPetsCard;
     private TextView[] petLabels, taskTitles, taskTimes;
     private CheckBox[] checks;
@@ -59,7 +62,10 @@ public class home extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        if (resumedOnce && !pets.isEmpty()) refreshPetData();
+        if (resumedOnce) {
+            loadPets(true); // tải lại tên + ảnh pet, giữ nguyên pet đang chọn
+            if (!pets.isEmpty()) refreshPetData();
+        }
         resumedOnce = true;
     }
 
@@ -89,6 +95,11 @@ public class home extends Fragment {
                 view.findViewById(R.id.tv_pet_1),
                 view.findViewById(R.id.tv_pet_2),
                 view.findViewById(R.id.tv_pet_3)
+        };
+        petAvatars = new ImageView[]{
+                view.findViewById(R.id.img_pet_1),
+                view.findViewById(R.id.img_pet_2),
+                view.findViewById(R.id.img_pet_3)
         };
         taskTitles = new TextView[]{
                 view.findViewById(R.id.tv_task_1_title),
@@ -155,14 +166,28 @@ public class home extends Fragment {
             );
         }
 
-        loadPets();
+        loadPets(false);
     }
 
     private String today() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
 
-    private void loadPets() {
+    private void bindPetChips() {
+        for (int i = 0; i < petCards.length; i++) {
+            boolean visible = i < pets.size();
+            petCards[i].setVisibility(visible ? View.VISIBLE : View.GONE);
+            if (visible) {
+                petLabels[i].setText(pets.get(i).name);
+                if (petAvatars[i] != null) {
+                    ImageUtils.loadAvatar(requireContext(), petAvatars[i],
+                            pets.get(i).avatar_url, R.drawable.avatar_default);
+                }
+            }
+        }
+    }
+
+    private void loadPets(boolean keepSelection) {
         petRepository.list(result -> {
             if (!isAdded()) return;
             if (!result.isSuccess() || result.getData() == null) {
@@ -170,11 +195,16 @@ public class home extends Fragment {
                 return;
             }
             pets = result.getData();
-            for (int i = 0; i < petCards.length; i++) {
-                boolean visible = i < pets.size();
-                petCards[i].setVisibility(visible ? View.VISIBLE : View.GONE);
-                if (visible) petLabels[i].setText(pets.get(i).name);
+            bindPetChips();
+
+            // Khi quay lại màn hình: giữ nguyên lựa chọn hiện tại nếu còn hợp lệ
+            if (keepSelection && selectedPetId != null) {
+                for (PetDto p : pets) {
+                    if (selectedPetId.equals(p.id)) return;   // pet đang chọn vẫn còn
+                }
             }
+            if (keepSelection && selectedPetId == null && !pets.isEmpty()) return; // đang chọn "All"
+
             if (pets.isEmpty()) {
                 selectedPetId = null;
                 refreshPetData();

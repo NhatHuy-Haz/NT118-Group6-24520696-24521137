@@ -28,11 +28,13 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-
+import android.widget.ImageView;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 public class schedule_care extends Fragment {
 
     private MaterialCardView[] petCards, taskCards;
     private TextView[] petLabels, dayLabels, dayNumbers, taskTitles, taskTimes;
+    private ImageView[] petAvatars;
     private CheckBox[] checks;
     private LinearLayout[] dayCards, taskItems;
     private MaterialCardView allPetsCard;
@@ -80,10 +82,10 @@ public class schedule_care extends Fragment {
                 view.findViewById(R.id.card_pet_3)
         };
 
-        petLabels = new TextView[]{
-                view.findViewById(R.id.tv_pet_1),
-                view.findViewById(R.id.tv_pet_2),
-                view.findViewById(R.id.tv_pet_3)
+        petAvatars = new ImageView[]{
+                view.findViewById(R.id.img_pet_1),
+                view.findViewById(R.id.img_pet_2),
+                view.findViewById(R.id.img_pet_3)
         };
 
         dayCards = new LinearLayout[]{
@@ -223,13 +225,33 @@ public class schedule_care extends Fragment {
 
     private void loadPets() {
         new PetRepository(requireContext()).list(result -> {
-            if (!isAdded() || !result.isSuccess() || result.getData() == null) return;
+            if (!isAdded() || !result.isSuccess() || result.getData() == null) {
+                return;
+            }
+
             pets = result.getData();
+
             for (int i = 0; i < petCards.length; i++) {
                 boolean visible = i < pets.size();
+
                 petCards[i].setVisibility(visible ? View.VISIBLE : View.GONE);
-                if (visible) petLabels[i].setText(pets.get(i).name);
+
+                if (visible) {
+                    PetDto pet = pets.get(i);
+
+                    petLabels[i].setText(pet.name);
+
+                    if (petAvatars[i] != null) {
+                        ImageUtils.loadAvatar(
+                                requireContext(),
+                                petAvatars[i],
+                                pet.avatar_url,
+                                R.drawable.avatar_default
+                        );
+                    }
+                }
             }
+
             if (selectedPetId != null) {
                 for (int i = 0; i < pets.size(); i++) {
                     if (selectedPetId.equals(pets.get(i).id)) {
@@ -238,8 +260,12 @@ public class schedule_care extends Fragment {
                     }
                 }
             }
-            if (!pets.isEmpty()) selectPet(0);
-            else selectAllPets();
+
+            if (!pets.isEmpty()) {
+                selectPet(0);
+            } else {
+                selectAllPets();
+            }
         });
     }
 

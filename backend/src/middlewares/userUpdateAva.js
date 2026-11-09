@@ -18,7 +18,7 @@ const upload = multer({
   fileFilter: (req, file, cb) =>
     EXT[file.mimetype]
       ? cb(null, true)
-      : cb(new AppError(400, 'Chỉ nhận ảnh jpg hoặc png', 'AVATAR_INVALID')),
+      : cb(new AppError(400, 'only JPG or PNG', 'AVATAR_INVALID')),
 });
 
 // Bọc lại để lỗi của multer (ví dụ ảnh quá nặng) trả về dạng AppError
@@ -26,7 +26,7 @@ exports.single = (field) => (req, res, next) => {
   upload.single(field)(req, res, (err) => {
     if (!err) return next();
     if (err instanceof multer.MulterError) {
-      const msg = err.code === 'LIMIT_FILE_SIZE' ? 'Ảnh tối đa 2MB' : 'Upload ảnh thất bại';
+      const msg = err.code === 'LIMIT_FILE_SIZE' ? 'Max 2MB' : 'Uploads fail';
       return next(new AppError(400, msg, 'AVATAR_INVALID'));
     }
     next(err);
