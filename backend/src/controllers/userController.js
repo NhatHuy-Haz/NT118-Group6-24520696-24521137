@@ -27,7 +27,7 @@ exports.updateMe = async (req, res) => {
 
   const fields = Object.keys(data).filter((field) => editableFields.has(field));
   if (fields.length === 0) {
-    throw new AppError(400, 'Không có thông tin hợp lệ để cập nhật', 'VALIDATION_ERROR');
+    throw new AppError(400, 'Validation error', 'VALIDATION_ERROR');
   }
 
   const values = fields.map((field) => data[field]);
@@ -61,7 +61,7 @@ function removeAvatarFile(avatarUrl) {
 
 exports.deleteAvatar = async (req, res) => {
   const current = await pool.query('SELECT avatar_url FROM users WHERE id = $1', [req.userId]);
-  if (!current.rows[0]) throw new AppError(404, 'Không tìm thấy người dùng', 'USER_NOT_FOUND');
+  if (!current.rows[0]) throw new AppError(404, 'User is not found', 'USER_NOT_FOUND');
 
   const { rows } = await pool.query(
     `UPDATE users SET avatar_url = NULL, updated_at = NOW()
@@ -70,5 +70,5 @@ exports.deleteAvatar = async (req, res) => {
   );
 
   removeAvatarFile(current.rows[0].avatar_url);
-  res.json({ success: true, message: 'Đã xóa ảnh đại diện', data: rows[0] });
+  res.json({ success: true, message: 'Deleted', data: rows[0] });
 };

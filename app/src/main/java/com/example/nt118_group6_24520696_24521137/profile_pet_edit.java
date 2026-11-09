@@ -23,6 +23,7 @@ import com.example.nt118_group6_24520696_24521137.data.repository.*;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
 
 import java.util.List;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 
 public class profile_pet_edit extends Fragment {
 
@@ -87,11 +88,7 @@ public class profile_pet_edit extends Fragment {
                 age.setText(DateUtils.age(p.date_of_birth));
                 visit.setText(DateUtils.display(p.last_vet_visit_date));
 
-                if (p.avatar_url != null && !p.avatar_url.isEmpty()) {
-                    Glide.with(this)
-                            .load(p.avatar_url)
-                            .into(a);
-                }
+                ImageUtils.loadAvatar(this, a, p.avatar_url);
 
                 new PetRepository(requireContext()).allergies(petId, ar -> {
                     if (!isAdded()) return;

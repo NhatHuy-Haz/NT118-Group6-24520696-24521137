@@ -27,8 +27,6 @@ public class UserDto {
 
     @SerializedName("auth_provider")
     private String authProvider;
-
-    @SerializedName("email_verified_at")
     private String emailVerifiedAt;
 
     public String getId() {
@@ -63,7 +61,4 @@ public class UserDto {
         return authProvider;
     }
 
-    public String getEmailVerifiedAt() {
-        return emailVerifiedAt;
-    }
 }

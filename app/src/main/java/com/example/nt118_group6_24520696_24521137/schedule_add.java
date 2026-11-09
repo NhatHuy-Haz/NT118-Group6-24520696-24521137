@@ -38,7 +38,7 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 public class schedule_add extends BottomSheetDialogFragment {
     private EditText taskName, dateInput, timeInput;
     private AutoCompleteTextView frequencyInput;
@@ -172,6 +172,15 @@ public class schedule_add extends BottomSheetDialogFragment {
             ImageView image = new ImageView(requireContext());
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
             image.setContentDescription(null);
+
+// Load avatar của pet, sử dụng ảnh mặc định nếu URL null hoặc tải ảnh thất bại.
+            ImageUtils.loadAvatar(
+                    requireContext(),
+                    image,
+                    pet.avatar_url,
+                    R.drawable.avatar_default
+            );
+
             avatar.addView(image, new ViewGroup.LayoutParams(-1, -1));
             row.addView(avatar, new LinearLayout.LayoutParams(dp(32), dp(32)));
 

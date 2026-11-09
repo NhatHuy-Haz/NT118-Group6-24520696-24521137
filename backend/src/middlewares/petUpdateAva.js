@@ -26,7 +26,7 @@ const upload = multer({
     }
     cb(null, true);
   },
-  limits: { fileSize: 5 * 1024 * 1024, files: 1 }, // 5MB
+  limits: { fileSize: 2 * 1024 * 1024, files: 1 }, // 5MB
 });
 
 const toAvatarUrl = (filename) => `/uploads/pets/${filename}`;
@@ -48,10 +48,10 @@ const uploadPetAvatar = (req, res, next) => {
   upload.single('avatar')(req, res, (err) => {
     if (err) {
       if (err.code === 'LIMIT_FILE_SIZE') {
-        return next(new AppError(400, 'Ảnh không được vượt quá 5MB', 'FILE_TOO_LARGE'));
+        return next(new AppError(400, 'Image size must not exceed 2MB', 'FILE_TOO_LARGE'));
       }
       if (err instanceof multer.MulterError) {
-        return next(new AppError(400, 'Upload ảnh không hợp lệ', 'INVALID_UPLOAD'));
+        return next(new AppError(400, 'Invalid image upload', 'INVALID_UPLOAD'));
       }
       return next(err);
     }

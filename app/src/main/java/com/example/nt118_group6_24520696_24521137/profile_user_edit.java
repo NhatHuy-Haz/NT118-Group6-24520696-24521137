@@ -25,11 +25,41 @@ import com.example.nt118_group6_24520696_24521137.data.repository.*;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
 import com.example.nt118_group6_24520696_24521137.data.DateUtils;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
+// Import cho xử lý File và I/O
+import java.io.File;
+import java.io.FileOutputStream;
 
+// Import cho xử lý Uri, Bitmap và Media
+import android.net.Uri;
+import android.graphics.Bitmap;
+import android.graphics.ImageDecoder;
+import android.os.Build;
+import android.provider.MediaStore;
+import android.widget.ImageView;
+
+// Import cho Activity Result (chọn ảnh)
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.activity.result.PickVisualMediaRequest;
 public class profile_user_edit extends Fragment {
 
     private TextView tvGenderMale, tvGenderFemale;
     private String selectedGender = "Male";
+    private ImageView imgAvatar;
+    private File pickedAvatarFile; // null = chưa đổi ảnh
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickImage =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri == null) return; // người dùng bấm hủy
+                File f = compressToJpeg(uri);
+                if (f == null) {
+                    Toast.makeText(requireContext(), "Cannot read this image", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                pickedAvatarFile = f;
+                imgAvatar.setImageURI(Uri.fromFile(f)); // xem trước
+            });
 
     @Nullable
     @Override
@@ -46,7 +76,15 @@ public class profile_user_edit extends Fragment {
 
         tvGenderMale = view.findViewById(R.id.tv_gender_male);
         tvGenderFemale = view.findViewById(R.id.tv_gender_female);
+        imgAvatar = view.findViewById(R.id.img_avatar);
+        TextView tvChangePhoto = view.findViewById(R.id.tv_change_photo);
 
+        View.OnClickListener openPicker = v -> pickImage.launch(
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build());
+        tvChangePhoto.setOnClickListener(openPicker);
+        view.findViewById(R.id.card_avatar).setOnClickListener(openPicker); // bấm vào ảnh cũng chọn được
         UserDto current = new com.example.nt118_group6_24520696_24521137.data.local.SessionManager(requireContext()).getUser();
         if (current != null) {
             etName.setText(current.getFullName());
@@ -57,6 +95,7 @@ public class profile_user_edit extends Fragment {
             if ("female".equals(current.getGender())) {
                 updateGenderSelection(false);
             }
+            ImageUtils.loadAvatar(this, imgAvatar, current.getAvatarUrl());
         }
 
         // --- XỬ LÝ PADDING TỰ ĐỘNG THEO BÀN PHÍM ---
@@ -97,11 +136,11 @@ public class profile_user_edit extends Fragment {
                                 selectedGender.toLowerCase(),
                                 etDob.getText().toString()
                         ),
+                        pickedAvatarFile,
                         x -> {
                             btnSave.setEnabled(true);
                             if (x.isSuccess()) {
                                 Toast.makeText(requireContext(), "User profile updated successfully!", Toast.LENGTH_SHORT).show();
-                                // Đã xóa Navigation.findNavController(v).popBackStack() để giữ nguyên màn hình
                             } else {
                                 Toast.makeText(requireContext(), x.getMessage(), Toast.LENGTH_LONG).show();
                             }
@@ -151,4 +190,31 @@ public class profile_user_edit extends Fragment {
             etTarget.setText(date);
         }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
     }
+    private File compressToJpeg(Uri uri) {
+        try {
+            Bitmap bmp;
+            if (Build.VERSION.SDK_INT >= 28) {
+                ImageDecoder.Source src = ImageDecoder.createSource(requireContext().getContentResolver(), uri);
+                bmp = ImageDecoder.decodeBitmap(src, (decoder, info, s) -> {
+                    int w = info.getSize().getWidth(), h = info.getSize().getHeight();
+                    float scale = Math.min(1f, 1024f / Math.max(w, h));
+                    decoder.setTargetSize(Math.round(w * scale), Math.round(h * scale));
+                    decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+                });
+            } else {
+                Bitmap raw = MediaStore.Images.Media.getBitmap(requireContext().getContentResolver(), uri);
+                float scale = Math.min(1f, 1024f / Math.max(raw.getWidth(), raw.getHeight()));
+                bmp = Bitmap.createScaledBitmap(raw, Math.round(raw.getWidth() * scale),
+                        Math.round(raw.getHeight() * scale), true);
+            }
+            File out = new File(requireContext().getCacheDir(), "avatar_upload.jpg");
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                bmp.compress(Bitmap.CompressFormat.JPEG, 85, fos);
+            }
+            return out;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
 }

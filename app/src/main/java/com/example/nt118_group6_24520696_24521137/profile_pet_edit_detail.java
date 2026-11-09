@@ -1,14 +1,18 @@
-
 package com.example.nt118_group6_24520696_24521137;
 
 import android.app.DatePickerDialog;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -23,9 +27,12 @@ import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
 
 import com.example.nt118_group6_24520696_24521137.data.DateUtils;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.repository.*;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
@@ -34,6 +41,21 @@ public class profile_pet_edit_detail extends Fragment {
 
     private TextView tvGenderMale, tvGenderFemale;
     private String selectedGender = "Male";
+
+    private ImageView imgAvatar;
+    private File pickedAvatarFile; // null = chưa đổi ảnh
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickImage =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri == null) return; // người dùng bấm hủy
+                File f = ImageUtils.compressToJpeg(requireContext(), uri);
+                if (f == null) {
+                    Toast.makeText(requireContext(), "Cannot read this image", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                pickedAvatarFile = f;
+                imgAvatar.setImageURI(Uri.fromFile(f)); // xem trước
+            });
 
     @Nullable
     @Override
@@ -73,6 +95,17 @@ public class profile_pet_edit_detail extends Fragment {
         tvGenderMale = view.findViewById(R.id.tv_gender_male);
         tvGenderFemale = view.findViewById(R.id.tv_gender_female);
 
+// --- ẢNH ĐẠI DIỆN PET ---
+        imgAvatar = view.findViewById(R.id.img_pet_avatar);
+        View.OnClickListener openPicker = v -> pickImage.launch(
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build());
+        View tvChangePhoto = view.findViewById(R.id.tv_change_photo);
+        View cardAvatar = view.findViewById(R.id.card_pet_avatar);
+        if (tvChangePhoto != null) tvChangePhoto.setOnClickListener(openPicker);
+        if (cardAvatar != null) cardAvatar.setOnClickListener(openPicker);
+
         final List<SpeciesDto>[] species = new List[]{null};
 
         if (petId != null) {
@@ -110,6 +143,11 @@ public class profile_pet_edit_detail extends Fragment {
 
                     if ("FEMALE".equalsIgnoreCase(p.gender)) {
                         updateGenderSelection(false);
+                    }
+
+                    // Hiện ảnh hiện tại, nhưng không ghi đè ảnh người dùng vừa chọn
+                    if (imgAvatar != null && pickedAvatarFile == null) {
+                        ImageUtils.loadAvatar(this, imgAvatar, p.avatar_url);
                     }
                 });
 
@@ -199,7 +237,7 @@ public class profile_pet_edit_detail extends Fragment {
 
                 speciesId[0] = sid;
 
-                List<String> values = new java.util.ArrayList<>();
+                List<String> values = new ArrayList<>();
 
                 for (String a : etAllergies.getText().toString().split(",")) {
                     if (!a.trim().isEmpty()) {
@@ -218,6 +256,7 @@ public class profile_pet_edit_detail extends Fragment {
                         DateUtils.api(etDob.getText().toString()),
                         etWeight.getText().toString(),
                         DateUtils.api(etLastVisit.getText().toString()),
+                        pickedAvatarFile,
                         x -> {
                             if (!isAdded()) return;
 
@@ -230,6 +269,8 @@ public class profile_pet_edit_detail extends Fragment {
 
                                 return;
                             }
+
+                            pickedAvatarFile = null;
 
                             repo.replaceAllergies(petId, values, ar -> {
                                 if (!isAdded()) return;

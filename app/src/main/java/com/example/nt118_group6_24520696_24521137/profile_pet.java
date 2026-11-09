@@ -1,10 +1,10 @@
-
 package com.example.nt118_group6_24520696_24521137;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -17,6 +17,7 @@ import com.google.android.material.card.MaterialCardView;
 
 import com.example.nt118_group6_24520696_24521137.data.repository.*;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 
 import java.util.*;
 
@@ -40,10 +41,16 @@ public class profile_pet extends Fragment {
         MaterialCardView cardPetMochi = view.findViewById(R.id.card_pet_mochi);
         MaterialCardView cardPetLuna = view.findViewById(R.id.card_pet_luna);
 
+        // ĐỔI id cho khớp layout của bạn
+        ImageView imgMochi = view.findViewById(R.id.img_mochi_avatar);
+        ImageView imgLuna = view.findViewById(R.id.img_luna_avatar);
+
         cardPetMochi.setVisibility(View.GONE);
         cardPetLuna.setVisibility(View.GONE);
 
         new PetRepository(requireContext()).list(x -> {
+            if (!isAdded()) return;
+
             if (x.isSuccess() && x.getData() != null) {
                 List<PetDto> p = x.getData();
 
@@ -56,6 +63,10 @@ public class profile_pet extends Fragment {
 
                     ((TextView) view.findViewById(R.id.tv_mochi_breed))
                             .setText(p.get(0).getBreed());
+
+                    if (imgMochi != null) {
+                        ImageUtils.loadAvatar(this, imgMochi, p.get(0).avatar_url);
+                    }
                 }
 
                 if (p.size() > 1) {
@@ -67,6 +78,10 @@ public class profile_pet extends Fragment {
 
                     ((TextView) view.findViewById(R.id.tv_luna_breed))
                             .setText(p.get(1).getBreed());
+
+                    if (imgLuna != null) {
+                        ImageUtils.loadAvatar(this, imgLuna, p.get(1).avatar_url);
+                    }
                 }
             }
         });
@@ -78,7 +93,7 @@ public class profile_pet extends Fragment {
                 )
         );
 
-        // 2. Chọn 1 thẻ thú cưng (hoặc nút mũi tên) -> Mở profile_pet_detail
+        // 2. Chọn 1 thẻ thú cưng -> Mở profile_pet_detail
         View.OnClickListener openDetailListener = v -> {
             Bundle args = new Bundle();
             args.putString("pet_id", (String) v.getTag());
@@ -89,13 +104,8 @@ public class profile_pet extends Fragment {
             );
         };
 
-        if (cardPetMochi != null) {
-            cardPetMochi.setOnClickListener(openDetailListener);
-        }
-
-        if (cardPetLuna != null) {
-            cardPetLuna.setOnClickListener(openDetailListener);
-        }
+        cardPetMochi.setOnClickListener(openDetailListener);
+        cardPetLuna.setOnClickListener(openDetailListener);
 
         return view;
     }
