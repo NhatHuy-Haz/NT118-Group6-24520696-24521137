@@ -149,6 +149,11 @@ public class schedule_care extends Fragment {
                 view.findViewById(R.id.check_task_3),
                 view.findViewById(R.id.check_task_4)
         };
+        petLabels = new TextView[]{
+                view.findViewById(R.id.tv_pet_1),
+                view.findViewById(R.id.tv_pet_2),
+                view.findViewById(R.id.tv_pet_3)
+        };
 
         // Ghi nhớ width gốc của các tiêu đề
         originalTitleWidths = new int[taskTitles.length];
