@@ -100,6 +100,10 @@ public final class ImageUtils {
         RequestBody body = RequestBody.create(MediaType.parse("image/jpeg"), f);
         return MultipartBody.Part.createFormData("avatar", "avatar.jpg", body);
     }
+    public static void loadAvatar(Context ctx, ImageView iv, String avatarUrl) {
+        loadAvatar(ctx, iv, avatarUrl, R.drawable.avatar_default);
+    }
+
     public static void loadAvatar(Context ctx, ImageView iv, String avatarUrl, @DrawableRes int fallback) {
         if (avatarUrl == null || avatarUrl.trim().isEmpty()) {
             iv.setImageResource(fallback);

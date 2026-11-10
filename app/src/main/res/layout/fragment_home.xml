@@ -60,158 +60,18 @@
 
             </LinearLayout>
 
-            <HorizontalScrollView
-                android:id="@+id/scroll_pets"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_home_pets"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:clipToPadding="false"
                 android:paddingHorizontal="24dp"
-                android:scrollbars="none"
+                android:orientation="horizontal"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layout_welcome">
-
-                <LinearLayout
-                    android:id="@+id/layout_pets"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/card_pet_1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="24dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/stroke_muted"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="12dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                app:cardCornerRadius="16dp"
-                                app:cardElevation="0dp">
-
-                                <ImageView
-                                    android:id="@+id/img_pet_1"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:contentDescription="@null"
-                                    android:scaleType="centerCrop"/>
-                            </com.google.android.material.card.MaterialCardView>
-
-                            <TextView
-                                android:id="@+id/tv_pet_1"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:fontFamily="@font/figtree"
-                                tools:text="Pet 1"
-                                android:textColor="@color/txt_secondary"
-                                android:textFontWeight="700"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/card_pet_2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="12dp"
-                        app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="24dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/stroke_muted"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="12dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                app:cardCornerRadius="16dp"
-                                app:cardElevation="0dp">
-
-                                <ImageView
-                                    android:id="@+id/img_pet_2"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:contentDescription="@null"
-                                    android:scaleType="centerCrop"/>
-                            </com.google.android.material.card.MaterialCardView>
-
-                            <TextView
-                                android:id="@+id/tv_pet_2"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:fontFamily="@font/figtree"
-                                tools:text="Pet 2"
-                                android:textColor="@color/txt_secondary"
-                                android:textFontWeight="500"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/card_pet_3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="12dp"
-                        app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="24dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/stroke_muted"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="12dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                app:cardCornerRadius="16dp"
-                                app:cardElevation="0dp">
-
-                                <ImageView
-                                    android:id="@+id/img_pet_3"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:contentDescription="@null"
-                                    android:scaleType="centerCrop"/>
-                            </com.google.android.material.card.MaterialCardView>
-
-                            <TextView
-                                android:id="@+id/tv_pet_3"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:fontFamily="@font/figtree"
-                                tools:text="Coco"
-                                android:textColor="@color/txt_secondary"
-                                android:textFontWeight="500"
-                                android:textSize="14sp" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-                </LinearLayout>
-            </HorizontalScrollView>
+                app:layout_constraintTop_toBottomOf="@id/layout_welcome"
+                tools:listitem="@layout/item_home_pet" />
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_wellbeing"
@@ -224,7 +84,7 @@
                 app:cardElevation="0dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/scroll_pets"
+                app:layout_constraintTop_toBottomOf="@id/recycler_home_pets"
                 app:strokeColor="#E07A5F"
                 app:strokeWidth="1dp">
 

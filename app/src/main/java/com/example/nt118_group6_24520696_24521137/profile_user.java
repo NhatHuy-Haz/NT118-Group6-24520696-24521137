@@ -128,7 +128,7 @@ public class profile_user extends Fragment {
 
             TextView t = new TextView(requireContext());
             t.setTag("profile_reminder");
-            t.setText("Please complete your profile at pettie.");
+            t.setText("Please complete your profile");
             t.setTextColor(requireContext().getResources().getColor(R.color.brand_primary));
             t.setGravity(Gravity.CENTER);
             t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
