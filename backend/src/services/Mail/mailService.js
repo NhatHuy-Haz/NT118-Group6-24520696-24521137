@@ -24,8 +24,8 @@ async function sendOtpMail(to, code) {
   await transporter.sendMail({
     from: `"Pettie" <${process.env.SMTP_USER}>`,
     to,
-    subject: 'Đặt lại mật khẩu Pettie',
-    text: `Mã OTP của bạn là ${code}. Mã có hiệu lực trong 5 phút. Không chia sẻ mã này cho bất kỳ ai.`,
+    subject: 'Reset Password OTP',
+    text: `Your OTP code is ${code}. This code is valid for 5 minutes. Do not share this code with anyone.`,
   });
 }
 

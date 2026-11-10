@@ -16,13 +16,13 @@ const ensurePetOwned = async (client, petId, userId) => {
      FOR UPDATE`,
     [petId, userId]
   );
-  if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+  if (!rows[0]) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');
   return rows[0];
 };
 
 const ensureSpeciesExists = async (client, speciesId) => {
   const { rows } = await client.query('SELECT 1 FROM pet_species WHERE id = $1', [speciesId]);
-  if (!rows[0]) throw new AppError(400, 'Loài thú cưng không hợp lệ', 'INVALID_SPECIES');
+  if (!rows[0]) throw new AppError(400, 'Species not found', 'INVALID_SPECIES');
 };
 
 
@@ -30,7 +30,7 @@ exports.listSpecies = async (req, res) => {
   const { rows } = await pool.query(
     'SELECT id, code, name FROM pet_species ORDER BY id'
   );
-  res.json({ success: true, message: 'Lấy danh sách loài thành công', data: rows });
+  res.json({ success: true, message: 'Retrieved species list successfully', data: rows });
 };
 
 exports.listPets = async (req, res) => {
@@ -43,7 +43,7 @@ exports.listPets = async (req, res) => {
   );
   res.json({
     success: true,
-    message: 'Lấy danh sách thú cưng thành công',
+    message: 'Retrieved pet list successfully',
     data: rows.map(toPetResponse),
   });
 };
@@ -78,7 +78,7 @@ const { rows } = await pool.query(
 );
   res.status(201).json({
     success: true,
-    message: 'Tạo hồ sơ thú cưng thành công',
+    message: 'Pet created successfully',
     data: toPetResponse(rows[0]),
   });
 };
@@ -90,10 +90,10 @@ exports.getPet = async (req, res) => {
      WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`,
     [req.params.petId, req.userId]
   );
-  if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+  if (!rows[0]) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');
   res.json({
     success: true,
-    message: 'Lấy thông tin thú cưng thành công',
+    message: 'Retrieved pet information successfully',
     data: toPetResponse(rows[0]),
   });
 };
@@ -126,14 +126,14 @@ exports.updatePet = async (req, res) => {
        RETURNING ${petColumns}`,
       values
     );
-    if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+    if (!rows[0]) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');
 
     // Update thành công và có ảnh mới -> xóa ảnh cũ
     if (req.file) removeAvatarByUrl(oldPet.avatar_url);
 
     res.json({
       success: true,
-      message: 'Cập nhật hồ sơ thú cưng thành công',
+      message: 'Pet updated successfully',
       data: toPetResponse(rows[0]),
     });
   } finally {
@@ -149,8 +149,8 @@ exports.deletePet = async (req, res) => {
      RETURNING id`,
     [req.params.petId, req.userId]
   );
-  if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
-  res.json({ success: true, message: 'Đã xóa hồ sơ thú cưng', data: { id: rows[0].id } });
+  if (!rows[0]) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');
+  res.json({ success: true, message: 'Pet deleted successfully', data: { id: rows[0].id } });
 };
 
 exports.getAllergies = async (req, res) => {
@@ -164,7 +164,7 @@ exports.getAllergies = async (req, res) => {
   );
   res.json({
     success: true,
-    message: 'Lấy danh sách dị ứng thành công',
+    message: 'Retrieved allergy list successfully',
     data: rows,
   });
 };
@@ -189,7 +189,7 @@ exports.replaceAllergies = async (req, res) => {
     transactionStarted = false;
     res.json({
       success: true,
-      message: 'Cập nhật danh sách dị ứng thành công',
+      message: 'Allergy list updated successfully',
       data: rows,
     });
   } catch (error) {
@@ -197,7 +197,7 @@ exports.replaceAllergies = async (req, res) => {
       try {
         await client.query('ROLLBACK');
       } catch (rollbackError) {
-        console.error('Không thể hoàn tác cập nhật dị ứng:', rollbackError);
+        console.error('Error occurred while rolling back transaction:', rollbackError);
       }
     }
     throw error;
@@ -213,10 +213,10 @@ exports.getQrInfo = async (req, res) => {
      WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`,
     [req.params.petId, req.userId]
   );
-  if (!rows[0]) throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+  if (!rows[0]) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');
   res.json({
     success: true,
-    message: 'Lấy thông tin mã QR thành công',
+    message: 'Retrieved QR information successfully',
     data: rows[0],
   });
 };

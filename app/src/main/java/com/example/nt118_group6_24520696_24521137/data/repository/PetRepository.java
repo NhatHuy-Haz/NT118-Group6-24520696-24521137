@@ -166,9 +166,7 @@ public class PetRepository {
   });
  }
 
- // =========================================================================
  // UPDATE PET
- // =========================================================================
 
  public void update(String id, int species, String name, String breed, String gender,
                     String dob, String weight, String visit, C<PetDto> c) {
@@ -196,10 +194,7 @@ public class PetRepository {
           });
  }
 
- // =========================================================================
  // CREATE PET
- // =========================================================================
-
  public void create(int id, String n, String breed, String gender, String dob,
                     String weight, String visit, C<PetDto> c) {
   create(id, n, breed, gender, dob, weight, visit, null, c);

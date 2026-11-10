@@ -69,7 +69,6 @@ public class AuthRepository {
         return sessionManager.getToken();
     }
 
-    // Phương thức register mới nhận thêm phoneNumber
     public void register(String fullName, String email, String phoneNumber, String password,
                          String dateOfBirth, String gender,
                          RepositoryCallback<AuthResponse> callback) {

@@ -22,7 +22,7 @@ const upload = multer({
   }),
   fileFilter: (req, file, cb) => {
     if (!ALLOWED_TYPES[file.mimetype]) {
-      return cb(new AppError(400, 'Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP', 'INVALID_IMAGE_TYPE'));
+      return cb(new AppError(400, 'Only JPG, PNG, and WEBP images are allowed', 'INVALID_IMAGE_TYPE'));
     }
     cb(null, true);
   },
@@ -33,7 +33,7 @@ const toAvatarUrl = (filename) => `/uploads/pets/${filename}`;
 
 const removeFile = (filePath) => {
   fs.unlink(filePath, (err) => {
-    if (err && err.code !== 'ENOENT') console.error('Không thể xóa file:', err);
+    if (err && err.code !== 'ENOENT') console.error('Cannot delete file:', err);
   });
 };
 

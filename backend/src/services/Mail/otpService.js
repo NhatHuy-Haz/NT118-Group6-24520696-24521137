@@ -76,10 +76,10 @@ async function verifyOtp(email, code) {
     const otp = rows[0];
 
     if (!otp || otp.expires_at < new Date()) {
-      throw new AppError(400, 'Mã OTP không hợp lệ hoặc đã hết hạn', 'OTP_INVALID');
+      throw new AppError(400, 'OTP code is invalid or has expired', 'OTP_INVALID');
     }
     if (otp.attempt_count >= MAX_ATTEMPTS) {
-      throw new AppError(429, 'Bạn đã nhập sai quá nhiều lần, vui lòng yêu cầu mã mới', 'OTP_TOO_MANY_ATTEMPTS');
+      throw new AppError(429, 'You have entered the wrong code too many times, please request a new code', 'OTP_TOO_MANY_ATTEMPTS');
     }
 
     const expected = Buffer.from(otp.code_hash, 'hex');
@@ -100,7 +100,7 @@ async function verifyOtp(email, code) {
     client.release();
   }
 
-  if (invalidCode) throw new AppError(400, 'Mã OTP không đúng', 'OTP_INVALID');
+  if (invalidCode) throw new AppError(400, 'OTP code is incorrect', 'OTP_INVALID');
 }
 
 module.exports = { createAndSendOtp, verifyOtp };
