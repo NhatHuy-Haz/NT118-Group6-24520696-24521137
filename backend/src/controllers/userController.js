@@ -11,8 +11,8 @@ exports.me = async (req, res) => {
     [req.userId]
   );
 
-  if (!rows[0]) throw new AppError(404, 'Không tìm thấy người dùng', 'USER_NOT_FOUND');
-  res.json({ success: true, message: 'Lấy thông tin thành công', data: rows[0] });
+  if (!rows[0]) throw new AppError(404, 'User not found', 'USER_NOT_FOUND');
+  res.json({ success: true, message: 'Profile retrieved successfully', data: rows[0] });
 };
 
 exports.updateMe = async (req, res) => {
@@ -42,33 +42,7 @@ exports.updateMe = async (req, res) => {
     values
   );
 
-  if (!rows[0]) throw new AppError(404, 'Không tìm thấy người dùng', 'USER_NOT_FOUND');
+  if (!rows[0]) throw new AppError(404, 'User not found', 'USER_NOT_FOUND');
   if (oldAvatar) removeAvatarFile(oldAvatar);         // (2) xóa ảnh cũ sau khi lưu thành công
-  res.json({ success: true, message: 'Cập nhật thông tin thành công', data: rows[0] });
-};
-
-const fs = require('fs');
-const path = require('path');
-
-const AVATAR_PREFIX = '/uploads/avatars/';
-const avatarDir = path.join(__dirname, '../../uploads/avatars'); // cùng thư mục với multer
-
-// Chỉ xóa file nằm trong thư mục avatar của mình (avatar Google là link https nên bị bỏ qua)
-function removeAvatarFile(avatarUrl) {
-  if (!avatarUrl || !avatarUrl.startsWith(AVATAR_PREFIX)) return;
-  fs.unlink(path.join(avatarDir, path.basename(avatarUrl)), () => {});
-}
-
-exports.deleteAvatar = async (req, res) => {
-  const current = await pool.query('SELECT avatar_url FROM users WHERE id = $1', [req.userId]);
-  if (!current.rows[0]) throw new AppError(404, 'User is not found', 'USER_NOT_FOUND');
-
-  const { rows } = await pool.query(
-    `UPDATE users SET avatar_url = NULL, updated_at = NOW()
-     WHERE id = $1 RETURNING ${profileColumns}`,
-    [req.userId]
-  );
-
-  removeAvatarFile(current.rows[0].avatar_url);
-  res.json({ success: true, message: 'Deleted', data: rows[0] });
+  res.json({ success: true, message: 'Profile updated successfully ', data: rows[0] });
 };

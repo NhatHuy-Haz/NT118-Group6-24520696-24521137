@@ -50,10 +50,10 @@ async function findUserByEmail(email) {
 async function register({ full_name, email, password, phone_number, gender, date_of_birth }) {
   email = normalizeEmail(email);
   if (await findUserByEmail(email)) {
-    throw new AppError(409, 'Email đã được sử dụng', 'EMAIL_EXISTS');
+    throw new AppError(409, 'Email has been used', 'EMAIL_EXISTS');
   }
   // Trong authService.js
-  const formattedGender = gender ? gender.toLowerCase() : null; // "male"
+  const formattedGender = gender ? gender.toLowerCase() : null; 
   const passwordHash = await bcrypt.hash(password, 10);
   const { rows } = await pool.query(
     `INSERT INTO users (full_name, email, password_hash, auth_provider, phone_number, gender,date_of_birth)
@@ -66,7 +66,7 @@ async function register({ full_name, email, password, phone_number, gender, date
 // POST /auth/login
 async function login({ email, password }) {
   const user = await findUserByEmail(email);
-  const generic = new AppError(401, 'Email or password incorrect', 'INVALID_CREDENTIALS');
+  const generic = new AppError(401, 'Email or password is incorrect', 'INVALID_CREDENTIALS');
 
   if (!user || user.auth_provider !== 'email' || !user.password_hash) throw generic;
   if (!(await bcrypt.compare(password, user.password_hash))) throw generic;
@@ -94,7 +94,7 @@ async function verifyOtpCode({ email, code }) {
   email = normalizeEmail(email);
   const user = await findUserByEmail(email);
   if (!user || user.auth_provider !== 'email') {
-    throw new AppError(400, 'Mã OTP không hợp lệ hoặc đã hết hạn', 'OTP_INVALID');
+    throw new AppError(400, 'OTP code is invalid or has expired', 'OTP_INVALID');
   }
   await verifyOtp(email, code);
   return { reset_token: signResetToken(user) };
@@ -155,7 +155,7 @@ const PROVIDER_MAP = {
 // POST /auth/firebase
 async function loginWithFirebase({ id_token }) {
   if (!id_token) {
-    throw new AppError(400, 'Thiếu id_token', 'ID_TOKEN_REQUIRED');
+    throw new AppError(400, 'id_token is required', 'ID_TOKEN_REQUIRED');
   }
 
   let decoded;
@@ -163,18 +163,18 @@ async function loginWithFirebase({ id_token }) {
     decoded = await getAuth().verifyIdToken(id_token);
   } catch (err) {
     console.error('verifyIdToken failed:', err.message);
-    throw new AppError(401, 'Firebase token không hợp lệ', 'FIREBASE_TOKEN_INVALID');
+    throw new AppError(401, 'Firebase token is invalid', 'FIREBASE_TOKEN_INVALID');
   }
 
   const provider = PROVIDER_MAP[decoded.firebase?.sign_in_provider];
   if (!provider) {
-    throw new AppError(401, 'Phương thức đăng nhập không được hỗ trợ', 'PROVIDER_NOT_SUPPORTED');
+    throw new AppError(401, 'Provider is not supported', 'PROVIDER_NOT_SUPPORTED');
   }
   if (!decoded.email) {
-    throw new AppError(401, 'Tài khoản không cung cấp email', 'EMAIL_REQUIRED');
+    throw new AppError(401, 'Account does not provide an email', 'EMAIL_REQUIRED');
   }
   if (provider === 'google' && !decoded.email_verified) {
-    throw new AppError(401, 'Email Google chưa được xác minh', 'FIREBASE_TOKEN_INVALID');
+    throw new AppError(401, 'Google email has not been verified', 'FIREBASE_TOKEN_INVALID');
   }
   const email = normalizeEmail(decoded.email);
 
@@ -186,7 +186,7 @@ async function loginWithFirebase({ id_token }) {
 
   if (!user) {
     if (await findUserByEmail(email)) {
-      throw new AppError(409, 'Email này đã đăng ký bằng phương thức khác', 'EMAIL_EXISTS');
+      throw new AppError(409, 'Email has been used', 'EMAIL_EXISTS');
     }
     const { rows } = await pool.query(
       `INSERT INTO users (full_name, email, auth_provider, provider_user_id, avatar_url, email_verified_at)

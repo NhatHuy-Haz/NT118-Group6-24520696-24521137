@@ -15,9 +15,8 @@ const buildPetFields = (optional) => ({
   last_vet_visit_date: emptyToNull(z.iso.date().nullable(), optional),
 });
 
-// species_id / name: không dùng emptyToNull, "" phải bị từ chối
 const speciesId = z.coerce.number().int().min(1).max(32767);
-const petName = z.string().trim().min(1, 'Tên thú cưng không được để trống').max(100);
+const petName = z.string().trim().min(1, 'Pet name cannot be empty').max(100);
 
 module.exports = {
   createPet: z
@@ -49,7 +48,7 @@ module.exports = {
           context.addIssue({
             code: 'custom',
             path: ['allergies', index],
-            message: 'Danh sách không được chứa dị ứng trùng lặp',
+            message: 'Duplicate allergen found',
           });
         }
         seen.add(normalized);

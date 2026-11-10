@@ -37,7 +37,7 @@ exports.getSummary = async (req, res) => {
 
   res.json({
     success: true,
-message: 'Lấy tổng quan trang chủ thành công',
+message: 'Summary retrieved successfully',
   data: {
     date,
     pets,

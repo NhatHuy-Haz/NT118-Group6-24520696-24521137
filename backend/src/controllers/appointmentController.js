@@ -17,7 +17,7 @@ const getUserPets = async (userId, petId) => {
     values
   );
   if (petId && !rows[0]) {
-    throw new AppError(404, 'Không tìm thấy thú cưng', 'PET_NOT_FOUND');
+    throw new AppError(404, 'Pet is not found', 'PET_NOT_FOUND');
   }
   return rows;
 };
@@ -28,7 +28,7 @@ exports.listAppointments = async (req, res) => {
   const appointments = appointmentService.getMockAppointments({ pets, from, to, petId });
   res.json({
     success: true,
-    message: 'Lấy danh sách lịch hẹn thành công',
+    message: 'Get list of appointments successfully',
     data: appointments,
   });
 };
@@ -39,11 +39,11 @@ exports.getAppointment = async (req, res) => {
     .getMockAppointments({ pets })
     .find((item) => item.id === req.params.appointmentId);
   if (!appointment) {
-    throw new AppError(404, 'Không tìm thấy lịch hẹn', 'APPOINTMENT_NOT_FOUND');
+    throw new AppError(404, 'Appointment is not found', 'APPOINTMENT_NOT_FOUND');
   }
   res.json({
     success: true,
-    message: 'Lấy thông tin lịch hẹn thành công',
+    message: 'Get appointment information successfully',
     data: appointment,
   });
 };

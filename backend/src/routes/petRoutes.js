@@ -22,7 +22,7 @@ router.param('petId', (req, res, next, petId) => {
 // Loài thú cưng
 router.get('/pet-species', controller.listSpecies);
 
-// Quản lý thú cưng (Lưu ý: Multer uploadPetAvatar đứng TRƯỚC validate)
+// Quản lý thú cưng 
 router.get('/pets', controller.listPets);
 router.post('/pets', uploadPetAvatar, validate(schemas.createPet), controller.createPet);
 

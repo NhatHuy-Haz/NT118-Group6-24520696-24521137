@@ -11,7 +11,7 @@ router.use(
     limit: 50,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { success: false, error: { code: 'TOO_MANY_REQUESTS', message: 'Bạn thao tác quá nhanh, thử lại sau' } },
+    message: { success: false, error: { code: 'TOO_MANY_REQUESTS', message: 'You have made too many requests' } },
   })
 );
 
