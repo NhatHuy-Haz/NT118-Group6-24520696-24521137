@@ -39,8 +39,14 @@ app.use('/v1', v1);
 app.use(notFound);
 app.use(errorHandler);
 
-process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err));
-process.on('uncaughtException', (err) => console.error('Uncaught exception:', err));
+process.on('unhandledRejection', (err) => {
+  console.error('[ERROR] Unhandled rejection:', err);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[ERROR] Uncaught exception:', err);
+});
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => console.log(`Server chạy tại cổng ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`[SERVER] Server is running on port ${PORT}`);
+});

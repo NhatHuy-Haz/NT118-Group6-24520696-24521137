@@ -47,6 +47,51 @@ public final class DateUtils {
         return d == null ? "" : API.format(d);
     }
 
+    public static String todayApi() {
+        return API.format(LocalDate.now(USER_ZONE));
+    }
+
+    public static ZoneId getUserZone() {
+        return USER_ZONE;
+    }
+
+    public static boolean isTaskOverdue(String occurrenceDate, String taskTime, boolean completed) {
+        if (completed) {
+            return false;
+        }
+        LocalDate occDate = parse(occurrenceDate);
+        if (occDate == null) {
+            return false;
+        }
+        LocalDate today = LocalDate.now(USER_ZONE);
+        if (occDate.isBefore(today)) {
+            return true;
+        }
+        if (occDate.isEqual(today)) {
+            if (taskTime == null || taskTime.trim().isEmpty()) {
+                return false;
+            }
+            try {
+                String cleanTime = taskTime.trim();
+                java.time.LocalTime tTime;
+                if (cleanTime.matches("^\\d{1,2}:\\d{2}(?::\\d{2})?$")) {
+                    String[] parts = cleanTime.split(":");
+                    int h = Integer.parseInt(parts[0]);
+                    int m = Integer.parseInt(parts[1]);
+                    tTime = java.time.LocalTime.of(h, m);
+                } else {
+                    DateTimeFormatter tf = DateTimeFormatter.ofPattern("h:mm a", Locale.US);
+                    tTime = java.time.LocalTime.parse(cleanTime, tf);
+                }
+                java.time.LocalTime nowTime = java.time.LocalTime.now(USER_ZONE);
+                return tTime.isBefore(nowTime);
+            } catch (Exception ignored) {
+                return false;
+            }
+        }
+        return false;
+    }
+
     public static String age(String value) {
         LocalDate d = parse(value);
         if (d == null) {

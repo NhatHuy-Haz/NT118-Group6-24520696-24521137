@@ -102,7 +102,7 @@ public class profile_user extends Fragment {
     }
 
     private String imageUrl(String u) {
-        return u.startsWith("http") ? u : "http://48.193.45.184" + u;
+        return u.startsWith("http") ? u : "http:// 192.168.1.132" + u;
     }
 
     private void showReminder(View root, UserDto u) {

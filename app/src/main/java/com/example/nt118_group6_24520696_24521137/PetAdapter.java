@@ -10,7 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 
 import java.util.ArrayList;
 import java.util.List;

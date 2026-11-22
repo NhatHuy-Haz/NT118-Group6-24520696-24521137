@@ -22,6 +22,9 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.AllergyDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.SpeciesDto;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
@@ -29,7 +32,6 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.repository.*;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
 
 import java.io.File;
 import java.util.ArrayList;

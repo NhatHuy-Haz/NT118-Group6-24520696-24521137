@@ -17,7 +17,7 @@ PETTIE is a Node.js/Express API for account authentication, user and pet profile
 - Node.js 22 or newer (Firebase Admin SDK 14 requires Node.js 22+); npm
 - PostgreSQL 13 or newer, with `createdb` and `psql` available, or an equivalent PostgreSQL administration tool
 - Firebase Application Default Credentials for the `/v1/auth/firebase` endpoint
-- SMTP credentials to deliver OTP email when running in production
+- SMTP credentials to deliver OTP email in every environment
 
 ## Install
 
@@ -47,7 +47,7 @@ Use independent, randomly generated secrets of at least 32 characters. Generate 
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-`JWT_EXPIRES_IN` defaults to `7d`, and `DB_PORT` defaults to `5432`. `PORT` defaults to `3000`. For local development, email configuration is optional: OTP codes are printed to the server console when `NODE_ENV` is not `production`. Production OTP delivery requires `SMTP_HOST`, `SMTP_USER`, and `SMTP_PASS`; `SMTP_PORT` defaults to `587` (port `465` uses TLS).
+`JWT_EXPIRES_IN` defaults to `7d`, and `DB_PORT` defaults to `5432`. `PORT` defaults to `3000`. OTP delivery requires `SMTP_HOST`, `SMTP_USER`, and `SMTP_PASS` in every environment; `SMTP_PORT` defaults to `587` (port `465` uses implicit TLS). Port `587` uses STARTTLS. Codes are never logged. Use provider SMTP credentials/app passwords and an authorized sender. A successful response means provider acceptance, not confirmed inbox delivery.
 
 Firebase authentication uses the Firebase Admin SDK's Google Application Default Credentials (ADC); the application does not read `firebase_service.json` by name. Use the hosting platform's service identity where available, or set `GOOGLE_APPLICATION_CREDENTIALS` to the path of a service-account JSON file stored outside the repository. Do not put credential contents in `.env`.
 
@@ -154,7 +154,12 @@ The PostgreSQL schema is in `../database/pettie_db.sql`, outside the backend dir
 
 - Keep `.env`, Firebase credentials, and uploaded user data out of source control. The existing `firebase_service.json` is already tracked in Git; adding it to `.gitignore` does not untrack it or remove it from repository history. If it contains a valid key, rotate/revoke that credential and handle repository cleanup separately.
 - `GOOGLE_APPLICATION_CREDENTIALS` is only needed when ADC is not supplied by the runtime. Never commit a service-account key.
-- Production OTP requests cannot be delivered without working SMTP credentials. In development, the code is logged to the backend console.
+- OTP requests cannot succeed without working SMTP credentials. Validity is exactly 120 seconds from issuance, with a separate 60-second resend cooldown. Responses include `issued_at` and `expires_at`; clients must preserve these deadlines instead of renewing them when reopening the screen. Failed email issuance rolls back the replacement, preserving the previous code.
 - Ensure the deployment process starts with the backend directory as its working directory and mounts durable storage for `uploads/`.
 - The current Express CORS middleware allows all origins. Restrict it in deployment if the service requires an origin allowlist.
-- If PostgreSQL connections fail, verify the server is running, the database exists, and the `DB_*` values match `.env`. If Firebase login fails, verify ADC and project permissions; if OTP email fails in production, verify SMTP host, port, and credentials.
+- If PostgreSQL connections fail, verify the server is running, the database exists, and the `DB_*` values match `.env`. If Firebase login fails, verify ADC and project permissions; if OTP email fails, verify SMTP host, port, credentials, and the sanitized `[OTP]` provider error code. SMTP acceptance is not proof of inbox delivery; check provider records and the recipient spam folder.
+
+### OTP regression checks
+
+Run `node --test test/otp.test.js` from `backend` for isolated configuration/provider checks.
+Set `OTP_TEST_DATABASE=1` to also exercise the HTTP routes and PostgreSQL using a uniquely named synthetic account that is removed afterward. This integration test simulates the email provider and never sends real mail. Registration currently signs users in directly; OTPs are used only for password reset.

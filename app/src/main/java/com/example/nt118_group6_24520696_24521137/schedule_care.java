@@ -1,6 +1,9 @@
 package com.example.nt118_group6_24520696_24521137;
 
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -15,9 +18,11 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.TaskDto;
+import com.example.nt118_group6_24520696_24521137.data.DateUtils;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.TaskDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.TaskRepository;
 import com.google.android.material.card.MaterialCardView;
@@ -25,28 +30,31 @@ import com.google.android.material.card.MaterialCardView;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import android.widget.ImageView;
-import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
+
 public class schedule_care extends Fragment {
 
-    private MaterialCardView[] petCards, taskCards;
-    private TextView[] petLabels, dayLabels, dayNumbers, taskTitles, taskTimes;
-    private ImageView[] petAvatars;
-    private CheckBox[] checks;
-    private LinearLayout[] dayCards, taskItems;
-    private MaterialCardView allPetsCard;
+    private RecyclerView recyclerPets;
+    private HomePetAdapter petAdapter;
+    private TextView[] dayLabels, dayNumbers;
+    private LinearLayout[] dayCards;
+    private LinearLayout layoutTimeline;
+    private LinearLayout layoutOverdueSection;
+    private LinearLayout layoutOverdueItems;
+    private TextView tvOverdueHeaderTitle;
+    private TextView tvOverdueToggle;
+
     private TaskRepository taskRepository;
     private List<PetDto> pets = new ArrayList<>();
     private List<TaskDto> tasks = new ArrayList<>();
-    private String selectedPetId, selectedDate;
+    private List<TaskDto> overdueTasks = new ArrayList<>();
+    private int overdueRequestGeneration;
+    private String selectedPetId;
+    private String selectedDate;
     private int requestGeneration;
     private boolean resumedOnce;
-
-    // Lưu width gốc của tiêu đề task để khôi phục sau khi dùng làm empty state
-    private int[] originalTitleWidths;
+    private boolean overdueExpanded = false;
 
     @Nullable
     @Override
@@ -58,7 +66,11 @@ public class schedule_care extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
         taskRepository = new TaskRepository(requireContext());
-        selectedDate = today();
+        selectedDate = getArguments() == null ? DateUtils.todayApi() : getArguments().getString("reminder_date", DateUtils.todayApi());
+
+        getParentFragmentManager().setFragmentResultListener("task_changed", getViewLifecycleOwner(), (requestKey, bundle) -> {
+            loadPets(true);
+        });
 
         TextView appointmentTab = view.findViewById(R.id.tv_tab_appointment);
         if (appointmentTab != null) {
@@ -76,17 +88,27 @@ public class schedule_care extends Fragment {
             });
         }
 
-        petCards = new MaterialCardView[]{
-                view.findViewById(R.id.card_pet_1),
-                view.findViewById(R.id.card_pet_2),
-                view.findViewById(R.id.card_pet_3)
-        };
+        // Schedule Tab: FALSE = Không hiển thị chip "All"
+        recyclerPets = view.findViewById(R.id.recycler_care_pets);
+        petAdapter = new HomePetAdapter(false, petId -> {
+            selectedPetId = petId;
+            loadTasks();
+            loadOverdueTasks();
+        });
+        if (recyclerPets != null) {
+            recyclerPets.setAdapter(petAdapter);
+        }
 
-        petAvatars = new ImageView[]{
-                view.findViewById(R.id.img_pet_1),
-                view.findViewById(R.id.img_pet_2),
-                view.findViewById(R.id.img_pet_3)
-        };
+        layoutTimeline = view.findViewById(R.id.layout_timeline);
+        layoutOverdueSection = view.findViewById(R.id.layout_overdue_section);
+        layoutOverdueItems = view.findViewById(R.id.layout_overdue_items);
+        tvOverdueHeaderTitle = view.findViewById(R.id.tv_overdue_header_title);
+        tvOverdueToggle = view.findViewById(R.id.tv_overdue_toggle);
+
+        View cardOverdueHeader = view.findViewById(R.id.card_overdue_header);
+        if (cardOverdueHeader != null) {
+            cardOverdueHeader.setOnClickListener(v -> toggleOverdueSection());
+        }
 
         dayCards = new LinearLayout[]{
                 view.findViewById(R.id.day_mon),
@@ -115,62 +137,11 @@ public class schedule_care extends Fragment {
                 view.findViewById(R.id.tv_day_sat_num)
         };
 
-        taskItems = new LinearLayout[]{
-                view.findViewById(R.id.item_task_1),
-                view.findViewById(R.id.item_task_2),
-                view.findViewById(R.id.item_task_3),
-                view.findViewById(R.id.item_task_4)
-        };
-
-        taskCards = new MaterialCardView[]{
-                view.findViewById(R.id.card_task_1),
-                view.findViewById(R.id.card_task_2),
-                view.findViewById(R.id.card_task_3),
-                view.findViewById(R.id.card_task_4)
-        };
-
-        taskTitles = new TextView[]{
-                view.findViewById(R.id.tv_task_1_title),
-                view.findViewById(R.id.tv_task_2_title),
-                view.findViewById(R.id.tv_task_3_title),
-                view.findViewById(R.id.tv_task_4_title)
-        };
-
-        taskTimes = new TextView[]{
-                view.findViewById(R.id.tv_time_1),
-                view.findViewById(R.id.tv_time_2),
-                view.findViewById(R.id.tv_time_3),
-                view.findViewById(R.id.tv_time_4)
-        };
-
-        checks = new CheckBox[]{
-                view.findViewById(R.id.check_task_1),
-                view.findViewById(R.id.check_task_2),
-                view.findViewById(R.id.check_task_3),
-                view.findViewById(R.id.check_task_4)
-        };
-        petLabels = new TextView[]{
-                view.findViewById(R.id.tv_pet_1),
-                view.findViewById(R.id.tv_pet_2),
-                view.findViewById(R.id.tv_pet_3)
-        };
-
-        // Ghi nhớ width gốc của các tiêu đề
-        originalTitleWidths = new int[taskTitles.length];
-        for (int i = 0; i < taskTitles.length; i++) {
-            ViewGroup.LayoutParams lp = taskTitles[i] == null ? null : taskTitles[i].getLayoutParams();
-            originalTitleWidths[i] = lp == null ? ViewGroup.LayoutParams.WRAP_CONTENT : lp.width;
-        }
-
-        addAllPetsCard(view);
-
-        for (int i = 0; i < petCards.length; i++) {
-            final int index = i;
-            petCards[i].setOnClickListener(v -> selectPet(index));
-        }
         for (int i = 0; i < dayCards.length; i++) {
             final int index = i;
-            dayCards[i].setOnClickListener(v -> selectDate(index));
+            if (dayCards[i] != null) {
+                dayCards[i].setOnClickListener(v -> selectDate(index));
+            }
         }
 
         renderDates();
@@ -178,22 +149,34 @@ public class schedule_care extends Fragment {
         String argumentPetId = getArguments() == null ? null : getArguments().getString("pet_id");
         if (argumentPetId != null) selectedPetId = argumentPetId;
 
-        loadPets();
+        loadPets(false);
+        if (getArguments() != null && getArguments().containsKey("task_id")) {
+            String id = getArguments().getString("task_id");
+            getArguments().remove("task_id");
+            if (id != null) {
+                Bundle args = new Bundle();
+                args.putString("task_id", id);
+                schedule_add editor = new schedule_add();
+                editor.setArguments(args);
+                editor.show(getParentFragmentManager(), "task_editor");
+            }
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (resumedOnce) loadTasks();
+        if (resumedOnce) {
+            loadPets(true);
+        }
         resumedOnce = true;
-    }
-
-    private String today() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
 
     private Calendar dateAt(int offset) {
         Calendar c = Calendar.getInstance();
+        java.time.LocalDate base = DateUtils.parse(getArguments() == null ? null : getArguments().getString("reminder_date"));
+        if (base == null) base = java.time.LocalDate.now(DateUtils.getUserZone());
+        c.set(base.getYear(), base.getMonthValue() - 1, base.getDayOfMonth(), 12, 0);
         c.add(Calendar.DAY_OF_YEAR, offset);
         return c;
     }
@@ -202,75 +185,62 @@ public class schedule_care extends Fragment {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(dateAt(offset).getTime());
     }
 
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+    private void toggleOverdueSection() {
+        overdueExpanded = !overdueExpanded;
+        if (layoutOverdueItems != null) {
+            layoutOverdueItems.setVisibility(overdueExpanded ? View.VISIBLE : View.GONE);
+        }
+        if (tvOverdueToggle != null) {
+            tvOverdueToggle.setText(overdueExpanded ? "Hide" : "Show");
+        }
     }
 
-    private void addAllPetsCard(View view) {
-        LinearLayout container = view.findViewById(R.id.layout_pets);
-        if (container == null) return;
-
-        allPetsCard = new MaterialCardView(requireContext());
-        allPetsCard.setRadius(dp(24));
-        allPetsCard.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
-
-        TextView label = new TextView(requireContext());
-        label.setText("All");
-        label.setGravity(Gravity.CENTER);
-        label.setTextSize(14);
-        label.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_primary));
-        label.setPadding(dp(28), 0, dp(28), 0);
-        allPetsCard.addView(label, new ViewGroup.LayoutParams(-2, -1));
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(44));
-        params.setMargins(0, 0, dp(12), 0);
-        container.addView(allPetsCard, 0, params);
-        allPetsCard.setOnClickListener(v -> selectAllPets());
-    }
-
-    private void loadPets() {
+    private void loadPets(boolean keepSelection) {
         new PetRepository(requireContext()).list(result -> {
-            if (!isAdded() || !result.isSuccess() || result.getData() == null) {
+            if (!isAdded()) return;
+            if (!result.isSuccess() || result.getData() == null) {
+                showEmpty("Unable to load pets");
                 return;
             }
 
             pets = result.getData();
 
-            for (int i = 0; i < petCards.length; i++) {
-                boolean visible = i < pets.size();
+            if (pets.isEmpty()) {
+                selectedPetId = null;
+                if (petAdapter != null) petAdapter.setData(pets, null);
+                showEmpty("No pets found. Please add a pet first.");
+                if (layoutOverdueSection != null) layoutOverdueSection.setVisibility(View.GONE);
+                return;
+            }
 
-                petCards[i].setVisibility(visible ? View.VISIBLE : View.GONE);
-
-                if (visible) {
-                    PetDto pet = pets.get(i);
-
-                    petLabels[i].setText(pet.name);
-
-                    if (petAvatars[i] != null) {
-                        ImageUtils.loadAvatar(
-                                requireContext(),
-                                petAvatars[i],
-                                pet.avatar_url,
-                                R.drawable.avatar_default
-                        );
+            boolean petStillExists = false;
+            if (selectedPetId != null) {
+                for (PetDto pet : pets) {
+                    if (selectedPetId.equals(pet.id)) {
+                        petStillExists = true;
+                        break;
                     }
                 }
             }
+            if (!petStillExists) {
+                selectedPetId = pets.get(0).id;
+            }
 
-            if (selectedPetId != null) {
+            if (petAdapter != null) {
+                petAdapter.setData(pets, selectedPetId);
+            }
+
+            if (recyclerPets != null && selectedPetId != null) {
                 for (int i = 0; i < pets.size(); i++) {
                     if (selectedPetId.equals(pets.get(i).id)) {
-                        selectPet(i);
-                        return;
+                        recyclerPets.scrollToPosition(i);
+                        break;
                     }
                 }
             }
 
-            if (!pets.isEmpty()) {
-                selectPet(0);
-            } else {
-                selectAllPets();
-            }
+            loadTasks();
+            loadOverdueTasks();
         });
     }
 
@@ -291,10 +261,15 @@ public class schedule_care extends Fragment {
         }
 
         for (int i = 0; i < dayCards.length; i++) {
+            if (dayCards[i] == null) continue;
             Calendar date = dateAt(i);
             String value = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date.getTime());
-            dayLabels[i].setText(new SimpleDateFormat("EEE", Locale.US).format(date.getTime()));
-            dayNumbers[i].setText(String.valueOf(date.get(Calendar.DAY_OF_MONTH)));
+            if (dayLabels[i] != null) {
+                dayLabels[i].setText(new SimpleDateFormat("EEE", Locale.US).format(date.getTime()));
+            }
+            if (dayNumbers[i] != null) {
+                dayNumbers[i].setText(String.valueOf(date.get(Calendar.DAY_OF_MONTH)));
+            }
             boolean selected = value.equals(selectedDate);
             dayCards[i].setBackgroundResource(selected ? R.drawable.bg_calendar_active : R.drawable.bg_calendar_inactive);
             setDateTextColor(i, selected);
@@ -309,51 +284,25 @@ public class schedule_care extends Fragment {
     }
 
     private void setDateTextColor(int index, boolean selected) {
-        dayLabels[index].setTextColor(ContextCompat.getColor(requireContext(),
-                selected ? R.color.white : R.color.txt_secondary));
-        dayNumbers[index].setTextColor(ContextCompat.getColor(requireContext(),
-                selected ? R.color.white : R.color.txt_primary));
-    }
-
-    private void selectPet(int index) {
-        if (index < 0 || index >= pets.size()) return;
-        selectedPetId = pets.get(index).id;
-        stylePetCards(index);
-        loadTasks();
-    }
-
-    private void selectAllPets() {
-        selectedPetId = null;
-        int muted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
-        if (allPetsCard != null) {
-            allPetsCard.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.brand_primary));
-            allPetsCard.setStrokeWidth(4);
+        if (dayLabels[index] != null) {
+            dayLabels[index].setTextColor(ContextCompat.getColor(requireContext(),
+                    selected ? R.color.white : R.color.txt_secondary));
         }
-        for (MaterialCardView card : petCards) {
-            card.setStrokeColor(muted);
-            card.setStrokeWidth(1);
-        }
-        loadTasks();
-    }
-
-    private void stylePetCards(int selected) {
-        int primary = ContextCompat.getColor(requireContext(), R.color.brand_primary);
-        int muted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
-        if (allPetsCard != null) {
-            allPetsCard.setStrokeColor(muted);
-            allPetsCard.setStrokeWidth(1);
-        }
-        for (int i = 0; i < petCards.length; i++) {
-            petCards[i].setStrokeColor(i == selected ? primary : muted);
-            petCards[i].setStrokeWidth(i == selected ? 4 : 2);
+        if (dayNumbers[index] != null) {
+            dayNumbers[index].setTextColor(ContextCompat.getColor(requireContext(),
+                    selected ? R.color.white : R.color.txt_primary));
         }
     }
 
     private void loadTasks() {
         final int generation = ++requestGeneration;
-        for (LinearLayout item : taskItems) {
-            if (item != null) item.setVisibility(View.GONE);
+        if (layoutTimeline == null) return;
+
+        if (selectedPetId == null) {
+            showEmpty("Select a pet to view tasks");
+            return;
         }
+
         taskRepository.list(selectedDate, selectedPetId, "all", result -> {
             if (!isAdded() || generation != requestGeneration) return;
             if (!result.isSuccess()) {
@@ -365,91 +314,208 @@ public class schedule_care extends Fragment {
         });
     }
 
-    /** Khôi phục style bình thường cho item i (item 0 có thể vừa được dùng làm empty state). */
-    private void resetItemStyle(int i) {
-        taskTimes[i].setVisibility(View.VISIBLE);
-        taskTitles[i].setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        taskTitles[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        ViewGroup.LayoutParams lp = taskTitles[i].getLayoutParams();
-        if (lp != null) {
-            lp.width = originalTitleWidths[i];
-            taskTitles[i].setLayoutParams(lp);
+    private void loadOverdueTasks() {
+        final int generation = ++overdueRequestGeneration;
+        final View expectedView = getView();
+        if (selectedPetId == null) {
+            if (layoutOverdueSection != null) layoutOverdueSection.setVisibility(View.GONE);
+            return;
         }
+
+        taskRepository.listOverdue(DateUtils.todayApi(), selectedPetId, result -> {
+            if (!isAdded() || getView() != expectedView || generation != overdueRequestGeneration) return;
+            if (result.isSuccess() && result.getData() != null && !result.getData().isEmpty()) {
+                overdueTasks = result.getData();
+                renderOverdueSection();
+            } else {
+                overdueTasks.clear();
+                if (layoutOverdueSection != null) layoutOverdueSection.setVisibility(View.GONE);
+            }
+        });
     }
 
-    /** Trạng thái rỗng: ẩn cột giờ, ẩn checkbox, căn giữa chữ trong card. */
-    private void showEmptyState(String message) {
-        taskItems[0].setVisibility(View.VISIBLE);
-        taskTimes[0].setText("");
-        taskTimes[0].setVisibility(View.GONE);
-        checks[0].setVisibility(View.GONE);
+    private void renderOverdueSection() {
+        if (layoutOverdueSection == null || layoutOverdueItems == null) return;
 
-        // Đặt margin của card về 0dp để card căn giữa mượt mà
-        ViewGroup.LayoutParams cardLp = taskCards[0].getLayoutParams();
-        if (cardLp instanceof ViewGroup.MarginLayoutParams) {
-            ((ViewGroup.MarginLayoutParams) cardLp).setMarginStart(0);
-            taskCards[0].setLayoutParams(cardLp);
+        if (overdueTasks.isEmpty()) {
+            layoutOverdueSection.setVisibility(View.GONE);
+            return;
         }
 
-        taskTitles[0].setText(message);
-        taskTitles[0].setGravity(Gravity.CENTER);
-        taskTitles[0].setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        layoutOverdueSection.setVisibility(View.VISIBLE);
+        if (tvOverdueHeaderTitle != null) {
+            tvOverdueHeaderTitle.setText("Overdue Tasks (" + overdueTasks.size() + ")");
+        }
+        if (tvOverdueToggle != null) {
+            tvOverdueToggle.setText(overdueExpanded ? "Hide" : "Show");
+        }
+        layoutOverdueItems.setVisibility(overdueExpanded ? View.VISIBLE : View.GONE);
 
-        ViewGroup.LayoutParams lp = taskTitles[0].getLayoutParams();
-        if (lp != null) {
-            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-            taskTitles[0].setLayoutParams(lp);
+        layoutOverdueItems.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+
+        for (TaskDto task : overdueTasks) {
+            View itemView = inflater.inflate(R.layout.item_schedule_task, layoutOverdueItems, false);
+            bindTaskView(itemView, task, task.occurrence_date != null ? task.occurrence_date : task.start_date, true);
+            layoutOverdueItems.addView(itemView);
         }
     }
 
     private void renderTasks() {
+        if (layoutTimeline == null) return;
+        layoutTimeline.removeAllViews();
+
         if (tasks.isEmpty()) {
             showEmptyState("No tasks scheduled");
             return;
         }
-        for (int i = 0; i < taskItems.length; i++) {
-            if (i < tasks.size()) {
-                TaskDto task = tasks.get(i);
-                taskItems[i].setVisibility(View.VISIBLE);
-                resetItemStyle(i);
-                taskTimes[i].setText(task.task_time == null ? "" : task.task_time);
-                String names = task.getPetNames();
-                String description = task.notes == null || task.notes.trim().isEmpty()
-                        ? "" : "\n" + task.notes.trim();
-                taskTitles[i].setText((task.title == null ? "" : task.title)
-                        + (names.isEmpty() ? "" : " • " + names) + description);
-                checks[i].setVisibility(View.VISIBLE);
-                checks[i].setChecked(task.completed);
-                final int index = i;
-                checks[i].setOnClickListener(v -> updateCompletion(index));
-            } else {
-                taskItems[i].setVisibility(View.GONE);
-            }
+
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (TaskDto task : tasks) {
+            View itemView = inflater.inflate(R.layout.item_schedule_task, layoutTimeline, false);
+            bindTaskView(itemView, task, selectedDate, false);
+            layoutTimeline.addView(itemView);
         }
     }
 
-    private void updateCompletion(int index) {
-        if (index < 0 || index >= tasks.size()) return;
-        checks[index].setEnabled(false);
-        TaskDto task = tasks.get(index);
-        boolean requestedState = checks[index].isChecked();
+    private void bindTaskView(View itemView, TaskDto task, String occurrenceDate, boolean isFromOverdueSection) {
+        TextView tvTime = itemView.findViewById(R.id.tv_task_time);
+        TextView tvTitle = itemView.findViewById(R.id.tv_task_title);
+        TextView tvDetails = itemView.findViewById(R.id.tv_task_details);
+        CheckBox check = itemView.findViewById(R.id.check_task);
+        MaterialCardView card = itemView.findViewById(R.id.card_task);
+        View badgeOverdue = itemView.findViewById(R.id.badge_overdue);
+
+        String timeStr = task.task_time == null ? "" : task.task_time;
+        if (isFromOverdueSection && occurrenceDate != null) {
+            tvTime.setText(DateUtils.display(occurrenceDate) + "\n" + timeStr);
+        } else {
+            tvTime.setText(timeStr);
+        }
+
+        tvTitle.setText(task.title == null ? "" : task.title);
+
+        String petNames = task.getPetNames();
+        String notesStr = task.notes == null ? "" : task.notes.trim();
+        String details = "";
+        if (!petNames.isEmpty() && !notesStr.isEmpty()) {
+            details = petNames + " • " + notesStr;
+        } else if (!petNames.isEmpty()) {
+            details = petNames;
+        } else if (!notesStr.isEmpty()) {
+            details = notesStr;
+        }
+
+        if (!details.isEmpty()) {
+            tvDetails.setVisibility(View.VISIBLE);
+            tvDetails.setText(details);
+        } else {
+            tvDetails.setVisibility(View.GONE);
+        }
+
+        check.setChecked(task.completed);
+
+        boolean isOverdue = DateUtils.isTaskOverdue(occurrenceDate, task.task_time, task.completed);
+
+        if (task.completed) {
+            badgeOverdue.setVisibility(View.GONE);
+            tvTitle.setPaintFlags(tvTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
+            card.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.stroke_muted));
+            card.setStrokeWidth(dpToPx(1f));
+            card.setCardBackgroundColor(Color.parseColor("#F8FAFC"));
+        } else if (isOverdue) {
+            badgeOverdue.setVisibility(View.VISIBLE);
+            tvTitle.setPaintFlags(tvTitle.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+            tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_primary));
+            card.setStrokeColor(Color.parseColor("#FCA5A5"));
+            card.setStrokeWidth(dpToPx(1.5f));
+            card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
+        } else {
+            badgeOverdue.setVisibility(View.GONE);
+            tvTitle.setPaintFlags(tvTitle.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+            tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_primary));
+            card.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.stroke_muted));
+            card.setStrokeWidth(dpToPx(1f));
+            card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
+        }
+
+        TaskInteractions.bind(this, itemView, card, check, task, taskRepository, () -> {
+            tasks.removeIf(item -> task.id.equals(item.id));
+            overdueTasks.removeIf(item -> task.id.equals(item.id));
+            renderTasks();
+            renderOverdueSection();
+            loadTasks(); loadOverdueTasks();
+        });
+
+        check.setOnClickListener(v -> {
+            boolean requested = check.isChecked();
+            updateCompletion(task, occurrenceDate, requested, check);
+        });
+    }
+
+    private void updateCompletion(TaskDto task, String dateToComplete, boolean requestedState, CheckBox checkBox) {
+        if (task == null || dateToComplete == null) return;
+        final View expectedView = getView();
+        checkBox.setEnabled(false);
+
         TaskRepository.Callback<TaskDto> callback = result -> {
-            if (!isAdded()) return;
-            checks[index].setEnabled(true);
+            if (!isAdded() || getView() != expectedView) return;
+            checkBox.setEnabled(true);
             if (!result.isSuccess()) {
-                checks[index].setChecked(!requestedState);
+                checkBox.setChecked(!requestedState);
                 Toast.makeText(requireContext(),
                         result.getMessage() == null ? "Unable to update task" : result.getMessage(),
                         Toast.LENGTH_SHORT).show();
             }
             loadTasks();
+            loadOverdueTasks();
         };
-        if (requestedState) taskRepository.complete(task.id, selectedDate, callback);
-        else taskRepository.uncomplete(task.id, selectedDate, callback);
+
+        if (requestedState) {
+            taskRepository.complete(task.id, dateToComplete, callback);
+        } else {
+            taskRepository.uncomplete(task.id, dateToComplete, callback);
+        }
+    }
+
+    private void showEmptyState(String message) {
+        if (layoutTimeline == null) return;
+        layoutTimeline.removeAllViews();
+
+        MaterialCardView emptyCard = new MaterialCardView(requireContext());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        emptyCard.setLayoutParams(lp);
+        emptyCard.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
+        emptyCard.setRadius(dpToPx(16f));
+        emptyCard.setCardElevation(0);
+        emptyCard.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.stroke_muted));
+        emptyCard.setStrokeWidth(dpToPx(1f));
+
+        TextView tv = new TextView(requireContext());
+        tv.setText(message);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
+        tv.setGravity(Gravity.CENTER);
+        tv.setPadding(dpToPx(16f), dpToPx(24f), dpToPx(16f), dpToPx(24f));
+        emptyCard.addView(tv);
+
+        layoutTimeline.addView(emptyCard);
     }
 
     private void showEmpty(String message) {
         tasks.clear();
         showEmptyState(message);
+    }
+
+    private int dpToPx(float dp) {
+        return (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                dp,
+                getResources().getDisplayMetrics()
+        );
     }
 }

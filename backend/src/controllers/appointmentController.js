@@ -26,6 +26,7 @@ exports.listAppointments = async (req, res) => {
   const { from, to, pet_id: petId } = req.validatedQuery;
   const pets = await getUserPets(req.userId, petId);
   const appointments = appointmentService.getMockAppointments({ pets, from, to, petId });
+  console.log(`[APPOINTMENT] Appointment list retrieved successfully. count=${appointments.length}, userId=${req.userId}`);
   res.json({
     success: true,
     message: 'Get list of appointments successfully',
@@ -41,6 +42,7 @@ exports.getAppointment = async (req, res) => {
   if (!appointment) {
     throw new AppError(404, 'Appointment is not found', 'APPOINTMENT_NOT_FOUND');
   }
+  console.log(`[APPOINTMENT] Appointment retrieved successfully. appointmentId=${req.params.appointmentId}, userId=${req.userId}`);
   res.json({
     success: true,
     message: 'Get appointment information successfully',

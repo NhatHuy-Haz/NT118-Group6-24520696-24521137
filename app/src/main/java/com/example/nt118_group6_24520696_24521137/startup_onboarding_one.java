@@ -1,5 +1,7 @@
 package com.example.nt118_group6_24520696_24521137;
 
+import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -29,9 +31,10 @@ public class startup_onboarding_one extends Fragment {
 
         // Bấm Skip -> Chuyển thẳng sang Login
         if (btnSkip != null) {
-            btnSkip.setOnClickListener(v ->
-                    Navigation.findNavController(v).navigate(R.id.action_onboarding_one_to_login)
-            );
+            btnSkip.setOnClickListener(v -> {
+                new SessionManager(requireContext()).setOnboardingCompleted();
+                Navigation.findNavController(v).navigate(R.id.action_onboarding_one_to_login);
+            });
         }
 
         return view;

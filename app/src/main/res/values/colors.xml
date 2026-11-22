@@ -14,4 +14,5 @@
     <color name="green_txt">#FF2D6A4F</color>
     <color name="blue_txt">#FF0369A1</color>
     <color name="brand_tint">#1A4599C4</color>
+    <color name="disabled_bg">#E9E9EB</color>
 </resources>
