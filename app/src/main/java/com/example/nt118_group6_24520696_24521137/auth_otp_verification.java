@@ -31,8 +31,6 @@ public class auth_otp_verification extends Fragment {
     private MaterialButton btnVerify, btnBack;
 
     private String email = "";
-    private int otpExpiresIn = 300;
-    private int resendAfter = 60;
 
     @Nullable
     @Override
@@ -43,8 +41,6 @@ public class auth_otp_verification extends Fragment {
 
         if (getArguments() != null) {
             email = getArguments().getString("email", "");
-            otpExpiresIn = getArguments().getInt("otp_expires_in", 300);
-            resendAfter = getArguments().getInt("resend_after", 60);
         }
 
         tvVerificationSubtitle = view.findViewById(R.id.tv_verification_subtitle);
@@ -66,7 +62,7 @@ public class auth_otp_verification extends Fragment {
         setupObservers(view);
 
         // Khởi động bộ đếm thời gian OTP và đếm ngược gửi lại
-        authViewModel.startOtpTimers(otpExpiresIn, resendAfter);
+        authViewModel.restoreOtpTimers(email);
 
         return view;
     }
@@ -128,40 +124,21 @@ public class auth_otp_verification extends Fragment {
             }
 
             if (seconds != null && seconds > 0) {
-                tvVerificationSubtitle.setText(baseSubtitle + "\nExpries in: " + timeText);
+                tvVerificationSubtitle.setText(baseSubtitle + "\n" + getString(R.string.otp_expires_in, timeText));
             } else {
-                tvVerificationSubtitle.setText(baseSubtitle + "\nOTP is expried, please enter new code.");
+                tvVerificationSubtitle.setText(baseSubtitle + "\n" + getString(R.string.otp_expired));
             }
+            updateActions();
         });
 
         // Cập nhật nút gửi lại OTP và thời gian chờ
-        authViewModel.getResendAfterSeconds().observe(getViewLifecycleOwner(), seconds -> {
-            Boolean isEnabled = authViewModel.getIsResendEnabled().getValue();
-            if (Boolean.TRUE.equals(isEnabled) || seconds == null || seconds <= 0) {
-                tvResendLabel.setText("Resend code");
-                tvResendLabel.setEnabled(true);
-                tvResendLabel.setTextColor(ContextCompat.getColor(requireContext(), R.color.brand_primary));
-            } else {
-                tvResendLabel.setText(String.format(Locale.getDefault(), "Resend code in %ds", seconds));
-                tvResendLabel.setEnabled(false);
-                tvResendLabel.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
-            }
-        });
-
-        authViewModel.getIsResendEnabled().observe(getViewLifecycleOwner(), isEnabled -> {
-            if (Boolean.TRUE.equals(isEnabled)) {
-                tvResendLabel.setText("Resend code");
-                tvResendLabel.setEnabled(true);
-                tvResendLabel.setTextColor(ContextCompat.getColor(requireContext(), R.color.brand_primary));
-            } else {
-                tvResendLabel.setEnabled(false);
-                tvResendLabel.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
-            }
-        });
+        authViewModel.getResendAfterSeconds().observe(getViewLifecycleOwner(), seconds -> updateActions());
+        authViewModel.getIsResendEnabled().observe(getViewLifecycleOwner(), enabled -> updateActions());
 
         // Observer khi yêu cầu gửi lại OTP
         authViewModel.getSendOtpState().observe(getViewLifecycleOwner(), resource -> {
             if (resource == null) return;
+            updateActions();
             if (resource.isSuccess()) {
                 Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
                 clearOtpInputs();
@@ -176,9 +153,9 @@ public class auth_otp_verification extends Fragment {
             if (resource == null) return;
 
             if (resource.isLoading()) {
-                setLoadingState(true);
+                updateActions();
             } else if (resource.isSuccess()) {
-                setLoadingState(false);
+                updateActions();
                 Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
 
                 String resetToken = "";
@@ -193,7 +170,7 @@ public class auth_otp_verification extends Fragment {
                 authViewModel.resetVerifyOtpState();
                 Navigation.findNavController(view).navigate(R.id.action_auth_otp_to_auth_new_pwd, bundle);
             } else if (resource.isError()) {
-                setLoadingState(false);
+                updateActions();
                 Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_LONG).show();
                 clearOtpInputs();
             }
@@ -224,15 +201,25 @@ public class auth_otp_verification extends Fragment {
         if (otpInputs[0] != null) otpInputs[0].requestFocus();
     }
 
-    private void setLoadingState(boolean isLoading) {
-        if (btnVerify != null) {
-            btnVerify.setEnabled(!isLoading);
-            btnVerify.setText(isLoading ? "Verifying..." : "Verify");
-        }
-        for (EditText input : otpInputs) {
-            if (input != null) input.setEnabled(!isLoading);
-        }
-        if (btnBack != null) btnBack.setEnabled(!isLoading);
+    private void updateActions() {
+        boolean sending = authViewModel.getSendOtpState().getValue() != null
+                && authViewModel.getSendOtpState().getValue().isLoading();
+        boolean verifying = authViewModel.getVerifyOtpState().getValue() != null
+                && authViewModel.getVerifyOtpState().getValue().isLoading();
+        boolean busy = sending || verifying;
+        int cooldown = authViewModel.getResendAfterSeconds().getValue() == null ? 0
+                : authViewModel.getResendAfterSeconds().getValue();
+        int validity = authViewModel.getOtpExpiresInSeconds().getValue() == null ? 0
+                : authViewModel.getOtpExpiresInSeconds().getValue();
+        tvResendLabel.setEnabled(!busy && cooldown <= 0);
+        tvResendLabel.setText(sending ? getString(R.string.otp_sending)
+                : cooldown > 0 ? getString(R.string.otp_resend_wait, cooldown) : getString(R.string.otp_resend));
+        tvResendLabel.setTextColor(ContextCompat.getColor(requireContext(),
+                tvResendLabel.isEnabled() ? R.color.brand_primary : R.color.txt_secondary));
+        btnVerify.setEnabled(!busy && validity > 0);
+        btnVerify.setText(verifying ? R.string.otp_verifying : R.string.otp_verify);
+        btnBack.setEnabled(!busy);
+        for (EditText input : otpInputs) input.setEnabled(!busy);
     }
 
     @Override

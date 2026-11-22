@@ -25,7 +25,9 @@
             app:destination="@id/startup_onboarding_two" />
         <action
             android:id="@+id/action_onboarding_one_to_login"
-            app:destination="@id/auth_login" />
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/startup"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <!-- Onboarding Two -->
@@ -38,7 +40,9 @@
             app:destination="@id/startup_onboarding_three" />
         <action
             android:id="@+id/action_onboarding_two_to_login"
-            app:destination="@id/auth_login" />
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/startup"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <!-- Onboarding Three -->
@@ -48,7 +52,9 @@
         tools:layout="@layout/fragment_startup_onboarding_three">
         <action
             android:id="@+id/action_onboarding_three_to_login"
-            app:destination="@id/auth_login" />
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/startup"
+            app:popUpToInclusive="true" />
     </fragment>
 
     <!-- LOGIN FRAGMENT -->

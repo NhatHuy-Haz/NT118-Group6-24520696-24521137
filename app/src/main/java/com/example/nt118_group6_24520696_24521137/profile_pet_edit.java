@@ -14,15 +14,14 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
-import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.AllergyDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 
 import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 import com.example.nt118_group6_24520696_24521137.data.repository.*;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
 
-import java.util.List;
 import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 
 public class profile_pet_edit extends Fragment {

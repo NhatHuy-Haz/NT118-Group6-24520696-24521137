@@ -109,7 +109,7 @@ SELECT * FROM pet_species ORDER BY id;
 SELECT * FROM tasks;
 
 -- 1. Tạo các kiểu ENUM
-CREATE TYPE repeat_type_enum AS ENUM ('once', 'daily', 'weekly');
+CREATE TYPE repeat_type_enum AS ENUM ('once', 'daily', 'weekly', 'monthly');
 CREATE TYPE appointment_status_enum AS ENUM ('scheduled', 'completed', 'cancelled');
 
 -- 2. Tạo bảng tasks

@@ -13,6 +13,16 @@ public class SendOtpResponse {
     @SerializedName("resend_after")
     private int resendAfter;
 
+    @SerializedName("issued_at")
+    private String issuedAt;
+
+    @SerializedName("expires_at")
+    private String expiresAt;
+
+    public String getIssuedAt() { return issuedAt; }
+
+    public String getExpiresAt() { return expiresAt; }
+
     public String getEmail() {
         return email;
     }

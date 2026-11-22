@@ -15,7 +15,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;

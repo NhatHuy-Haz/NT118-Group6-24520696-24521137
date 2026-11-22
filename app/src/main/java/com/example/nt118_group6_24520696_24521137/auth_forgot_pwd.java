@@ -55,22 +55,8 @@ public class auth_forgot_pwd extends Fragment {
                 setLoadingState(false);
                 Toast.makeText(requireContext(), resource.getMessage(), Toast.LENGTH_SHORT).show();
 
-                String email = etEmail.getText() != null ? etEmail.getText().toString().trim() : "";
-                int expiresIn = 300;
-                int resendAfter = 60;
-                if (resource.getData() != null) {
-                    if (resource.getData().getOtpExpiresIn() > 0) {
-                        expiresIn = resource.getData().getOtpExpiresIn();
-                    }
-                    if (resource.getData().getResendAfter() > 0) {
-                        resendAfter = resource.getData().getResendAfter();
-                    }
-                }
-
                 Bundle bundle = new Bundle();
-                bundle.putString("email", email);
-                bundle.putInt("otp_expires_in", expiresIn);
-                bundle.putInt("resend_after", resendAfter);
+                bundle.putString("email", resource.getData().getEmail());
 
                 authViewModel.resetSendOtpState();
                 Navigation.findNavController(view).navigate(R.id.action_auth_forgot_pwd_to_auth_otp, bundle);

@@ -50,6 +50,7 @@ async function findUserByEmail(email) {
 async function register({ full_name, email, password, phone_number, gender, date_of_birth }) {
   email = normalizeEmail(email);
   if (await findUserByEmail(email)) {
+    console.warn('[AUTH] Registration failed: Email already in use.');
     throw new AppError(409, 'Email has been used', 'EMAIL_EXISTS');
   }
   // Trong authService.js
@@ -60,6 +61,7 @@ async function register({ full_name, email, password, phone_number, gender, date
      VALUES ($1, $2, $3, 'email', $4, $5, $6) RETURNING *`,
     [full_name, email, passwordHash, phone_number || null, formattedGender, date_of_birth || null]
   );
+  console.log(`[AUTH] User registered successfully. userId=${rows[0].id}`);
   return { token: signAccessToken(rows[0].id), user: toPublicUser(rows[0]) };
 }
 
@@ -68,9 +70,16 @@ async function login({ email, password }) {
   const user = await findUserByEmail(email);
   const generic = new AppError(401, 'Email or password is incorrect', 'INVALID_CREDENTIALS');
 
-  if (!user || user.auth_provider !== 'email' || !user.password_hash) throw generic;
-  if (!(await bcrypt.compare(password, user.password_hash))) throw generic;
+  if (!user || user.auth_provider !== 'email' || !user.password_hash) {
+    console.warn('[AUTH] Login failed: Invalid credentials (user not found or wrong provider).');
+    throw generic;
+  }
+  if (!(await bcrypt.compare(password, user.password_hash))) {
+    console.warn('[AUTH] Login failed: Incorrect password.');
+    throw generic;
+  }
 
+  console.log(`[AUTH] User login successful. userId=${user.id}`);
   return { token: signAccessToken(user.id), user: toPublicUser(user) };
 }
 
@@ -78,15 +87,11 @@ async function login({ email, password }) {
 async function sendOtp({ email }) {
   email = normalizeEmail(email);
   const user = await findUserByEmail(email);
-  if (user && user.auth_provider === 'email') {
-    try {
-      await createAndSendOtp(email);
-    } catch (error) {
-      if (error.code !== 'OTP_COOLDOWN') throw error;
-    }
+  if (!user || user.auth_provider !== 'email' || !user.password_hash) {
+    console.warn('[OTP] Request cannot issue a password-reset code.');
+    throw new AppError(400, 'Unable to send a reset code for this email. Check the address or use your original sign-in method.', 'OTP_UNAVAILABLE');
   }
-  // Luôn trả thành công để không lộ email nào đã tồn tại
-  return { email, otp_expires_in: 300, resend_after: 60 };
+  return createAndSendOtp(email);
 }
 
 // POST /auth/otp/verify -> trả reset_token
@@ -94,9 +99,11 @@ async function verifyOtpCode({ email, code }) {
   email = normalizeEmail(email);
   const user = await findUserByEmail(email);
   if (!user || user.auth_provider !== 'email') {
+    console.warn('[AUTH] OTP verification failed: User not found or wrong auth provider.');
     throw new AppError(400, 'OTP code is invalid or has expired', 'OTP_INVALID');
   }
   await verifyOtp(email, code);
+  console.log(`[AUTH] OTP verification successful. userId=${user.id}`);
   return { reset_token: signResetToken(user) };
 }
 
@@ -138,6 +145,7 @@ async function resetPassword({ reset_token, new_password }) {
     [hash, user.id, user.password_hash]
   );
   if (result.rowCount !== 1) throw resetTokenError();
+  console.log(`[AUTH] Password reset successful. userId=${payload.sub}`);
 }
 
 const { initializeApp, getApps, applicationDefault } = require('firebase-admin/app');
@@ -162,18 +170,21 @@ async function loginWithFirebase({ id_token }) {
   try {
     decoded = await getAuth().verifyIdToken(id_token);
   } catch (err) {
-    console.error('verifyIdToken failed:', err.message);
+    console.error('[AUTH] Firebase token verification failed:', err.message);
     throw new AppError(401, 'Firebase token is invalid', 'FIREBASE_TOKEN_INVALID');
   }
 
   const provider = PROVIDER_MAP[decoded.firebase?.sign_in_provider];
   if (!provider) {
+    console.warn(`[AUTH] Firebase login failed: Unsupported provider '${decoded.firebase?.sign_in_provider}'.`);
     throw new AppError(401, 'Provider is not supported', 'PROVIDER_NOT_SUPPORTED');
   }
   if (!decoded.email) {
+    console.warn('[AUTH] Firebase login failed: Account does not provide an email.');
     throw new AppError(401, 'Account does not provide an email', 'EMAIL_REQUIRED');
   }
   if (provider === 'google' && !decoded.email_verified) {
+    console.warn('[AUTH] Firebase login failed: Google email is not verified.');
     throw new AppError(401, 'Google email has not been verified', 'FIREBASE_TOKEN_INVALID');
   }
   const email = normalizeEmail(decoded.email);
@@ -186,6 +197,7 @@ async function loginWithFirebase({ id_token }) {
 
   if (!user) {
     if (await findUserByEmail(email)) {
+      console.warn('[AUTH] Firebase login failed: Email already in use by a different account.');
       throw new AppError(409, 'Email has been used', 'EMAIL_EXISTS');
     }
     const { rows } = await pool.query(
@@ -200,6 +212,9 @@ async function loginWithFirebase({ id_token }) {
       ]
     );
     user = rows[0];
+    console.log(`[AUTH] New user registered via Firebase (${provider}). userId=${user.id}`);
+  } else {
+    console.log(`[AUTH] User login successful via Firebase (${provider}). userId=${user.id}`);
   }
   return { token: signAccessToken(user.id), user: toPublicUser(user) };
 }

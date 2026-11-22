@@ -25,4 +25,12 @@ const pool = new Pool({
   statement_timeout: 10000,
 });
 
+pool.on('connect', () => {
+  console.log('[DATABASE] PostgreSQL connection established successfully.');
+});
+
+pool.on('error', (err) => {
+  console.error('[DATABASE] Unexpected PostgreSQL pool error:', err.message);
+});
+
 module.exports = pool;

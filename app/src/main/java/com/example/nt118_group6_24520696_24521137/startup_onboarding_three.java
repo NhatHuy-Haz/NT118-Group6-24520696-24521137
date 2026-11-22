@@ -1,5 +1,7 @@
 package com.example.nt118_group6_24520696_24521137;
 
+import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
+
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -22,16 +24,18 @@ public class startup_onboarding_three extends Fragment {
 
         // Bấm "Get Started" -> Chuyển sang Login
         if (btnNext != null) {
-            btnNext.setOnClickListener(v ->
-                    Navigation.findNavController(v).navigate(R.id.action_onboarding_three_to_login)
-            );
+            btnNext.setOnClickListener(v -> {
+                new SessionManager(requireContext()).setOnboardingCompleted();
+                Navigation.findNavController(v).navigate(R.id.action_onboarding_three_to_login);
+            });
         }
 
         // Bấm Skip -> Chuyển sang Login
         if (btnSkip != null) {
-            btnSkip.setOnClickListener(v ->
-                    Navigation.findNavController(v).navigate(R.id.action_onboarding_three_to_login)
-            );
+            btnSkip.setOnClickListener(v -> {
+                new SessionManager(requireContext()).setOnboardingCompleted();
+                Navigation.findNavController(v).navigate(R.id.action_onboarding_three_to_login);
+            });
         }
 
         return view;

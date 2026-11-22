@@ -13,10 +13,12 @@ import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.VerifyOtpResponse;
 import com.example.nt118_group6_24520696_24521137.data.repository.AuthRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.Resource;
+import com.example.nt118_group6_24520696_24521137.data.local.OtpSessionStore;
 
 public class AuthViewModel extends AndroidViewModel {
 
     private final AuthRepository authRepository;
+    private final OtpSessionStore otpSessionStore;
 
     private final MutableLiveData<Resource<AuthResponse>> registerState = new MutableLiveData<>(Resource.idle());
     private final MutableLiveData<Resource<AuthResponse>> loginState = new MutableLiveData<>(Resource.idle());
@@ -36,6 +38,7 @@ public class AuthViewModel extends AndroidViewModel {
     public AuthViewModel(@NonNull Application application) {
         super(application);
         this.authRepository = AuthRepository.getInstance(application);
+        this.otpSessionStore = new OtpSessionStore(application);
     }
 
     public LiveData<Resource<AuthResponse>> getRegisterState() {
@@ -117,26 +120,36 @@ public class AuthViewModel extends AndroidViewModel {
     }
 
     public void sendOtp(String email) {
+        if (verifyOtpState.getValue() != null && verifyOtpState.getValue().isLoading()) return;
         if (sendOtpState.getValue() != null && sendOtpState.getValue().isLoading()) {
             return;
         }
         sendOtpState.setValue(Resource.loading());
         authRepository.sendOtp(email, result -> {
-            sendOtpState.postValue(result);
-            if (result.isSuccess() && result.getData() != null) {
-                int expiresIn = result.getData().getOtpExpiresIn() > 0 ? result.getData().getOtpExpiresIn() : 300;
-                int resendAfter = result.getData().getResendAfter() > 0 ? result.getData().getResendAfter() : 60;
-                startOtpTimers(expiresIn, resendAfter);
+            if (result.isSuccess()) {
+                if (!otpSessionStore.save(result.getData())) {
+                    sendOtpState.setValue(Resource.error(getApplication().getString(R.string.otp_response_invalid), "OTP_RESPONSE_INVALID"));
+                    return;
+                }
+                restoreOtpTimers(result.getData().getEmail());
             }
+            sendOtpState.setValue(result);
         });
     }
 
     public void verifyOtp(String email, String code) {
+        if (sendOtpState.getValue() != null && sendOtpState.getValue().isLoading()) return;
         if (verifyOtpState.getValue() != null && verifyOtpState.getValue().isLoading()) {
             return;
         }
         verifyOtpState.setValue(Resource.loading());
-        authRepository.verifyOtp(email, code, verifyOtpState::postValue);
+        authRepository.verifyOtp(email, code, result -> {
+            if (result.isSuccess()) {
+                otpSessionStore.clear(email);
+                stopOtpTimers();
+            }
+            verifyOtpState.setValue(result);
+        });
     }
 
     public void resetPassword(String resetToken, String newPassword) {
@@ -155,41 +168,38 @@ public class AuthViewModel extends AndroidViewModel {
         authRepository.logout(logoutState::postValue);
     }
 
-    public void startOtpTimers(int expiresInSeconds, int resendAfterSec) {
+    public void restoreOtpTimers(String email) {
         stopOtpTimers();
-
-        otpExpiresInSeconds.postValue(expiresInSeconds);
-        resendAfterSeconds.postValue(resendAfterSec);
-        isResendEnabled.postValue(resendAfterSec <= 0);
-
-        otpTimer = new CountDownTimer(expiresInSeconds * 1000L, 1000L) {
-            @Override
-            public void onTick(long millisUntilFinished) {
-                otpExpiresInSeconds.postValue((int) (millisUntilFinished / 1000));
-            }
-
-            @Override
-            public void onFinish() {
-                otpExpiresInSeconds.postValue(0);
-            }
-        }.start();
-
-        if (resendAfterSec > 0) {
-            resendTimer = new CountDownTimer(resendAfterSec * 1000L, 1000L) {
-                @Override
-                public void onTick(long millisUntilFinished) {
-                    resendAfterSeconds.postValue((int) (millisUntilFinished / 1000));
+        long expiresAt = otpSessionStore.getExpiresAt(email);
+        long resendAt = otpSessionStore.getResendAt(email);
+        otpExpiresInSeconds.setValue(remainingSeconds(expiresAt));
+        resendAfterSeconds.setValue(remainingSeconds(resendAt));
+        isResendEnabled.setValue(remainingSeconds(resendAt) == 0);
+        long validity = Math.max(0, expiresAt - System.currentTimeMillis());
+        if (validity > 0) {
+            otpTimer = new CountDownTimer(validity, 1000L) {
+                @Override public void onTick(long remaining) {
+                    otpExpiresInSeconds.setValue(remainingSeconds(expiresAt));
                 }
-
-                @Override
-                public void onFinish() {
-                    resendAfterSeconds.postValue(0);
-                    isResendEnabled.postValue(true);
+                @Override public void onFinish() { otpExpiresInSeconds.setValue(0); }
+            }.start();
+        }
+        long cooldown = Math.max(0, resendAt - System.currentTimeMillis());
+        if (cooldown > 0) {
+            resendTimer = new CountDownTimer(cooldown, 1000L) {
+                @Override public void onTick(long remaining) {
+                    resendAfterSeconds.setValue(remainingSeconds(resendAt));
+                }
+                @Override public void onFinish() {
+                    resendAfterSeconds.setValue(0);
+                    isResendEnabled.setValue(true);
                 }
             }.start();
-        } else {
-            isResendEnabled.postValue(true);
         }
+    }
+
+    private int remainingSeconds(long deadline) {
+        return (int) Math.max(0, Math.min(120, (deadline - System.currentTimeMillis() + 999) / 1000));
     }
 
     public void stopOtpTimers() {

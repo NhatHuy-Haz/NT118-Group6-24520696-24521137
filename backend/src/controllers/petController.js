@@ -81,6 +81,7 @@ const { rows } = await pool.query(
     message: 'Pet created successfully',
     data: toPetResponse(rows[0]),
   });
+  console.log(`[PET] Pet created successfully. petId=${rows[0].id}, userId=${req.userId}`);
 };
 
 exports.getPet = async (req, res) => {
@@ -131,6 +132,7 @@ exports.updatePet = async (req, res) => {
     // Update thành công và có ảnh mới -> xóa ảnh cũ
     if (req.file) removeAvatarByUrl(oldPet.avatar_url);
 
+    console.log(`[PET] Pet updated successfully. petId=${req.params.petId}, userId=${req.userId}`);
     res.json({
       success: true,
       message: 'Pet updated successfully',
@@ -150,6 +152,7 @@ exports.deletePet = async (req, res) => {
     [req.params.petId, req.userId]
   );
   if (!rows[0]) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');
+  console.log(`[PET] Pet deleted successfully. petId=${rows[0].id}, userId=${req.userId}`);
   res.json({ success: true, message: 'Pet deleted successfully', data: { id: rows[0].id } });
 };
 
@@ -187,6 +190,7 @@ exports.replaceAllergies = async (req, res) => {
     );
     await client.query('COMMIT');
     transactionStarted = false;
+    console.log(`[PET] Allergy list updated successfully. petId=${req.params.petId}, userId=${req.userId}`);
     res.json({
       success: true,
       message: 'Allergy list updated successfully',
@@ -197,7 +201,7 @@ exports.replaceAllergies = async (req, res) => {
       try {
         await client.query('ROLLBACK');
       } catch (rollbackError) {
-        console.error('Error occurred while rolling back transaction:', rollbackError);
+        console.error('[ERROR] Error occurred while rolling back transaction:', rollbackError);
       }
     }
     throw error;

@@ -18,7 +18,7 @@ import androidx.navigation.Navigation;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
-
+import com.google.android.material.textfield.TextInputLayout;
 import java.util.Calendar;
 import java.util.Locale;
 import com.example.nt118_group6_24520696_24521137.data.repository.*;
@@ -57,8 +57,9 @@ public class profile_user_edit extends Fragment {
                     Toast.makeText(requireContext(), "Cannot read this image", Toast.LENGTH_SHORT).show();
                     return;
                 }
-                pickedAvatarFile = f;
-                imgAvatar.setImageURI(Uri.fromFile(f)); // xem trước
+                pickedAvatarFile = f; // <-- THÊM DÒNG NÀY
+                imgAvatar.setImageBitmap(android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath()));
+                // xem trước
             });
 
     @Nullable
@@ -89,7 +90,11 @@ public class profile_user_edit extends Fragment {
         if (current != null) {
             etName.setText(current.getFullName());
             etEmail.setText(current.getEmail());
-            etEmail.setEnabled(false);
+            TextInputLayout tilEmail = view.findViewById(R.id.til_email);
+tilEmail.setEnabled(false); // viền + label chuyển sang màu disabled
+tilEmail.setBoxBackgroundColor(ContextCompat.getColor(requireContext(), R.color.disabled_bg));
+etEmail.setEnabled(false);
+etEmail.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
             etPhone.setText(current.getPhoneNumber());
             etDob.setText(DateUtils.api(current.getDateOfBirth()));
             if ("female".equals(current.getGender())) {
@@ -128,6 +133,12 @@ public class profile_user_edit extends Fragment {
         // Bấm Save -> Cập nhật dữ liệu
         if (btnSave != null) {
             btnSave.setOnClickListener(v -> {
+                String phone = etPhone.getText() != null ? etPhone.getText().toString().trim() : "";
+                if (!phone.matches("^\\d{10}$")) {
+                    etPhone.setError("Phone number must be 10 digits");
+                    etPhone.requestFocus();
+                    return;
+                }
                 btnSave.setEnabled(false);
                 new ProfileRepository(requireContext()).update(
                         new ProfileUpdate(
