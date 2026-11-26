@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Pettie Admin Dashboard">
+    <meta name="author" content="Pettie Team">
+
+    <title>Pettie Admin - Dashboard</title>
+
+    <!-- Custom fonts for this template-->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template-->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+
+    <!-- Custom badge and pet avatar -->
+    <style>
+        /* Uniform Number Sizing across all summary cards */
+        .metric-value {
+            font-size: 1.35rem !important;
+            font-weight: 700 !important;
+            color: #5a5c69 !important;
+            line-height: 1.2;
+        }
+
+        /* Badge Custom Styles */
+        .badge-consultation {
+            background-color: #E0F2FE;
+            color: #0369A1;
+        }
+
+        .badge-checkedin {
+            background-color: #D1FAE5;
+            color: #047857;
+        }
+
+        .badge-confirmed {
+            background-color: #E0E7FF;
+            color: #3730A3;
+        }
+
+        .pet-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center py-3" href="index.html">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="sidebar-brand-text mx-2">PETTIE ADMIN</div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item active">
+                <a class="nav-link" href="index.html">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Appointments -->
+            <li class="nav-item">
+                <a class="nav-link" href="appointments.html">
+                    <i class="fas fa-fw fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Service Management -->
+            <li class="nav-item">
+                <a class="nav-link" href="services.html">
+                    <i class="fas fa-fw fa-concierge-bell"></i>
+                    <span>Service Management</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Medical Records -->
+            <li class="nav-item">
+                <a class="nav-link" href="medical-records.html">
+                    <i class="fas fa-fw fa-notes-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <!-- Hiển thị Tên Clinic thay cho Administrator -->
+                                <span class="mr-2 d-none d-lg-inline text-gray-800 font-weight-bold small">Paws and Claws Animal Hospital</span>
+                                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Page Heading -->
+                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+                    </div>
+
+                    <!-- Row 1: 5 Summary Metric Cards -->
+                    <div class="row">
+
+                        <!-- Card 1: Today's Appointments -->
+                        <div class="col-xl col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Today's Appointments</div>
+                                            <div class="metric-value">12</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Pending Appointments -->
+                        <div class="col-xl col-md-6 mb-4">
+                            <div class="card border-left-warning shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Appointments</div>
+                                            <div class="metric-value">5</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Today's Revenue -->
+                        <div class="col-xl col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Today's Revenue</div>
+                                            <div class="metric-value">$450.00</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Checked-in Pets -->
+                        <div class="col-xl col-md-6 mb-4">
+                            <div class="card border-left-info shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Checked-in Pets</div>
+                                            <div class="metric-value">8 Pets</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-dog fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Active Services -->
+                        <div class="col-xl col-md-6 mb-4">
+                            <div class="card border-left-danger shadow h-100 py-2">
+                                <div class="card-body">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Active Services</div>
+                                            <div class="metric-value">15 Services</div>
+                                        </div>
+                                        <div class="col-auto">
+                                            <i class="fas fa-list-ul fa-2x text-gray-300"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Row 2: Today's Appointments Table & Popular Services Chart -->
+                    <div class="row">
+
+                        <!-- Today's Appointments Table (8 Columns) -->
+                        <div class="col-xl-8 col-lg-7 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold text-gray-800 h5">Today's appointments</h6>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-items-center mb-0">
+                                            <thead class="bg-light text-uppercase text-gray-600 text-xs font-weight-bold">
+                                                <tr>
+                                                    <th class="py-3 pl-4">TIME</th>
+                                                    <th class="py-3">PET / OWNER</th>
+                                                    <th class="py-3">SERVICE</th>
+                                                    <th class="py-3">STATUS</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-sm">
+                                                <tr>
+                                                    <td class="align-middle pl-4 font-weight-bold text-gray-800">10:00</td>
+                                                    <td class="align-middle">
+                                                        <div class="d-flex align-items-center">
+                                                            <img src="img/undraw_profile_1.svg" class="pet-avatar mr-3" alt="Mochi">
+                                                            <div>
+                                                                <div class="font-weight-bold text-gray-900">Mochi</div>
+                                                                <div class="text-gray-500 text-xs">Nhat Huy · Dog</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="align-middle text-gray-700">Wellness exam</td>
+                                                    <td class="align-middle"><span class="badge badge-consultation px-2 py-1 rounded">In consultation</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="align-middle pl-4 font-weight-bold text-gray-800">10:15</td>
+                                                    <td class="align-middle">
+                                                        <div class="d-flex align-items-center">
+                                                            <img src="img/undraw_profile_2.svg" class="pet-avatar mr-3" alt="Luna">
+                                                            <div>
+                                                                <div class="font-weight-bold text-gray-900">Luna</div>
+                                                                <div class="text-gray-500 text-xs">Emma Wilson · Cat</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="align-middle text-gray-700">Vaccination</td>
+                                                    <td class="align-middle"><span class="badge badge-checkedin px-2 py-1 rounded">Checked in</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="align-middle pl-4 font-weight-bold text-gray-800">10:30</td>
+                                                    <td class="align-middle">
+                                                        <div class="d-flex align-items-center">
+                                                            <img src="img/undraw_profile_3.svg" class="pet-avatar mr-3" alt="Coco">
+                                                            <div>
+                                                                <div class="font-weight-bold text-gray-900">Coco</div>
+                                                                <div class="text-gray-500 text-xs">James Miller · Dog</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="align-middle text-gray-700">Dental care</td>
+                                                    <td class="align-middle"><span class="badge badge-checkedin px-2 py-1 rounded">Checked in</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="align-middle pl-4 font-weight-bold text-gray-800">10:45</td>
+                                                    <td class="align-middle">
+                                                        <div class="d-flex align-items-center">
+                                                            <img src="img/undraw_profile_1.svg" class="pet-avatar mr-3" alt="Bella">
+                                                            <div>
+                                                                <div class="font-weight-bold text-gray-900">Bella</div>
+                                                                <div class="text-gray-500 text-xs">Olivia Brown · Cat</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="align-middle text-gray-700">Wellness exam</td>
+                                                    <td class="align-middle"><span class="badge badge-checkedin px-2 py-1 rounded">Checked in</span></td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="align-middle pl-4 font-weight-bold text-gray-800">11:00</td>
+                                                    <td class="align-middle">
+                                                        <div class="d-flex align-items-center">
+                                                            <img src="img/undraw_profile_2.svg" class="pet-avatar mr-3" alt="Max">
+                                                            <div>
+                                                                <div class="font-weight-bold text-gray-900">Max</div>
+                                                                <div class="text-gray-500 text-xs">Noah Davis · Dog</div>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td class="align-middle text-gray-700">Digital X-Ray</td>
+                                                    <td class="align-middle"><span class="badge badge-confirmed px-2 py-1 rounded">Confirmed</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center py-3">
+                                    <span class="text-xs text-muted">Showing 5 of 12 appointments today</span>
+                                    <a href="appointments.html" class="text-primary small font-weight-bold text-decoration-none">Open schedule <i class="fas fa-arrow-right ml-1"></i></a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Popular Services Ratio Chart (4 Columns) -->
+                        <div class="col-xl-4 col-lg-5 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold text-primary">Popular Services Ratio</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-pie pt-2 pb-2">
+                                        <canvas id="myPieChart"></canvas>
+                                    </div>
+                                    <div class="mt-3 text-center small">
+                                        <span class="mr-2 mb-1 d-inline-block">
+                                            <i class="fas fa-circle text-primary"></i> Vaccination
+                                        </span>
+                                        <span class="mr-2 mb-1 d-inline-block">
+                                            <i class="fas fa-circle text-success"></i> Grooming
+                                        </span>
+                                        <span class="mr-2 mb-1 d-inline-block">
+                                            <i class="fas fa-circle text-info"></i> Health Check
+                                        </span>
+                                        <span class="mr-2 mb-1 d-inline-block">
+                                            <i class="fas fa-circle text-warning"></i> Dental Care
+                                        </span>
+                                        <span class="mr-2 mb-1 d-inline-block">
+                                            <i class="fas fa-circle text-danger"></i> Surgery & X-Ray
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Pettie Pet Care App 2026</span>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="login.html">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="js/sb-admin-2.min.js"></script>
+
+    <!-- Page level plugins -->
+    <script src="vendor/chart.js/Chart.min.js"></script>
+
+    <script src="js/demo/chart-pie-demo.js"></script>
+
+</body>
+
+</html>

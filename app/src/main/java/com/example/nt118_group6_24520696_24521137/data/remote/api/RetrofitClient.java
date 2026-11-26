@@ -9,11 +9,7 @@ public class RetrofitClient {
 
     // Địa chỉ Backend chạy trên máy tính
     private static final String BASE_URL =
-<<<<<<< HEAD
-            "http://localhost:3000/v1/";
-=======
-            "http://192.168.1.73:3000/v1/";
->>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
+            "http://48.193.45.184/v1/";
 
     private static Retrofit retrofit;
 

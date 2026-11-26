@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Pettie Admin Appointments">
+    <meta name="author" content="Pettie Team">
+
+    <title>Pettie Admin - Appointments</title>
+
+    <!-- Custom fonts for this template -->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template -->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+
+    <!-- Custom styles for DataTables -->
+    <link href="vendor/datatables/dataTables.bootstrap4.min.css" rel="stylesheet">
+
+    <!-- Styles tùy chỉnh cho Badges & Pet Avatar giống Dashboard -->
+    <style>
+        .badge-consultation {
+            background-color: #E0F2FE;
+            color: #0369A1;
+        }
+
+        .badge-checkedin {
+            background-color: #D1FAE5;
+            color: #047857;
+        }
+
+        .badge-confirmed {
+            background-color: #E0E7FF;
+            color: #3730A3;
+        }
+
+        .badge-completed {
+            background-color: #F3F4F6;
+            color: #4B5563;
+        }
+
+        .pet-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        table.dataTable.no-footer {
+            border-bottom: 1px solid #e3e6f0;
+        }
+    </style>
+
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar (SB Admin 2 Original Color) -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center py-3" href="index.html">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="sidebar-brand-text mx-2">PETTIE ADMIN</div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link" href="index.html">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Appointments (Active) -->
+            <li class="nav-item active">
+                <a class="nav-link" href="appointments.html">
+                    <i class="fas fa-fw fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Service Management -->
+            <li class="nav-item">
+                <a class="nav-link" href="services.html">
+                    <i class="fas fa-fw fa-concierge-bell"></i>
+                    <span>Service Management</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Medical Records -->
+            <li class="nav-item">
+                <a class="nav-link" href="medical-records.html">
+                    <i class="fas fa-fw fa-notes-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <!-- Hiển thị Tên Clinic ở Topbar -->
+                                <span class="mr-2 d-none d-lg-inline text-gray-800 font-weight-bold small">Paws and Claws Animal Hospital</span>
+                                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Page Heading -->
+                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h3 mb-0 text-gray-800">Appointments</h1>
+                    </div>
+
+                    <!-- Appointments DataTable Card -->
+                    <div class="card shadow mb-4">
+                        
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover align-items-center" id="dataTable" width="100%" cellspacing="0">
+                                    <thead class="bg-light text-uppercase text-gray-600 text-xs font-weight-bold">
+                                        <tr>
+                                            <th class="py-3 pl-4">TIME</th>
+                                            <th class="py-3">PET / OWNER</th>
+                                            <th class="py-3">SERVICE</th>
+                                            <th class="py-3">STATUS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-sm">
+                                        <tr>
+                                            <td class="align-middle pl-4 font-weight-bold text-gray-800">10:00</td>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="img/undraw_profile_1.svg" class="pet-avatar mr-3" alt="Mochi">
+                                                    <div>
+                                                        <div class="font-weight-bold text-gray-900">Mochi</div>
+                                                        <div class="text-gray-500 text-xs">Nhat Huy · Dog</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-gray-700">Wellness exam</td>
+                                            <td class="align-middle"><span class="badge badge-consultation px-2 py-1 rounded">In consultation</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="align-middle pl-4 font-weight-bold text-gray-800">10:15</td>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="img/undraw_profile_2.svg" class="pet-avatar mr-3" alt="Luna">
+                                                    <div>
+                                                        <div class="font-weight-bold text-gray-900">Luna</div>
+                                                        <div class="text-gray-500 text-xs">Emma Wilson · Cat</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-gray-700">Vaccination</td>
+                                            <td class="align-middle"><span class="badge badge-checkedin px-2 py-1 rounded">Checked in</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="align-middle pl-4 font-weight-bold text-gray-800">10:30</td>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="img/undraw_profile_3.svg" class="pet-avatar mr-3" alt="Coco">
+                                                    <div>
+                                                        <div class="font-weight-bold text-gray-900">Coco</div>
+                                                        <div class="text-gray-500 text-xs">James Miller · Dog</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-gray-700">Dental care</td>
+                                            <td class="align-middle"><span class="badge badge-checkedin px-2 py-1 rounded">Checked in</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="align-middle pl-4 font-weight-bold text-gray-800">10:45</td>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="img/undraw_profile_1.svg" class="pet-avatar mr-3" alt="Bella">
+                                                    <div>
+                                                        <div class="font-weight-bold text-gray-900">Bella</div>
+                                                        <div class="text-gray-500 text-xs">Olivia Brown · Cat</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-gray-700">Wellness exam</td>
+                                            <td class="align-middle"><span class="badge badge-checkedin px-2 py-1 rounded">Checked in</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="align-middle pl-4 font-weight-bold text-gray-800">11:00</td>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="img/undraw_profile_2.svg" class="pet-avatar mr-3" alt="Max">
+                                                    <div>
+                                                        <div class="font-weight-bold text-gray-900">Max</div>
+                                                        <div class="text-gray-500 text-xs">Noah Davis · Dog</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-gray-700">Digital X-Ray</td>
+                                            <td class="align-middle"><span class="badge badge-confirmed px-2 py-1 rounded">Confirmed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="align-middle pl-4 font-weight-bold text-gray-800">11:15</td>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="img/undraw_profile_3.svg" class="pet-avatar mr-3" alt="Milo">
+                                                    <div>
+                                                        <div class="font-weight-bold text-gray-900">Milo</div>
+                                                        <div class="text-gray-500 text-xs">Sophia Taylor · Dog</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-gray-700">Full Grooming</td>
+                                            <td class="align-middle"><span class="badge badge-confirmed px-2 py-1 rounded">Confirmed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="align-middle pl-4 font-weight-bold text-gray-800">11:30</td>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="img/undraw_profile_1.svg" class="pet-avatar mr-3" alt="Lucy">
+                                                    <div>
+                                                        <div class="font-weight-bold text-gray-900">Lucy</div>
+                                                        <div class="text-gray-500 text-xs">Liam Anderson · Cat</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-gray-700">Rabies Vaccine</td>
+                                            <td class="align-middle"><span class="badge badge-completed px-2 py-1 rounded">Completed</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="align-middle pl-4 font-weight-bold text-gray-800">13:30</td>
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="img/undraw_profile_2.svg" class="pet-avatar mr-3" alt="Rocky">
+                                                    <div>
+                                                        <div class="font-weight-bold text-gray-900">Rocky</div>
+                                                        <div class="text-gray-500 text-xs">Lucas Thomas · Dog</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-gray-700">General Surgery</td>
+                                            <td class="align-middle"><span class="badge badge-confirmed px-2 py-1 rounded">Confirmed</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Pettie Pet Care App 2026</span>
+                    </div>
+                </div>
+            </footer>
+            <!-- End of Footer -->
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">×</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="login.html">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="js/sb-admin-2.min.js"></script>
+
+    <!-- Page level plugins -->
+    <script src="vendor/datatables/jquery.dataTables.min.js"></script>
+    <script src="vendor/datatables/dataTables.bootstrap4.min.js"></script>
+
+    <!-- Page level custom scripts -->
+    <script src="js/demo/datatables-demo.js"></script>
+
+</body>
+
+</html>

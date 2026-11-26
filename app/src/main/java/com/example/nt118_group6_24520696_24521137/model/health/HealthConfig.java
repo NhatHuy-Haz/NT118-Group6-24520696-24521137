@@ -8,8 +8,8 @@ package com.example.nt118_group6_24520696_24521137.model.health;
  */
 public final class HealthConfig {
 
-    public static final String BASE_URL = "http://localhost:3000/v1";
-    public static final String FILE_BASE_URL = "http://localhost:3000";
+    public static final String BASE_URL = "http://48.193.45.184/v1";
+    public static final String FILE_BASE_URL = "http://48.193.45.184";
 
     /**
      * Development fallback token for the seeded test account. A real login token from
