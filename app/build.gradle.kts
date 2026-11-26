@@ -56,4 +56,7 @@ dependencies {
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("androidx.activity:activity:1.9.3")
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("com.mapbox.maps:android:11.8.0")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("com.google.zxing:core:3.5.3")
 }

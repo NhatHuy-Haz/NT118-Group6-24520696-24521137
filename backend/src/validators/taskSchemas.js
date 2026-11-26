@@ -3,17 +3,17 @@ const { z } = require('zod');
 const date = z.iso.date();
 const time = z.string().regex(
   /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,6})?)?$/,
-  'Thời gian phải có định dạng HH:mm hoặc HH:mm:ss'
+  'Time must be in HH:mm or HH:mm:ss format'
 );
-const petIds = z.array(z.uuid()).min(1, 'Task phải được gán cho ít nhất một thú cưng')
+const petIds = z.array(z.uuid()).min(1, 'Task must be assigned to at least one pet')
   .superRefine((ids, context) => {
     if (new Set(ids).size !== ids.length) {
-      context.addIssue({ code: 'custom', message: 'Danh sách thú cưng không được trùng lặp' });
+      context.addIssue({ code: 'custom', message: 'Pet list must not contain duplicates' });
     }
   });
 
 const taskFields = {
-  title: z.string().trim().min(1, 'Tiêu đề không được để trống').max(150),
+  title: z.string().trim().min(1, 'Title is required').max(150),
   notes: z.string().nullable().optional(),
   start_date: date,
   task_time: time,
@@ -32,16 +32,16 @@ const taskListQuery = z.object({
     context.addIssue({
       code: 'custom',
       path: ['date'],
-      message: 'date không được kết hợp với from hoặc to',
+      message: 'date cannot be combined with from or to',
     });
   } else if (!query.date && (!query.from || !query.to)) {
     context.addIssue({
       code: 'custom',
       path: ['date'],
-      message: 'Cần cung cấp date hoặc cả from và to',
+      message: 'Provide either date or both from and to',
     });
   } else if (query.from && query.to && query.from > query.to) {
-    context.addIssue({ code: 'custom', path: ['from'], message: 'from phải nhỏ hơn hoặc bằng to' });
+    context.addIssue({ code: 'custom', path: ['from'], message: 'from must be less than or equal to to' });
   }
 });
 
@@ -51,7 +51,7 @@ const appointmentQuery = z.object({
   pet_id: z.uuid().optional(),
 }).strict().superRefine(({ from, to }, context) => {
   if (from > to) {
-    context.addIssue({ code: 'custom', path: ['from'], message: 'from phải nhỏ hơn hoặc bằng to' });
+    context.addIssue({ code: 'custom', path: ['from'], message: 'from must be less than or equal to to' });
   }
 });
 
@@ -66,7 +66,7 @@ module.exports = {
         context.addIssue({
           code: 'custom',
           path: ['repeat_until'],
-          message: 'repeat_until không được trước start_date',
+          message: 'repeat_until cannot be earlier than start_date',
         });
       }
     }),
@@ -78,7 +78,7 @@ module.exports = {
     repeat_type: taskFields.repeat_type.optional(),
     repeat_until: taskFields.repeat_until.optional(),
     pet_ids: petIds.optional(),
-  }).strict().refine((body) => Object.keys(body).length > 0, 'Cần cung cấp ít nhất một trường để cập nhật'),
+  }).strict().refine((body) => Object.keys(body).length > 0, 'Provide at least one field to update'),
   taskListQuery,
   appointmentQuery,
   homeQuery,

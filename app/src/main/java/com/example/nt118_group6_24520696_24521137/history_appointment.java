@@ -4,12 +4,26 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ProgressBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import androidx.recyclerview.widget.RecyclerView;
 
-public class history_appointment extends Fragment {
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
+
+public class history_appointment extends Fragment implements AppointmentAdapter.OnAppointmentActionListener {
+
+    private RecyclerView rvAppointments;
+    private AppointmentAdapter adapter;
+    private ProgressBar progressBar;
+    private TextView tvEmpty;
+    private AppointmentRepository appointmentRepository;
 
     @Nullable
     @Override
@@ -21,20 +35,121 @@ public class history_appointment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        view.findViewById(R.id.card_back).setOnClickListener(v ->
-                Navigation.findNavController(view).navigateUp());
+        appointmentRepository = AppointmentRepository.getInstance(requireContext());
 
-        view.findViewById(R.id.tab_upcoming).setOnClickListener(v ->
-                Navigation.findNavController(view).navigate(R.id.action_history_appointment_to_upcoming_appointment));
+        // Ánh xạ View
+        rvAppointments = view.findViewById(R.id.rv_appointments);
+        progressBar = view.findViewById(R.id.progress_bar);
+        tvEmpty = view.findViewById(R.id.tv_empty_appointments);
 
-        View.OnClickListener toBookingListener = v ->
-                Navigation.findNavController(view).navigate(R.id.action_history_appointment_to_booking);
+        // Setup RecyclerView & Adapter
+        adapter = new AppointmentAdapter(this);
+        if (rvAppointments != null) {
+            rvAppointments.setAdapter(adapter);
+        }
 
-        view.findViewById(R.id.btn_book_new).setOnClickListener(toBookingListener);
-        view.findViewById(R.id.btn_rebook_completed).setOnClickListener(toBookingListener);
-        view.findViewById(R.id.btn_rebook_cancelled).setOnClickListener(toBookingListener);
+        // Listener reload sau khi đánh giá thành công
+        getParentFragmentManager().setFragmentResultListener("review_submitted_key", getViewLifecycleOwner(), (requestKey, result) -> {
+            loadHistoryAppointments();
+        });
 
-        view.findViewById(R.id.btn_review_completed).setOnClickListener(v ->
-                Navigation.findNavController(view).navigate(R.id.action_history_appointment_to_review));
+        // Navigation Header & Tabs
+        View cardBack = view.findViewById(R.id.card_back);
+        if (cardBack != null) {
+            cardBack.setOnClickListener(v -> Navigation.findNavController(view).navigateUp());
+        }
+
+        View tabUpcoming = view.findViewById(R.id.tab_upcoming);
+        if (tabUpcoming != null) {
+            tabUpcoming.setOnClickListener(v ->
+                    Navigation.findNavController(view).navigate(R.id.action_history_appointment_to_upcoming_appointment));
+        }
+
+        // Nút Book an appointment điều hướng về Tìm kiếm phòng khám (Finding Clinic)
+        View btnBookNew = view.findViewById(R.id.btn_book_new);
+        if (btnBookNew != null) {
+            btnBookNew.setOnClickListener(v -> {
+                try {
+                    Navigation.findNavController(view).navigate(R.id.finding_clinic);
+                } catch (Exception e) {
+                    Navigation.findNavController(view).navigate(R.id.action_history_appointment_to_booking);
+                }
+            });
+        }
+
+        loadHistoryAppointments();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadHistoryAppointments();
+    }
+
+    private void loadHistoryAppointments() {
+        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
+        if (tvEmpty != null) tvEmpty.setVisibility(View.GONE);
+
+        appointmentRepository.listAppointments("history", null, res -> {
+            if (progressBar != null) progressBar.setVisibility(View.GONE);
+
+            if (res != null && res.isSuccess() && res.getData() != null) {
+                if (res.getData().isEmpty()) {
+                    if (tvEmpty != null) tvEmpty.setVisibility(View.VISIBLE);
+                    adapter.setAppointments(null);
+                } else {
+                    if (tvEmpty != null) tvEmpty.setVisibility(View.GONE);
+                    adapter.setAppointments(res.getData());
+                }
+            } else {
+                String msg = res != null && res.getMessage() != null ? res.getMessage() : "Unable to load appointment history";
+                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
+                if (tvEmpty != null) tvEmpty.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+    @Override
+    public void onRebook(AppointmentDto appointment) {
+        Bundle bundle = new Bundle();
+        bundle.putString("clinicId", appointment.getClinicId());
+        bundle.putString("petId", appointment.getPetId());
+        bundle.putString("serviceId", appointment.getServiceId());
+        bundle.putBoolean("isRebook", true);
+
+        try {
+            Navigation.findNavController(requireView()).navigate(R.id.action_history_appointment_to_booking, bundle);
+        } catch (Exception e) {
+            Navigation.findNavController(requireView()).navigate(R.id.booking, bundle);
+        }
+    }
+
+    @Override
+    public void onReview(AppointmentDto appointment) {
+        Bundle bundle = new Bundle();
+        bundle.putString("appointmentId", appointment.getId());
+        bundle.putString("clinicId", appointment.getClinicId());
+        bundle.putString("clinicName", appointment.getClinicName());
+        bundle.putString("serviceName", appointment.getServiceName());
+        bundle.putString("petName", appointment.getPetName());
+        bundle.putString("appointmentDate", appointment.getAppointmentDate());
+
+        try {
+            Navigation.findNavController(requireView()).navigate(R.id.action_history_appointment_to_write_review, bundle);
+        } catch (Exception e) {
+            try {
+                Navigation.findNavController(requireView()).navigate(R.id.action_history_appointment_to_review, bundle);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    @Override
+    public void onReschedule(AppointmentDto appointment) {
+        // Not used in history tab
+    }
+
+    @Override
+    public void onCancel(AppointmentDto appointment) {
+        // Not used in history tab
     }
 }

@@ -162,7 +162,7 @@
                             android:textColor="@color/brand_primary"
                             android:textFontWeight="600"
                             android:textSize="15sp"
-                            android:text="$77.00" />
+                            tools:text="$77.00" />
                     </LinearLayout>
 
                     <View
@@ -195,7 +195,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="600"
                             android:textSize="14sp"
-                            android:text="MoMo Wallet" />
+                            tools:text="MoMo Wallet" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -219,7 +219,7 @@
                     android:textColor="@color/green_txt"
                     android:textFontWeight="500"
                     android:textSize="13sp"
-                    android:text="Free cancellation if canceled 24h in advance." />
+                    tools:text="Free cancellation if canceled 24h in advance." />
             </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout

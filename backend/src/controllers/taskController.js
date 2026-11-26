@@ -56,7 +56,7 @@ exports.deleteTask = async (req, res) => {
 exports.getCompletions = async (req, res) => {
   const completions = await taskService.getCompletions(req.userId, req.params.taskId);
   if (!completions) throw taskNotFound();
-  res.json({ success: true, message: 'Lấy lịch sử hoàn thành thành công', data: completions });
+  res.json({ success: true, message: 'Retrieved completion history successfully', data: completions });
 };
 
 exports.completeTask = async (req, res) => {
@@ -85,7 +85,7 @@ exports.uncompleteTask = async (req, res) => {
   if (result.notFound) throw taskNotFound();
   res.json({
     success: true,
-    message: 'Đã bỏ trạng thái hoàn thành',
+    message: 'Completion status removed',
     data: result,
   });
 };

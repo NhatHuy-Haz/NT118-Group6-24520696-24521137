@@ -13,6 +13,9 @@ public class ApiResponse<T> {
     @SerializedName("data")
     private T data;
 
+    @SerializedName("summary")
+    private ReviewSummaryDto summary;
+
     @SerializedName("error")
     private ApiError error;
 
@@ -26,6 +29,10 @@ public class ApiResponse<T> {
 
     public T getData() {
         return data;
+    }
+
+    public ReviewSummaryDto getSummary() {
+        return summary;
     }
 
     public ApiError getError() {

@@ -89,7 +89,7 @@ public class home extends Fragment {
         });
         recyclerPets.setAdapter(petAdapter);
 
-        // Ánh xạ các thành phần task giữ nguyên như cũ của em
+        // Ánh xạ các thành phần task giữ nguyên
         taskCards = new MaterialCardView[]{
                 view.findViewById(R.id.card_task_1),
                 view.findViewById(R.id.card_task_2),

@@ -12,7 +12,7 @@ router.use(requireAuth);
 // 2. Validate param petId (UUID) tự động cho tất cả các route có chứa :petId
 router.param('petId', (req, res, next, petId) => {
   if (!schemas.petId.safeParse(petId).success) {
-    return next(new AppError(400, 'Mã thú cưng không hợp lệ', 'INVALID_PET_ID'));
+    return next(new AppError(400, 'Invalid pet ID', 'INVALID_PET_ID'));
   }
   return next();
 });

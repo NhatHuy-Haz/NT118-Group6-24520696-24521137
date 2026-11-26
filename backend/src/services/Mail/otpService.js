@@ -31,7 +31,7 @@ async function createAndSendOtp(email) {
       [email]
     );
     if (last.rows[0] && Date.now() - last.rows[0].created_at.getTime() < RESEND_COOLDOWN_SEC * 1000) {
-      throw new AppError(429, `Vui lòng đợi ${RESEND_COOLDOWN_SEC} giây trước khi yêu cầu mã mới`, 'OTP_COOLDOWN');
+      throw new AppError(429, `Please wait ${RESEND_COOLDOWN_SEC} seconds before requesting a new code`, 'OTP_COOLDOWN');
     }
 
     // Vô hiệu hóa các mã cũ còn hiệu lực

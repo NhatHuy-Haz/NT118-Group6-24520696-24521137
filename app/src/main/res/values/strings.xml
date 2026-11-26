@@ -32,5 +32,5 @@
     <string name="privacy_title">Your pet\'s health record</string>
     <string name="privacy_subtitle">Authorized vets can scan this QR code to identify your pet and access its medical history, including examinations, diagnoses, vaccinations, prescriptions, and medical records.</string>
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="mapbox_access_token">pk.eyJ1IjoicHZuaGF0aHV5MjAyIiwiYSI6ImNtd3RrZXE2ZTAyY20zMHB3em9jeXE2aGkifQ.Cfyd2GntkvL8mGjq2FZW0g</string>
 </resources>

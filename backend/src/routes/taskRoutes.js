@@ -9,13 +9,13 @@ const schemas = require('../validators/taskSchemas');
 router.use(requireAuth);
 router.param('taskId', (req, res, next, taskId) => {
   if (!schemas.taskId.safeParse(taskId).success) {
-    return next(new AppError(400, 'Mã công việc không hợp lệ', 'INVALID_TASK_ID'));
+    return next(new AppError(400, 'Invalid task ID', 'INVALID_TASK_ID'));
   }
   return next();
 });
 router.param('date', (req, res, next, date) => {
   if (!schemas.completionDate.safeParse(date).success) {
-    return next(new AppError(400, 'Ngày không hợp lệ', 'INVALID_DATE'));
+    return next(new AppError(400, 'Invalid date', 'INVALID_DATE'));
   }
   return next();
 });

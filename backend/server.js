@@ -9,11 +9,16 @@ const weakSecrets = ['JWT_SECRET', 'OTP_SECRET'].filter(
 );
 
 const authRoutes = require('./src/routes/authRoutes');
+const clinicRoutes = require('./src/routes/clinicRoutes');
 const userRoutes = require('./src/routes/userRoutes');
 const petRoutes = require('./src/routes/petRoutes');
 const taskRoutes = require('./src/routes/taskRoutes');
 const appointmentRoutes = require('./src/routes/appointmentRoutes');
+const paymentRoutes = require('./src/routes/paymentRoutes');
+const reviewRoutes = require('./src/routes/reviewRoutes');
 const homeRoutes = require('./src/routes/homeRoutes');
+const healthRoutes = require('./src/routes/healthRoutes');
+const healthAliasRoutes = require('./src/routes/healthAliasRoutes');
 const { errorHandler, notFound } = require('./src/middlewares/errorHandler');
 
 const app = express();
@@ -21,6 +26,7 @@ app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // Static phải đứng TRƯỚC notFound
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
@@ -29,11 +35,16 @@ app.get('/health', (req, res) => res.json({ success: true, data: { status: 'ok' 
 
 const v1 = express.Router();
 v1.use('/auth', authRoutes);
+v1.use(clinicRoutes);
+v1.use(reviewRoutes);
 v1.use('/users', userRoutes);
+v1.use(healthAliasRoutes);
 v1.use(petRoutes);
 v1.use(taskRoutes);
 v1.use(appointmentRoutes);
+v1.use('/payments', paymentRoutes);
 v1.use(homeRoutes);
+v1.use('/health', healthRoutes);
 app.use('/v1', v1);
 
 app.use(notFound);
@@ -43,4 +54,4 @@ process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', 
 process.on('uncaughtException', (err) => console.error('Uncaught exception:', err));
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => console.log(`Server chạy tại cổng ${PORT}`));
+app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));

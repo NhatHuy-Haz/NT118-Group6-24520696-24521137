@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 1185 >>
+stream
+BT /F1 11 Tf 50 760 Td (PETTIE VETERINARY CLINIC - LABORATORY REPORT) Tj ET
+BT /F1 11 Tf 50 744 Td () Tj ET
+BT /F1 11 Tf 50 728 Td (Pet: Jiufen \(Cat\)            Owner: Current User) Tj ET
+BT /F1 11 Tf 50 712 Td (Date: 2026-10-20            Sample: Whole Blood) Tj ET
+BT /F1 11 Tf 50 696 Td () Tj ET
+BT /F1 11 Tf 50 680 Td (COMPLETE BLOOD COUNT \(CBC\) - FOLLOW UP) Tj ET
+BT /F1 11 Tf 50 664 Td (----------------------------------------) Tj ET
+BT /F1 11 Tf 50 648 Td (WBC        12.4 x10^9/L     \(ref 5.5-19.5\)   Normal) Tj ET
+BT /F1 11 Tf 50 632 Td (RBC         7.8 x10^12/L    \(ref 5.0-10.0\)   Normal) Tj ET
+BT /F1 11 Tf 50 616 Td (HGB        13.2 g/dL        \(ref 8.0-15.0\)   Normal) Tj ET
+BT /F1 11 Tf 50 600 Td (HCT        38.5 %           \(ref 24-45\)      Normal) Tj ET
+BT /F1 11 Tf 50 584 Td (PLT       285  x10^9/L     \(ref 150-450\)    Normal) Tj ET
+BT /F1 11 Tf 50 568 Td () Tj ET
+BT /F1 11 Tf 50 552 Td (Interpretation: Values within normal limits. Mild dehydration resolved.) Tj ET
+BT /F1 11 Tf 50 536 Td (No signs of infection. Continue bland diet and monitor.) Tj ET
+BT /F1 11 Tf 50 520 Td () Tj ET
+BT /F1 11 Tf 50 504 Td (Reviewed by: Dr. Maya Chen, DVM) Tj ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1548
+%%EOF

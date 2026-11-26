@@ -9,7 +9,7 @@ public class RetrofitClient {
 
     // Địa chỉ Backend chạy trên máy tính
     private static final String BASE_URL =
-            "http://48.193.45.184/v1/";
+            "http://localhost:3000/v1/";
 
     private static Retrofit retrofit;
 
@@ -19,7 +19,6 @@ public class RetrofitClient {
 
             HttpLoggingInterceptor logging =
                     new HttpLoggingInterceptor();
-
             logging.setLevel(
                     HttpLoggingInterceptor.Level.BODY
             );

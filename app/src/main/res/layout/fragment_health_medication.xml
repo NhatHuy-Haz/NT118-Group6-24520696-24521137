@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_main"
-    tools:context=".health_medication">
+    tools:context=".ui.health.HealthMedicationFragment">
 
     <ScrollView
         android:id="@+id/scroll_health_medication"
@@ -19,79 +19,61 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <LinearLayout
             android:id="@+id/layout_health_medication_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:paddingHorizontal="24dp"
-            android:paddingBottom="32dp">
+            android:paddingBottom="32dp"
+            android:paddingTop="12dp">
 
-            <!-- HEADER BAR -->
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/layout_header"
-                android:layout_width="0dp"
+            <FrameLayout
+                android:id="@+id/btn_back"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_back_circle"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_arrow_left" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_health_medication_title"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/figtree"
+                android:gravity="center"
+                android:text="@string/health_records_title"
+                android:textColor="@color/txt_primary"
+                android:textFontWeight="700"
+                android:textSize="20sp" />
 
-                <FrameLayout
-                    android:id="@+id/btn_back"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:background="@drawable/bg_back_circle"
-                    android:clickable="true"
-                    android:focusable="true"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_gravity="center"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_arrow_left" />
-                </FrameLayout>
-
-                <TextView
-                    android:id="@+id/tv_health_medication_title"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/figtree"
-                    android:gravity="center"
-                    android:text="Medical Records"
-                    android:textColor="@color/txt_primary"
-                    android:textFontWeight="700"
-                    android:textSize="19sp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <!-- SEGMENT TABS (TEST vs FINAL DIAGNOSIS) -->
             <LinearLayout
                 android:id="@+id/layout_tabs"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="45dp"
                 android:layout_marginTop="16dp"
                 android:background="@drawable/bg_gender_track"
                 android:orientation="horizontal"
-                android:padding="4dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layout_header">
+                android:padding="4dp">
 
                 <TextView
                     android:id="@+id/btn_tab_diagnosis"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_weight="1"
+                    android:clickable="true"
                     android:fontFamily="@font/figtree"
                     android:gravity="center"
-                    android:text="Test"
+                    android:text="@string/health_tab_test"
                     android:textColor="@color/txt_secondary"
                     android:textFontWeight="600"
                     android:textSize="14sp" />
@@ -102,56 +84,42 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:background="@drawable/bg_gender_selected"
+                    android:clickable="true"
                     android:fontFamily="@font/figtree"
                     android:gravity="center"
-                    android:text="Final Diagnosis"
+                    android:text="@string/health_tab_final_diagnosis"
                     android:textColor="@color/white"
                     android:textFontWeight="600"
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <!-- FINAL DIAGNOSIS CARD -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/card_final_diagnosis"
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 app:cardBackgroundColor="#EFF7FC"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="0dp"
                 app:strokeColor="@color/stroke_muted"
-                app:strokeWidth="1dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layout_tabs">
+                app:strokeWidth="1dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- CARD HEADER -->
-                    <LinearLayout
+                    <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="#5A9EC8"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="16dp">
+                        android:fontFamily="@font/figtree"
+                        android:padding="16dp"
+                        android:text="@string/health_diagnosis_summary"
+                        android:textColor="@color/white"
+                        android:textFontWeight="700"
+                        android:textSize="16sp" />
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="@font/figtree"
-                            android:text="Diagnosis Summary"
-                            android:textColor="@color/white"
-                            android:textFontWeight="700"
-                            android:textSize="16sp" />
-
-                    </LinearLayout>
-
-                    <!-- CARD CONTENT -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -162,13 +130,11 @@
                             android:id="@+id/tv_diagnosis_title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
                             android:fontFamily="@font/figtree"
                             android:lineSpacingExtra="3dp"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="700"
-                            android:textSize="15sp"
-                            android:text="Acute gastroenteritis secondary to dietary indiscretion" />
+                            android:textSize="15sp" />
 
                         <TextView
                             android:id="@+id/tv_diagnosis_detail"
@@ -179,8 +145,7 @@
                             android:lineSpacingExtra="3dp"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="400"
-                            android:textSize="13sp"
-                            android:text="Diagnostic imaging showed no foreign body or obstruction." />
+                            android:textSize="13sp" />
 
                         <View
                             android:layout_width="match_parent"
@@ -188,7 +153,6 @@
                             android:layout_marginTop="12dp"
                             android:background="#CFE5F4" />
 
-                        <!-- DOCTOR INFO FOOTER -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -204,163 +168,75 @@
                                 android:fontFamily="@font/figtree"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
-                                android:textSize="13sp"
-                                android:text="Dr. Maya Chen" />
+                                android:textSize="13sp" />
 
-                            <LinearLayout
+                            <TextView
+                                android:id="@+id/tv_finalized_date"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:gravity="end"
-                                android:orientation="vertical">
-
-                                <TextView
-                                    android:id="@+id/tv_finalized_date"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="2dp"
-                                    android:fontFamily="@font/figtree"
-                                    android:textColor="@color/txt_primary"
-                                    android:textFontWeight="500"
-                                    android:textSize="13sp"
-                                    android:text="Sep 28, 2026" />
-                            </LinearLayout>
+                                android:fontFamily="@font/figtree"
+                                android:textColor="@color/txt_primary"
+                                android:textFontWeight="500"
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- MEDICATIONS SECTION HEADING -->
+            <TextView
+                android:id="@+id/tv_empty_diagnosis"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/figtree"
+                android:gravity="center"
+                android:text="@string/health_no_diagnosis"
+                android:textAlignment="center"
+                android:textColor="@color/txt_secondary"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
             <TextView
                 android:id="@+id/tv_medications_heading"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:fontFamily="@font/figtree"
-                android:text="Medications"
+                android:text="@string/health_medications"
                 android:textColor="@color/txt_primary"
                 android:textFontWeight="600"
-                android:textSize="15sp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/card_final_diagnosis" />
+                android:textSize="15sp" />
 
-            <!-- MEDICATION CARD -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_medication"
-                android:layout_width="0dp"
+            <ProgressBar
+                android:id="@+id/progress_medication"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_medications"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_muted"
-                app:strokeWidth="1dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tv_medications_heading">
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+                tools:listitem="@layout/item_medication_card" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="@font/figtree"
-                            android:text="Prescription medicine"
-                            android:textColor="@color/txt_secondary"
-                            android:textFontWeight="600"
-                            android:textSize="14sp" />
-                    </LinearLayout>
-
-                    <!-- ATTACHMENT ITEM PDF -->
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_action_outline"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="12dp">
-
-                        <FrameLayout
-                            android:layout_width="38dp"
-                            android:layout_height="38dp"
-                            android:background="@drawable/bg_filetype_pdf">
-
-                            <ImageView
-                                android:layout_width="18dp"
-                                android:layout_height="18dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_file_pdf" />
-                        </FrameLayout>
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="10dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:id="@+id/tv_medication_filename"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="@font/figtree"
-                                android:textColor="@color/txt_primary"
-                                android:textFontWeight="500"
-                                android:textSize="13sp"
-                                android:text="Medication.pdf" />
-                        </LinearLayout>
-
-                        <!-- NÚT PREVIEW (CON MẮT) -->
-                        <FrameLayout
-                            android:id="@+id/btn_preview_medication_pdf"
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:background="@drawable/bg_action_outline"
-                            android:clickable="true"
-                            android:focusable="true">
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_eye_brand" />
-                        </FrameLayout>
-
-                        <!-- NÚT DOWNLOAD (TẢI VỀ) -->
-                        <FrameLayout
-                            android:id="@+id/btn_download_medication_pdf"
-                            android:layout_width="30dp"
-                            android:layout_height="30dp"
-                            android:layout_marginStart="6dp"
-                            android:background="@drawable/bg_action_download"
-                            android:clickable="true"
-                            android:focusable="true">
-
-                            <ImageView
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_download_white" />
-                        </FrameLayout>
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView
+                android:id="@+id/tv_empty_medications"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/figtree"
+                android:gravity="center"
+                android:text="@string/health_no_medications"
+                android:textAlignment="center"
+                android:textColor="@color/txt_secondary"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
     </ScrollView>
-
 </androidx.constraintlayout.widget.ConstraintLayout>
