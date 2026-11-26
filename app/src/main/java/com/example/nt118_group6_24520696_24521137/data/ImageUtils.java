@@ -26,7 +26,7 @@ public final class ImageUtils {
 
     // Host của server, KHÔNG có /v1 và KHÔNG có dấu / ở cuối.
     // Phải trùng host trong BASE_URL của RetrofitClient.
-    private static final String HOST = "http://48.193.45.184";
+    private static final String HOST = "http:// 192.168.1.132";
 
     private ImageUtils() {}
 

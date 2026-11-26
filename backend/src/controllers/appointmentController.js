@@ -405,6 +405,7 @@ exports.createAppointment = async (req, res) => {
  * Danh sách lịch hẹn (tab=upcoming hoặc tab=history)
  */
 exports.listAppointments = async (req, res) => {
+<<<<<<< HEAD
   const userId = req.userId || (req.user && req.user.id);
   const { tab, petId, pet_id } = req.query;
 
@@ -475,6 +476,12 @@ exports.listAppointments = async (req, res) => {
 
   const { rows } = await pool.query(query, values);
 
+=======
+  const { from, to, pet_id: petId } = req.validatedQuery;
+  const pets = await getUserPets(req.userId, petId);
+  const appointments = appointmentService.getMockAppointments({ pets, from, to, petId });
+  console.log(`[APPOINTMENT] Appointment list retrieved successfully. count=${appointments.length}, userId=${req.userId}`);
+>>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
   res.json({
     success: true,
     message: 'Retrieved appointments successfully',
@@ -519,7 +526,11 @@ exports.getAppointment = async (req, res) => {
   if (!rows[0]) {
     throw new AppError(404, 'Appointment not found', 'APPOINTMENT_NOT_FOUND');
   }
+<<<<<<< HEAD
 
+=======
+  console.log(`[APPOINTMENT] Appointment retrieved successfully. appointmentId=${req.params.appointmentId}, userId=${req.userId}`);
+>>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
   res.json({
     success: true,
     message: 'Retrieved appointment details successfully',

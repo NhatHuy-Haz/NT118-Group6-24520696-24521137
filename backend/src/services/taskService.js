@@ -34,7 +34,7 @@ const runTransaction = async (operation) => {
       try {
         await client.query('ROLLBACK');
       } catch (rollbackError) {
-        console.error('Unable to roll back task transaction:', rollbackError);
+        console.error('[ERROR] Unable to roll back task transaction:', rollbackError);
       }
     }
     throw error;
@@ -74,6 +74,10 @@ exports.listTasks = async ({ userId, from, to, petId = null, status = 'all' }) =
              t.repeat_type = 'weekly'
              AND (generated.occurrence_date::date - t.start_date) % 7 = 0
            )
+           OR (
+             t.repeat_type::text = 'monthly'
+             AND EXTRACT(DAY FROM generated.occurrence_date) = EXTRACT(DAY FROM t.start_date)
+           )
          )
          AND EXISTS (
            SELECT 1
@@ -85,8 +89,22 @@ exports.listTasks = async ({ userId, from, to, petId = null, status = 'all' }) =
              AND ($4::uuid IS NULL OR filter_tp.pet_id = $4::uuid)
          )
      )
-     ${taskSelect}
+     SELECT t.id, t.user_id, t.title, t.notes, t.start_date, t.task_time,
+            t.repeat_type, t.repeat_until, t.created_at, t.updated_at,
+            o.occurrence_date::text AS occurrence_date,
+            c.completed_at,
+            COALESCE(
+              jsonb_agg(
+                jsonb_build_object('id', p.id, 'name', p.name, 'avatar_url', p.avatar_url)
+                ORDER BY lower(p.name), p.id
+              ) FILTER (WHERE p.id IS NOT NULL),
+              '[]'::jsonb
+            ) AS pets
+     FROM tasks t
      JOIN occurrences o ON o.task_id = t.id
+     LEFT JOIN task_pets tp ON tp.task_id = t.id
+     LEFT JOIN pets p
+       ON p.id = tp.pet_id AND p.user_id = t.user_id AND p.deleted_at IS NULL
      LEFT JOIN task_completions c
        ON c.task_id = t.id AND c.occurrence_date = o.occurrence_date
      WHERE ($5 = 'all' OR ($5 = 'completed' AND c.id IS NOT NULL)
@@ -96,6 +114,20 @@ exports.listTasks = async ({ userId, from, to, petId = null, status = 'all' }) =
     [userId, from, to, petId, status]
   );
   return rows.map((row) => ({ ...row, completed: row.completed_at !== null && row.completed_at !== undefined }));
+};
+
+exports.reminders = async (userId) => {
+  const { rows } = await pool.query(
+    `SELECT definitions.*, ARRAY(
+       SELECT c.occurrence_date::text FROM task_completions c
+       WHERE c.task_id = definitions.id AND c.occurrence_date >= clock.today
+     ) AS completed_dates
+     FROM (${taskSelect} WHERE t.user_id = $1 AND t.task_time IS NOT NULL
+           GROUP BY t.id HAVING count(p.id) > 0) definitions
+     CROSS JOIN (SELECT (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS today) clock
+     WHERE (repeat_until IS NULL OR repeat_until >= clock.today)
+       AND (repeat_type <> 'once' OR start_date >= clock.today)`, [userId]);
+  return rows;
 };
 
 exports.getTask = async (userId, taskId) => {
@@ -234,6 +266,7 @@ exports.completeTask = async (userId, taskId, date) => {
          repeat_type = 'daily'
          OR (repeat_type = 'once' AND start_date = $3::date)
          OR (repeat_type = 'weekly' AND ($3::date - start_date) % 7 = 0)
+         OR (repeat_type::text = 'monthly' AND EXTRACT(DAY FROM $3::date) = EXTRACT(DAY FROM start_date))
        )`,
     [taskId, userId, date]
   );
@@ -298,6 +331,10 @@ LEAST(
              t.repeat_type = 'weekly'
              AND (generated.occurrence_date::date - t.start_date) % 7 = 0
            )
+           OR (
+             t.repeat_type::text = 'monthly'
+             AND EXTRACT(DAY FROM generated.occurrence_date) = EXTRACT(DAY FROM t.start_date)
+           )
          )
          AND EXISTS (
            SELECT 1
@@ -309,8 +346,21 @@ LEAST(
              AND ($3::uuid IS NULL OR filter_tp.pet_id = $3::uuid)
          )
      )
-     ${taskSelect}
+     SELECT t.id, t.user_id, t.title, t.notes, t.start_date, t.task_time,
+            t.repeat_type, t.repeat_until, t.created_at, t.updated_at,
+            o.occurrence_date::text AS occurrence_date,
+            COALESCE(
+              jsonb_agg(
+                jsonb_build_object('id', p.id, 'name', p.name, 'avatar_url', p.avatar_url)
+                ORDER BY lower(p.name), p.id
+              ) FILTER (WHERE p.id IS NOT NULL),
+              '[]'::jsonb
+            ) AS pets
+     FROM tasks t
      JOIN occurrences o ON o.task_id = t.id
+     LEFT JOIN task_pets tp ON tp.task_id = t.id
+     LEFT JOIN pets p
+       ON p.id = tp.pet_id AND p.user_id = t.user_id AND p.deleted_at IS NULL
      LEFT JOIN task_completions c
        ON c.task_id = t.id
        AND c.occurrence_date = o.occurrence_date

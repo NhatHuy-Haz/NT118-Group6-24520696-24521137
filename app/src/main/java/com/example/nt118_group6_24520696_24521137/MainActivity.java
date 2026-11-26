@@ -85,6 +85,9 @@ public class MainActivity extends AppCompatActivity {
                     }
 
                     if (id == R.id.home) {
+                        reminderSettings();
+                        if (getIntent().hasExtra("reminder_date"))
+                            mainLayout.post(this::openReminder);
                         setSelectedNav(0);
                     } else if (id == R.id.schedule_care || id == R.id.schedule_add || id == R.id.schedule_meeting) {
                         setSelectedNav(1);
@@ -117,6 +120,40 @@ public class MainActivity extends AppCompatActivity {
             if (navItemHealth != null) navItemHealth.setOnClickListener(v -> navController.navigate(R.id.health));
             if (navItemClinic != null) navItemClinic.setOnClickListener(v -> navController.navigate(R.id.finding_clinic));
             if (navItemProfile != null) navItemProfile.setOnClickListener(v -> navController.navigate(R.id.profile_user));
+        }
+    }
+
+    @Override protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        openReminder();
+    }
+
+    private void openReminder() {
+        android.content.Intent intent = getIntent();
+        String date = intent.getStringExtra("reminder_date");
+        intent.removeExtra("reminder_date");
+        String owner = Reminders.owner(this);
+        if (owner.isEmpty() || !owner.equals(intent.getStringExtra("reminder_owner"))
+                || date == null || !date.equals(com.example.nt118_group6_24520696_24521137.data.DateUtils.api(date))) return;
+        Bundle args = new Bundle();
+        args.putString("reminder_date", date);
+        args.putString("task_id", intent.getStringExtra("reminder_task"));
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (host != null) host.getNavController().navigate(R.id.schedule_care, args);
+    }
+
+    private void reminderSettings() {
+        android.content.SharedPreferences settings = getSharedPreferences("reminder_settings", MODE_PRIVATE);
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !settings.getBoolean("asked", false)
+                && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            settings.edit().putBoolean("asked", true).apply();
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 31);
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 31 && !getSystemService(android.app.AlarmManager.class).canScheduleExactAlarms()
+                && !settings.getBoolean("timing_notice", false)) {
+            settings.edit().putBoolean("timing_notice", true).apply();
+            android.widget.Toast.makeText(this, "Task reminders may arrive late. Enable Alarms & reminders for PETTIE in Settings for precise timing.", android.widget.Toast.LENGTH_LONG).show();
         }
     }
 

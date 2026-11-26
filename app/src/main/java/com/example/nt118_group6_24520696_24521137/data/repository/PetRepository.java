@@ -6,11 +6,11 @@ import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
 import com.example.nt118_group6_24520696_24521137.data.remote.api.PetApi;
 import com.example.nt118_group6_24520696_24521137.data.remote.api.RetrofitClient;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.AllergiesRequest;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.AllergyDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.AllergiesRequest;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.AllergyDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ApiResponse;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.SpeciesDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.SpeciesDto;
 import com.google.gson.Gson;
 
 import java.io.File;

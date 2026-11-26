@@ -25,6 +25,7 @@ router.post('/tasks', validate(schemas.createTask), controller.createTask);
 router.get('/tasks/:taskId/completions', controller.getCompletions);
 router.put('/tasks/:taskId/completions/:date', controller.completeTask);
 router.delete('/tasks/:taskId/completions/:date', controller.uncompleteTask);
+router.get('/tasks/reminders', controller.reminders);
 router.get('/tasks/:taskId', controller.getTask);
 router.patch('/tasks/:taskId', validate(schemas.updateTask), controller.updateTask);
 router.delete('/tasks/:taskId', controller.deleteTask);

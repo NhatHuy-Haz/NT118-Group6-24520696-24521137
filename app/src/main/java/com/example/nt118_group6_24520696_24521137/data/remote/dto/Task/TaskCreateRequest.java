@@ -1,4 +1,4 @@
-package com.example.nt118_group6_24520696_24521137.data.remote.dto;
+package com.example.nt118_group6_24520696_24521137.data.remote.dto.Task;
 
 import java.util.List;
 

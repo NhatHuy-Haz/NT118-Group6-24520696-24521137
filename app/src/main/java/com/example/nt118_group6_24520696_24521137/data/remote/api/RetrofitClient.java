@@ -9,7 +9,11 @@ public class RetrofitClient {
 
     // Địa chỉ Backend chạy trên máy tính
     private static final String BASE_URL =
+<<<<<<< HEAD
             "http://localhost:3000/v1/";
+=======
+            "http://192.168.1.73:3000/v1/";
+>>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
 
     private static Retrofit retrofit;
 
@@ -24,7 +28,18 @@ public class RetrofitClient {
             );
 
             OkHttpClient client = new OkHttpClient.Builder()
-                    .addInterceptor(logging)
+                    .addInterceptor(chain -> {
+                        String path = chain.request().url().encodedPath();
+                        // Auth bodies contain OTPs, passwords and reset/access tokens.
+                        if (path.startsWith("/v1/auth/")) {
+                            if (path.equals("/v1/auth/otp/send")) {
+                                return chain.withReadTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+                                        .proceed(chain.request());
+                            }
+                            return chain.proceed(chain.request());
+                        }
+                        return logging.intercept(chain);
+                    })
                     .build();
 
             retrofit = new Retrofit.Builder()

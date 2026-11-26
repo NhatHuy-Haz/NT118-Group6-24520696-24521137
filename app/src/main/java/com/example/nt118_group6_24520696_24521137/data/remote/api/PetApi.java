@@ -1,6 +1,10 @@
 package com.example.nt118_group6_24520696_24521137.data.remote.api;
 
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.*;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.AllergiesRequest;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.AllergyDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.SpeciesDto;
 
 import java.util.List;
 

@@ -13,6 +13,7 @@ public class SessionManager {
     private static final String KEY_TOKEN = "access_token";
     private static final String KEY_USER = "user_data";
 
+    private final Context context;
     private final SharedPreferences preferences;
     private final Gson gson;
     private static final String KEY_ONBOARDING_COMPLETED =
@@ -31,6 +32,7 @@ public class SessionManager {
     }
     public SessionManager(Context context) {
 
+        this.context = context.getApplicationContext();
         preferences = context.getApplicationContext()
                 .getSharedPreferences(
                         PREF_NAME,
@@ -43,6 +45,9 @@ public class SessionManager {
     // Lưu JWT và thông tin người dùng
     public void saveSession(String token, UserDto user) {
 
+        boolean accountChanged = user != null && (getUser() == null || !user.getId().equals(getUser().getId()));
+        boolean signedIn = accountChanged || !java.util.Objects.equals(token, getToken());
+        if (accountChanged) com.example.nt118_group6_24520696_24521137.Reminders.clear(context);
         SharedPreferences.Editor editor = preferences.edit();
 
         editor.putString(KEY_TOKEN, token);
@@ -52,6 +57,7 @@ public class SessionManager {
         }
 
         editor.apply();
+        if (signedIn) new com.example.nt118_group6_24520696_24521137.data.repository.TaskRepository(context).syncReminders();
     }
 
     // Lấy JWT
@@ -81,6 +87,7 @@ public class SessionManager {
 
     // Xóa phiên đăng nhập
     public void clearSession() {
+        com.example.nt118_group6_24520696_24521137.Reminders.clear(context);
         preferences.edit()
                 .remove(KEY_TOKEN)
                 .remove(KEY_USER)

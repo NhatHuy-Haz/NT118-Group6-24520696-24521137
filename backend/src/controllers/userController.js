@@ -12,6 +12,7 @@ exports.me = async (req, res) => {
   );
 
   if (!rows[0]) throw new AppError(404, 'User not found', 'USER_NOT_FOUND');
+  console.log(`[USER] Profile retrieved successfully. userId=${req.userId}`);
   res.json({ success: true, message: 'Profile retrieved successfully', data: rows[0] });
 };
 
@@ -44,5 +45,6 @@ exports.updateMe = async (req, res) => {
 
   if (!rows[0]) throw new AppError(404, 'User not found', 'USER_NOT_FOUND');
   if (oldAvatar) removeAvatarFile(oldAvatar);         // (2) xóa ảnh cũ sau khi lưu thành công
+  console.log(`[USER] Profile updated successfully. userId=${req.userId}`);
   res.json({ success: true, message: 'Profile updated successfully ', data: rows[0] });
 };

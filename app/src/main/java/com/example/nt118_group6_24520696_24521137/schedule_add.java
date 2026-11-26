@@ -4,7 +4,6 @@ import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.app.TimePickerDialog;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,41 +12,74 @@ import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.EditText;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
-import androidx.core.content.res.ResourcesCompat;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.TaskCreateRequest;
+import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.example.nt118_group6_24520696_24521137.data.DateUtils;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.TaskCreateRequest;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.TaskDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.TaskRepository;
+import com.example.nt118_group6_24520696_24521137.data.repository.Resource;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.card.MaterialCardView;
+
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
-import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
+import java.util.Set;
+
 public class schedule_add extends BottomSheetDialogFragment {
-    private EditText taskName, dateInput, timeInput;
+
+    private EditText taskName, notesInput, dateInput, timeInput, repeatUntilInput;
+    private LinearLayout repeatUntilLayout;
+    private TextView selectPetLabel;
     private AutoCompleteTextView frequencyInput;
     private MaterialButton addButton;
     private TaskRepository taskRepository;
+    private RecyclerView recyclerPets;
+    private PetSelectMultiAdapter petAdapter;
     private List<PetDto> pets = new ArrayList<>();
-    private List<MaterialCardView> petCards = new ArrayList<>();
-    private String selectedPetId;
-    private boolean submitting;
+    private final Set<String> selectedPetIds = new LinkedHashSet<>();
+    private SaveState saveState;
+
+    public static class SaveState extends ViewModel {
+        final MutableLiveData<Resource<TaskDto>> result = new MutableLiveData<>();
+        boolean submitting;
+
+        void save(TaskRepository repository, String id, TaskCreateRequest request) {
+            if (submitting) return;
+            submitting = true;
+            TaskRepository.Callback<TaskDto> callback = response -> {
+                submitting = false;
+                result.setValue(response);
+            };
+            if (id == null) repository.create(request, callback);
+            else repository.update(id, request, callback);
+        }
+    }
+    private String editingTaskId;
+    private boolean detailsLoaded;
+    private Bundle restoredDraft;
+    private View formView;
 
     @Override
     public void onStart() {
@@ -76,189 +108,349 @@ public class schedule_add extends BottomSheetDialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
-        taskRepository = new TaskRepository(requireContext());
+        formView = view;
+        detailsLoaded = false;
+        saveState = new ViewModelProvider(this).get(SaveState.class);
+        restoredDraft = state;
+        editingTaskId = getArguments() == null ? null : getArguments().getString("task_id");
+        taskRepository = new TaskRepository(requireContext().getApplicationContext());
+        recyclerPets = view.findViewById(R.id.recycler_select_pets);
+        selectPetLabel = view.findViewById(R.id.tv_select_pet_label);
         taskName = view.findViewById(R.id.et_task_name);
+        notesInput = view.findViewById(R.id.et_notes);
         dateInput = view.findViewById(R.id.et_date);
         timeInput = view.findViewById(R.id.et_time);
         frequencyInput = view.findViewById(R.id.et_frequency);
+        repeatUntilLayout = view.findViewById(R.id.layout_repeat_until);
+        repeatUntilInput = view.findViewById(R.id.et_repeat_until);
         addButton = view.findViewById(R.id.btn_add_task);
 
+        if (recyclerPets != null) {
+            recyclerPets.setLayoutManager(
+                    new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            );
+            petAdapter = new PetSelectMultiAdapter(selectedIds -> {
+                if (saveState.submitting) {
+                    petAdapter.setData(pets, selectedPetIds);
+                    return;
+                }
+                selectedPetIds.clear();
+                selectedPetIds.addAll(selectedIds);
+                updatePetLabel();
+            });
+            recyclerPets.setAdapter(petAdapter);
+        }
+
         View close = view.findViewById(R.id.card_close);
-        if (close != null) close.setOnClickListener(v -> dismiss());
+        if (close != null) close.setOnClickListener(v -> { if (!saveState.submitting) dismiss(); });
 
         if (dateInput != null) {
             dateInput.setInputType(android.text.InputType.TYPE_NULL);
             dateInput.setOnClickListener(v -> showDatePicker());
+            // Default to today
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
+            dateInput.setText(sdf.format(new Date()));
         }
+
         if (timeInput != null) {
             timeInput.setInputType(android.text.InputType.TYPE_NULL);
             timeInput.setOnClickListener(v -> showTimePicker());
+            // Default to current time or next hour
+            Calendar now = Calendar.getInstance();
+            int hour = now.get(Calendar.HOUR_OF_DAY);
+            int min = now.get(Calendar.MINUTE);
+            String suffix = hour >= 12 ? "PM" : "AM";
+            int h = hour % 12;
+            if (h == 0) h = 12;
+            timeInput.setText(String.format(Locale.US, "%02d:%02d %s", h, min, suffix));
         }
+
+        if (repeatUntilInput != null) {
+            repeatUntilInput.setInputType(android.text.InputType.TYPE_NULL);
+            repeatUntilInput.setOnClickListener(v -> showRepeatUntilPicker());
+        }
+
         if (frequencyInput != null) {
-            String[] values = {"Once", "Every day", "Every week"};
+            String[] values = {"Once", "Every day", "Every week", "Every month"};
             frequencyInput.setAdapter(new ArrayAdapter<>(requireContext(),
                     android.R.layout.simple_dropdown_item_1line, values));
             frequencyInput.setText("Every day", false);
+            frequencyInput.setOnItemClickListener((parent, v, position, id) -> {
+                String selected = (String) parent.getItemAtPosition(position);
+                updateRepeatUntilVisibility(selected);
+            });
+            updateRepeatUntilVisibility("Every day");
         }
 
         String argumentPetId = getArguments() == null ? null : getArguments().getString("pet_id");
+        ((TextView) view.findViewById(R.id.tv_task_form_title)).setText(
+                editingTaskId == null ? R.string.task_add : R.string.task_edit);
+        addButton.setText(editingTaskId == null ? R.string.task_add : R.string.task_loading);
+        addButton.setEnabled(false);
+        addButton.setOnClickListener(v -> {
+            if (!detailsLoaded) loadPets(argumentPetId);
+            else submit();
+        });
+        setFieldsEnabled(false);
+        setCancelable(!saveState.submitting);
+        observeSave();
         loadPets(argumentPetId);
-        if (addButton != null) addButton.setOnClickListener(v -> submit());
     }
 
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
+    private void updateRepeatUntilVisibility(String frequency) {
+        if (repeatUntilLayout != null) {
+            if ("Once".equalsIgnoreCase(frequency)) {
+                repeatUntilLayout.setVisibility(View.GONE);
+                if (repeatUntilInput != null) repeatUntilInput.setText("");
+            } else {
+                repeatUntilLayout.setVisibility(View.VISIBLE);
+            }
+        }
+    }
+
+    private void updatePetLabel() {
+        if (selectPetLabel != null) {
+            int count = selectedPetIds.size();
+            if (count == 0) {
+                selectPetLabel.setText("Select Pet (None selected)");
+            } else if (count == 1) {
+                selectPetLabel.setText("Select Pet (1 selected)");
+            } else {
+                selectPetLabel.setText("Select Pet (" + count + " selected)");
+            }
+        }
     }
 
     private void loadPets(String requestedPetId) {
+        addButton.setEnabled(false);
+        View expectedPetsView = formView;
         new PetRepository(requireContext()).list(result -> {
-            if (!isAdded()) return;
-            if (!result.isSuccess() || result.getData() == null || result.getData().isEmpty()) {
+            if (!isAdded() || getView() != expectedPetsView) return;
+            if (!result.isSuccess() || result.getData() == null) {
+                showLoadFailure();
+                return;
+            }
+            if (result.getData().isEmpty()) {
                 Toast.makeText(requireContext(), "Add a pet before creating a task", Toast.LENGTH_LONG).show();
+                dismiss();
                 return;
             }
             pets = result.getData();
-            LinearLayout chips = requireView().findViewById(R.id.layout_pet_chips);
-            if (chips == null) {
-                showValidation("Pet selector is unavailable");
-                return;
-            }
-            renderPetChips(chips);
 
-            int selected = 0;
-            if (requestedPetId != null) {
-                for (int i = 0; i < pets.size(); i++) {
-                    if (requestedPetId.equals(pets.get(i).id)) {
-                        selected = i;
-                        break;
+            if (restoredDraft != null && restoredDraft.getBoolean("draft_loaded")) {
+                restoreDraft();
+                finishLoading();
+            } else if (editingTaskId != null) {
+                View expectedView = formView;
+                taskRepository.get(editingTaskId, details -> {
+                    if (!isAdded() || getView() != expectedView) return;
+                    if (!details.isSuccess() || details.getData() == null) {
+                        showLoadFailure();
+                        return;
                     }
+                    TaskDto task = details.getData();
+                    taskName.setText(task.title);
+                    notesInput.setText(task.notes);
+                    dateInput.setText(displayDate(task.start_date));
+                    timeInput.setText(displayTime(task.task_time));
+                    String frequency = "once".equals(task.repeat_type) ? "Once"
+                            : "weekly".equals(task.repeat_type) ? "Every week"
+                            : "monthly".equals(task.repeat_type) ? "Every month" : "Every day";
+                    frequencyInput.setText(frequency, false);
+                    updateRepeatUntilVisibility(frequency);
+                    repeatUntilInput.setText(displayDate(task.repeat_until));
+                    selectedPetIds.clear();
+                    if (task.pets != null) for (PetDto pet : task.pets) selectedPetIds.add(pet.id);
+                    formView.findViewById(R.id.tv_task_series_notice).setVisibility(
+                            "once".equals(task.repeat_type) ? View.GONE : View.VISIBLE);
+                    finishLoading();
+                });
+            } else {
+                selectedPetIds.clear();
+                if (requestedPetId != null) {
+                    for (PetDto pet : pets) if (requestedPetId.equals(pet.id)) selectedPetIds.add(pet.id);
                 }
+                if (selectedPetIds.isEmpty()) selectedPetIds.add(pets.get(0).id);
+                finishLoading();
             }
-            selectPet(selected);
         });
     }
 
-    /** Vẽ pet chip giống hệt pet card ở màn home (không có chip "All"). */
-    private void renderPetChips(LinearLayout container) {
-        container.removeAllViews();
-        container.setOrientation(LinearLayout.HORIZONTAL);
-        petCards = new ArrayList<>();
-
-        int white = ContextCompat.getColor(requireContext(), R.color.white);
-        int muted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
-        int secondary = ContextCompat.getColor(requireContext(), R.color.txt_secondary);
-
-        for (int i = 0; i < pets.size(); i++) {
-            final int index = i;
-            PetDto pet = pets.get(i);
-
-            // Card ngoài: cao 44dp, bo 24dp, viền mảnh
-            MaterialCardView card = new MaterialCardView(requireContext());
-            card.setCardBackgroundColor(white);
-            card.setRadius(dp(24));
-            card.setCardElevation(0);
-            card.setStrokeColor(muted);
-            card.setStrokeWidth(2);
-
-            // Hàng ngang: avatar tròn + tên
-            LinearLayout row = new LinearLayout(requireContext());
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(12), 0, dp(12), 0);
-
-            MaterialCardView avatar = new MaterialCardView(requireContext());
-            avatar.setRadius(dp(16));
-            avatar.setCardElevation(0);
-            ImageView image = new ImageView(requireContext());
-            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            image.setContentDescription(null);
-
-// Load avatar của pet, sử dụng ảnh mặc định nếu URL null hoặc tải ảnh thất bại.
-            ImageUtils.loadAvatar(
-                    requireContext(),
-                    image,
-                    pet.avatar_url,
-                    R.drawable.avatar_default
-            );
-
-            avatar.addView(image, new ViewGroup.LayoutParams(-1, -1));
-            row.addView(avatar, new LinearLayout.LayoutParams(dp(32), dp(32)));
-
-            TextView name = new TextView(requireContext());
-            name.setText(pet.name);
-            name.setTextSize(14);
-            name.setTextColor(secondary);
-            android.graphics.Typeface font = ResourcesCompat.getFont(requireContext(), R.font.figtree);
-            if (font != null) name.setTypeface(font);
-            LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(-2, -2);
-            nameParams.setMarginStart(dp(8));
-            row.addView(name, nameParams);
-
-            card.addView(row, new ViewGroup.LayoutParams(-2, -1));
-
-            // Khoảng cách 12dp giữa các chip
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(44));
-            params.setMargins(0, 0, i == pets.size() - 1 ? 0 : dp(12), 0);
-            container.addView(card, params);
-
-            card.setOnClickListener(v -> selectPet(index));
-            petCards.add(card);
-        }
-    }
-
-    private void selectPet(int index) {
-        if (index < 0 || index >= pets.size()) return;
-        selectedPetId = pets.get(index).id;
-        stylePetCards(index);
-    }
-
-    private void stylePetCards(int selected) {
-        int primary = ContextCompat.getColor(requireContext(), R.color.brand_primary);
-        int muted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
-        for (int i = 0; i < petCards.size(); i++) {
-            petCards.get(i).setStrokeColor(i == selected ? primary : muted);
-            petCards.get(i).setStrokeWidth(i == selected ? 4 : 2);
-        }
-    }
-
     private void submit() {
-        if (submitting) return;
+        if (saveState.submitting || !detailsLoaded) return;
+
         String title = value(taskName);
+        String notes = value(notesInput);
         String date = parseDate(value(dateInput));
         String time = parseTime(value(timeInput));
         String frequency = value(frequencyInput);
+        String repeatUntil = parseDate(value(repeatUntilInput));
 
-        if (selectedPetId == null) { showValidation("Please select a pet"); return; }
-        if (title.isEmpty()) { showValidation("Please enter a task name"); return; }
-        if (date == null) { showValidation("Please select a valid date"); return; }
-        if (time == null) { showValidation("Please select a valid time"); return; }
+        if (selectedPetIds.isEmpty()) {
+            showValidation("Please select at least one pet");
+            return;
+        }
+        if (title.isEmpty()) {
+            showValidation("Please enter a task name");
+            return;
+        }
+        if (date == null) {
+            showValidation("Please select a valid date");
+            return;
+        }
+        if (time == null) {
+            showValidation("Please select a valid time");
+            return;
+        }
 
-        String repeat = frequency.equals("Every day") ? "daily" : frequency.equals("Every week") ? "weekly" : "once";
-        if (!frequency.equals("Once") && !frequency.equals("Every day") && !frequency.equals("Every week")) {
+        String repeat;
+        if ("Every day".equalsIgnoreCase(frequency)) {
+            repeat = "daily";
+        } else if ("Every week".equalsIgnoreCase(frequency)) {
+            repeat = "weekly";
+        } else if ("Every month".equalsIgnoreCase(frequency)) {
+            repeat = "monthly";
+        } else if ("Once".equalsIgnoreCase(frequency)) {
+            repeat = "once";
+            repeatUntil = null;
+        } else {
             showValidation("Please select a valid frequency");
             return;
         }
 
-        submitting = true;
+        if (repeatUntil != null) {
+            LocalDate startDateObj = DateUtils.parse(date);
+            LocalDate untilDateObj = DateUtils.parse(repeatUntil);
+            if (startDateObj != null && untilDateObj != null && untilDateObj.isBefore(startDateObj)) {
+                showValidation("Repeat until date cannot be before start date");
+                return;
+            }
+        }
+
+        setCancelable(false);
+        setFieldsEnabled(false);
         if (addButton != null) {
             addButton.setEnabled(false);
-            addButton.setText("Adding…");
+            addButton.setText(R.string.task_saving);
         }
-        taskRepository.create(new TaskCreateRequest(title, null, date, time, repeat, null,
-                Collections.singletonList(selectedPetId)), result -> {
-            if (!isAdded()) return;
-            submitting = false;
-            if (addButton != null) {
-                addButton.setEnabled(true);
-                addButton.setText("Add Task");
-            }
+
+        List<String> petIds = new ArrayList<>(selectedPetIds);
+        TaskCreateRequest request = new TaskCreateRequest(
+                title,
+                notes.isEmpty() ? null : notes,
+                date,
+                time,
+                repeat,
+                repeatUntil,
+                petIds
+        );
+
+        saveState.save(taskRepository, editingTaskId, request);
+    }
+
+    private void observeSave() {
+        saveState.result.observe(getViewLifecycleOwner(), result -> {
+            if (result == null) return;
+            saveState.result.setValue(null);
+            setCancelable(true);
             if (result.isSuccess()) {
-                Toast.makeText(requireContext(), "Task added", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.task_saved, Toast.LENGTH_SHORT).show();
+                getParentFragmentManager().setFragmentResult("task_changed", new Bundle());
                 dismiss();
             } else {
-                showValidation(result.getMessage() == null ? "Unable to add task" : result.getMessage());
+                addButton.setEnabled(detailsLoaded);
+                addButton.setText(editingTaskId == null ? R.string.task_add : R.string.task_save);
+                setFieldsEnabled(detailsLoaded);
+                showValidation(result.getMessage() == null ? getString(R.string.task_save_failed) : result.getMessage());
             }
         });
+    }
+
+    private void setFieldsEnabled(boolean enabled) {
+        taskName.setEnabled(enabled);
+        notesInput.setEnabled(enabled);
+        dateInput.setEnabled(enabled);
+        timeInput.setEnabled(enabled);
+        frequencyInput.setEnabled(enabled);
+        repeatUntilInput.setEnabled(enabled);
+    }
+
+    private void showLoadFailure() {
+        addButton.setEnabled(true);
+        addButton.setText(R.string.task_retry);
+        showValidation(getString(R.string.task_load_failed));
+    }
+
+    private void finishLoading() {
+        detailsLoaded = true;
+        petAdapter.setData(pets, selectedPetIds);
+        updatePetLabel();
+        addButton.setEnabled(!saveState.submitting);
+        setFieldsEnabled(!saveState.submitting);
+        addButton.setText(saveState.submitting ? R.string.task_saving
+                : editingTaskId == null ? R.string.task_add : R.string.task_save);
+    }
+
+    private String displayDate(String date) {
+        if (date == null || date.length() < 10) return "";
+        LocalDate parsed = DateUtils.parse(date.substring(0, 10));
+        return parsed == null ? "" : parsed.format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+    }
+
+    private String displayTime(String time) {
+        if (time == null || time.length() < 5) return "";
+        try {
+            return java.time.LocalTime.parse(time.substring(0, 5)).format(
+                    java.time.format.DateTimeFormatter.ofPattern("hh:mm a", Locale.US));
+        } catch (java.time.format.DateTimeParseException ignored) {
+            return "";
+        }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean("draft_loaded", detailsLoaded);
+        if (!detailsLoaded || formView == null) return;
+        out.putString("draft_title", value(taskName));
+        out.putString("draft_notes", value(notesInput));
+        out.putString("draft_date", value(dateInput));
+        out.putString("draft_time", value(timeInput));
+        out.putString("draft_frequency", value(frequencyInput));
+        out.putString("draft_until", value(repeatUntilInput));
+        out.putStringArrayList("draft_pets", new ArrayList<>(selectedPetIds));
+        out.putBoolean("draft_series", formView.findViewById(R.id.tv_task_series_notice).getVisibility() == View.VISIBLE);
+    }
+
+    private void restoreDraft() {
+        taskName.setText(restoredDraft.getString("draft_title"));
+        notesInput.setText(restoredDraft.getString("draft_notes"));
+        dateInput.setText(restoredDraft.getString("draft_date"));
+        timeInput.setText(restoredDraft.getString("draft_time"));
+        String frequency = restoredDraft.getString("draft_frequency");
+        frequencyInput.setText(frequency, false);
+        updateRepeatUntilVisibility(frequency);
+        repeatUntilInput.setText(restoredDraft.getString("draft_until"));
+        selectedPetIds.clear();
+        ArrayList<String> ids = restoredDraft.getStringArrayList("draft_pets");
+        if (ids != null) selectedPetIds.addAll(ids);
+        formView.findViewById(R.id.tv_task_series_notice).setVisibility(
+                restoredDraft.getBoolean("draft_series") ? View.VISIBLE : View.GONE);
+        restoredDraft = null;
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        formView = null;
+        taskName = notesInput = dateInput = timeInput = repeatUntilInput = null;
+        frequencyInput = null;
+        repeatUntilLayout = null;
+        selectPetLabel = null;
+        addButton = null;
+        if (recyclerPets != null) recyclerPets.setAdapter(null);
+        recyclerPets = null;
+        petAdapter = null;
     }
 
     private String value(TextView field) {
@@ -270,7 +462,7 @@ public class schedule_add extends BottomSheetDialogFragment {
     }
 
     private String parseDate(String value) {
-        if (value.isEmpty()) return null;
+        if (value == null || value.isEmpty()) return null;
         try {
             SimpleDateFormat input = new SimpleDateFormat("dd/MM/yyyy", Locale.US);
             input.setLenient(false);
@@ -282,7 +474,7 @@ public class schedule_add extends BottomSheetDialogFragment {
     }
 
     private String parseTime(String value) {
-        if (value.isEmpty()) return null;
+        if (value == null || value.isEmpty()) return null;
         try {
             SimpleDateFormat input = new SimpleDateFormat("hh:mm a", Locale.US);
             input.setLenient(false);
@@ -294,9 +486,46 @@ public class schedule_add extends BottomSheetDialogFragment {
 
     private void showDatePicker() {
         Calendar c = Calendar.getInstance();
+        String currentVal = value(dateInput);
+        if (!currentVal.isEmpty()) {
+            try {
+                Date d = new SimpleDateFormat("dd/MM/yyyy", Locale.US).parse(currentVal);
+                if (d != null) c.setTime(d);
+            } catch (Exception ignored) {}
+        }
         new DatePickerDialog(requireContext(),
                 (v, year, month, day) -> dateInput.setText(String.format(Locale.US, "%02d/%02d/%04d", day, month + 1, year)),
                 c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+    }
+
+    private void showRepeatUntilPicker() {
+        Calendar c = Calendar.getInstance();
+        String currentVal = value(repeatUntilInput);
+        if (!currentVal.isEmpty()) {
+            try {
+                Date d = new SimpleDateFormat("dd/MM/yyyy", Locale.US).parse(currentVal);
+                if (d != null) c.setTime(d);
+            } catch (Exception ignored) {}
+        } else {
+            // Default picker to start date or 1 month ahead
+            String startVal = value(dateInput);
+            if (!startVal.isEmpty()) {
+                try {
+                    Date d = new SimpleDateFormat("dd/MM/yyyy", Locale.US).parse(startVal);
+                    if (d != null) {
+                        c.setTime(d);
+                        c.add(Calendar.MONTH, 1);
+                    }
+                } catch (Exception ignored) {}
+            }
+        }
+        DatePickerDialog dialog = new DatePickerDialog(requireContext(),
+                (v, year, month, day) -> repeatUntilInput.setText(String.format(Locale.US, "%02d/%02d/%04d", day, month + 1, year)),
+                c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+        dialog.setButton(DatePickerDialog.BUTTON_NEUTRAL, "Clear", (d, which) -> {
+            if (repeatUntilInput != null) repeatUntilInput.setText("");
+        });
+        dialog.show();
     }
 
     private void showTimePicker() {

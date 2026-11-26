@@ -1,12 +1,14 @@
 package com.example.nt118_group6_24520696_24521137;
 
+import android.graphics.Color;
+import android.graphics.Paint;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -18,12 +20,12 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
+import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.TaskDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.TaskDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.MockAppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.TaskRepository;
@@ -31,7 +33,6 @@ import com.google.android.material.card.MaterialCardView;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
@@ -40,20 +41,24 @@ public class home extends Fragment {
     private RecyclerView recyclerPets;
     private HomePetAdapter petAdapter;
 
-    // Giữ lại các biến quản lý task và appointment cũ của em
-    private MaterialCardView[] taskCards;
-    private TextView[] taskTitles, taskTimes;
-    private CheckBox[] checks;
+    private LinearLayout layoutTodaysCareList;
+    private LinearLayout layoutHomeOverdueSection;
+    private LinearLayout layoutHomeOverdueItems;
+    private TextView tvHomeOverdueHeaderTitle;
+    private TextView tvHomeOverdueToggle;
+
     private TextView appointmentTitle, appointmentClinic, appointmentDate, appointmentTime, taskSummary;
     private PetRepository petRepository;
     private TaskRepository taskRepository;
     private MockAppointmentRepository appointmentRepository;
     private List<PetDto> pets = new ArrayList<>();
     private List<TaskDto> tasks = new ArrayList<>();
+    private List<TaskDto> overdueTasks = new ArrayList<>();
+    private int overdueRequestGeneration;
     private String selectedPetId = null; // null nghĩa là đang chọn "All"
     private int dataRequestGeneration;
     private boolean resumedOnce;
-    private int[] originalTitleWidths;
+    private boolean overdueExpanded = false;
 
     @Nullable
     @Override
@@ -81,7 +86,12 @@ public class home extends Fragment {
             welcome.setText("Welcome back, " + user.getFullName() + "!");
         }
 
-        // 1. Khởi tạo RecyclerView ngang cho Pets
+        getParentFragmentManager().setFragmentResultListener("task_changed", getViewLifecycleOwner(), (requestKey, bundle) -> {
+            loadPets(true);
+            refreshPetData();
+        });
+
+        // 1. Khởi tạo RecyclerView ngang cho Pets (TRUE = Có chip "All")
         recyclerPets = view.findViewById(R.id.recycler_home_pets);
         petAdapter = new HomePetAdapter(true, petId -> {
             selectedPetId = petId; // null = All, hoặc id của pet cụ thể
@@ -89,6 +99,7 @@ public class home extends Fragment {
         });
         recyclerPets.setAdapter(petAdapter);
 
+<<<<<<< HEAD
         // Ánh xạ các thành phần task giữ nguyên
         taskCards = new MaterialCardView[]{
                 view.findViewById(R.id.card_task_1),
@@ -110,11 +121,17 @@ public class home extends Fragment {
                 view.findViewById(R.id.check_task_2),
                 view.findViewById(R.id.check_task_3)
         };
+=======
+        layoutTodaysCareList = view.findViewById(R.id.layout_todays_care_list);
+        layoutHomeOverdueSection = view.findViewById(R.id.layout_home_overdue_section);
+        layoutHomeOverdueItems = view.findViewById(R.id.layout_home_overdue_items);
+        tvHomeOverdueHeaderTitle = view.findViewById(R.id.tv_home_overdue_header_title);
+        tvHomeOverdueToggle = view.findViewById(R.id.tv_home_overdue_toggle);
+>>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
 
-        originalTitleWidths = new int[taskTitles.length];
-        for (int i = 0; i < taskTitles.length; i++) {
-            ViewGroup.LayoutParams lp = taskTitles[i] == null ? null : taskTitles[i].getLayoutParams();
-            originalTitleWidths[i] = lp == null ? ViewGroup.LayoutParams.WRAP_CONTENT : lp.width;
+        View cardHomeOverdueHeader = view.findViewById(R.id.card_home_overdue_header);
+        if (cardHomeOverdueHeader != null) {
+            cardHomeOverdueHeader.setOnClickListener(v -> toggleHomeOverdueSection());
         }
 
         taskSummary = view.findViewById(R.id.tv_wellbeing);
@@ -146,7 +163,6 @@ public class home extends Fragment {
                 Navigation.findNavController(view).navigate(R.id.action_home_to_schedule_meeting, args);
             });
         }
-
         // Chuyển màn hình AI Assistant
         View btnPawly = view.findViewById(R.id.card_ai_assistant);
         if (btnPawly != null) {
@@ -158,6 +174,16 @@ public class home extends Fragment {
         loadPets(false);
     }
 
+    private void toggleHomeOverdueSection() {
+        overdueExpanded = !overdueExpanded;
+        if (layoutHomeOverdueItems != null) {
+            layoutHomeOverdueItems.setVisibility(overdueExpanded ? View.VISIBLE : View.GONE);
+        }
+        if (tvHomeOverdueToggle != null) {
+            tvHomeOverdueToggle.setText(overdueExpanded ? "Hide" : "Show");
+        }
+    }
+
     private void loadPets(boolean keepSelection) {
         petRepository.list(result -> {
             if (!isAdded()) return;
@@ -167,120 +193,257 @@ public class home extends Fragment {
             }
             pets = result.getData();
 
+            if (keepSelection && selectedPetId != null) {
+                boolean found = false;
+                for (PetDto p : pets) {
+                    if (selectedPetId.equals(p.id)) {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) selectedPetId = null; // revert to All if pet removed
+            } else if (!keepSelection) {
+                selectedPetId = null; // Mặc định ban đầu chọn "All"
+            }
+
             // Đưa dữ liệu vào Adapter ngang
             petAdapter.setData(pets, selectedPetId);
 
-            if (!keepSelection) {
-                selectedPetId = null; // Mặc định ban đầu chọn "All"
-            }
             refreshPetData();
         });
     }
 
     private void refreshPetData() {
         final int generation = ++dataRequestGeneration;
-        taskSummary.setText("Loading tasks...");
-        appointmentTitle.setText("Loading appointments...");
-        appointmentClinic.setText("");
-        appointmentDate.setText("");
-        appointmentTime.setText("");
+        if (taskSummary != null) taskSummary.setText("Loading tasks...");
+        if (appointmentTitle != null) appointmentTitle.setText("Loading appointments...");
+        if (appointmentClinic != null) appointmentClinic.setText("");
+        if (appointmentDate != null) appointmentDate.setText("");
+        if (appointmentTime != null) appointmentTime.setText("");
 
-        taskRepository.list(today(), selectedPetId, "all", result -> {
+        String today = DateUtils.todayApi();
+
+        taskRepository.list(today, selectedPetId, "all", result -> {
             if (!isAdded() || generation != dataRequestGeneration) return;
             if (result.isSuccess()) {
                 tasks = result.getData() == null ? new ArrayList<>() : result.getData();
                 renderTasks();
             } else {
-                taskSummary.setText("Unable to load today’s care");
+                if (taskSummary != null) taskSummary.setText("Unable to load today’s care");
                 showError(result.getMessage());
             }
         });
+
+        loadOverdueTasks();
 
         String selectedPetName = null;
         if (selectedPetId != null) {
             for (PetDto pet : pets) {
                 if (pet.id != null && pet.id.equals(selectedPetId)) {
                     selectedPetName = pet.name;
+                    break;
                 }
             }
         }
         renderAppointment(appointmentRepository.list(selectedPetName));
     }
 
-    private String today() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+    private void loadOverdueTasks() {
+        final int generation = ++overdueRequestGeneration;
+        final View expectedView = getView();
+        taskRepository.listOverdue(DateUtils.todayApi(), selectedPetId, result -> {
+            if (!isAdded() || getView() != expectedView || generation != overdueRequestGeneration) return;
+            if (result.isSuccess() && result.getData() != null && !result.getData().isEmpty()) {
+                overdueTasks = result.getData();
+                renderOverdueSection();
+            } else {
+                overdueTasks.clear();
+                if (layoutHomeOverdueSection != null) layoutHomeOverdueSection.setVisibility(View.GONE);
+            }
+        });
     }
 
-    private void renderTasks() {
-        taskSummary.setText("You have " + tasks.size() + (tasks.size() == 1 ? " task today!" : " tasks today!"));
+    private void renderOverdueSection() {
+        if (layoutHomeOverdueSection == null || layoutHomeOverdueItems == null) return;
 
-        if (tasks == null || tasks.isEmpty()) {
-            for (int i = 0; i < taskCards.length; i++) {
-                if (i == 0) {
-                    taskCards[i].setVisibility(View.VISIBLE);
-                    ViewGroup.LayoutParams cardLp = taskCards[i].getLayoutParams();
-                    if (cardLp instanceof ViewGroup.MarginLayoutParams) {
-                        ((ViewGroup.MarginLayoutParams) cardLp).setMarginStart(0);
-                        taskCards[i].setLayoutParams(cardLp);
-                    }
-                    taskTitles[i].setText("No tasks scheduled");
-                    taskTitles[i].setGravity(Gravity.CENTER);
-                    taskTitles[i].setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-                    ViewGroup.LayoutParams lp = taskTitles[i].getLayoutParams();
-                    if (lp != null) {
-                        lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-                        taskTitles[i].setLayoutParams(lp);
-                    }
-                    if (taskTimes[i] != null) taskTimes[i].setVisibility(View.GONE);
-                    if (checks[i] != null) checks[i].setVisibility(View.GONE);
-                } else {
-                    taskCards[i].setVisibility(View.GONE);
-                }
-            }
+        if (overdueTasks.isEmpty()) {
+            layoutHomeOverdueSection.setVisibility(View.GONE);
             return;
         }
 
-        for (int i = 0; i < taskCards.length; i++) {
-            if (i < tasks.size()) {
-                TaskDto task = tasks.get(i);
-                taskCards[i].setVisibility(View.VISIBLE);
-                taskTitles[i].setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-                taskTitles[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-                ViewGroup.LayoutParams lp = taskTitles[i].getLayoutParams();
-                if (lp != null) {
-                    lp.width = originalTitleWidths[i];
-                    taskTitles[i].setLayoutParams(lp);
-                }
+        layoutHomeOverdueSection.setVisibility(View.VISIBLE);
+        if (tvHomeOverdueHeaderTitle != null) {
+            tvHomeOverdueHeaderTitle.setText("Overdue Tasks (" + overdueTasks.size() + ")");
+        }
+        if (tvHomeOverdueToggle != null) {
+            tvHomeOverdueToggle.setText(overdueExpanded ? "Hide" : "Show");
+        }
+        layoutHomeOverdueItems.setVisibility(overdueExpanded ? View.VISIBLE : View.GONE);
 
-                String names = task.getPetNames();
-                taskTitles[i].setText((task.title == null ? "" : task.title) + (names.isEmpty() ? "" : " • " + names));
-                taskTitles[i].setPaintFlags(task.completed ? taskTitles[i].getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG : taskTitles[i].getPaintFlags() & ~android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+        layoutHomeOverdueItems.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
 
-                if (taskTimes[i] != null) {
-                    taskTimes[i].setVisibility(View.VISIBLE);
-                    taskTimes[i].setText(task.task_time == null ? "" : task.task_time);
-                }
-                if (checks[i] != null) {
-                    checks[i].setVisibility(View.VISIBLE);
-                    checks[i].setChecked(task.completed);
-                    final int index = i;
-                    checks[i].setOnClickListener(v -> updateCompletion(index));
-                }
-            } else {
-                taskCards[i].setVisibility(View.GONE);
-            }
+        for (TaskDto task : overdueTasks) {
+            View itemView = inflater.inflate(R.layout.item_home_task, layoutHomeOverdueItems, false);
+            bindTaskView(itemView, task, task.occurrence_date != null ? task.occurrence_date : task.start_date, true);
+            layoutHomeOverdueItems.addView(itemView);
         }
     }
 
+    private void updateTaskSummary() {
+        if (taskSummary == null) return;
+        int total = tasks.size();
+        int completed = 0;
+        for (TaskDto t : tasks) {
+            if (t.completed) completed++;
+        }
+        int remaining = total - completed;
+
+        if (total == 0) {
+            taskSummary.setText("No tasks scheduled for today");
+        } else if (remaining == 0) {
+            taskSummary.setText("All " + total + (total == 1 ? " task" : " tasks") + " completed today! 🎉");
+        } else {
+            taskSummary.setText(remaining + " of " + total + (total == 1 ? " task" : " tasks") + " remaining today");
+        }
+    }
+
+    private void renderTasks() {
+        updateTaskSummary();
+
+        if (layoutTodaysCareList == null) return;
+        layoutTodaysCareList.removeAllViews();
+
+        if (tasks.isEmpty()) {
+            showEmptyTaskCard("No tasks scheduled");
+            return;
+        }
+
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (TaskDto task : tasks) {
+            View itemView = inflater.inflate(R.layout.item_home_task, layoutTodaysCareList, false);
+            bindTaskView(itemView, task, DateUtils.todayApi(), false);
+            layoutTodaysCareList.addView(itemView);
+        }
+    }
+
+    private void bindTaskView(View itemView, TaskDto task, String occurrenceDate, boolean isFromOverdueSection) {
+        TextView tvTitle = itemView.findViewById(R.id.tv_task_title);
+        TextView tvTime = itemView.findViewById(R.id.tv_task_time);
+        CheckBox check = itemView.findViewById(R.id.check_task);
+        MaterialCardView card = itemView.findViewById(R.id.card_task_root);
+        View badgeOverdue = itemView.findViewById(R.id.badge_overdue);
+
+        String names = task.getPetNames();
+        String fullTitle = (task.title == null ? "" : task.title) + (names.isEmpty() ? "" : " • " + names);
+        tvTitle.setText(fullTitle);
+
+        String timeStr = task.task_time == null ? "" : task.task_time;
+        if (isFromOverdueSection && occurrenceDate != null) {
+            tvTime.setText(DateUtils.display(occurrenceDate) + " • " + timeStr);
+        } else {
+            tvTime.setText(timeStr);
+        }
+
+        check.setChecked(task.completed);
+
+        boolean isOverdue = DateUtils.isTaskOverdue(occurrenceDate, task.task_time, task.completed);
+
+        if (task.completed) {
+            badgeOverdue.setVisibility(View.GONE);
+            tvTitle.setPaintFlags(tvTitle.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
+            card.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.stroke_muted));
+            card.setStrokeWidth(dpToPx(1f));
+            card.setCardBackgroundColor(Color.parseColor("#F8FAFC"));
+        } else if (isOverdue) {
+            badgeOverdue.setVisibility(View.VISIBLE);
+            tvTitle.setPaintFlags(tvTitle.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+            tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_primary));
+            card.setStrokeColor(Color.parseColor("#FCA5A5"));
+            card.setStrokeWidth(dpToPx(1.5f));
+            card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
+        } else {
+            badgeOverdue.setVisibility(View.GONE);
+            tvTitle.setPaintFlags(tvTitle.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+            tvTitle.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_primary));
+            card.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.stroke_muted));
+            card.setStrokeWidth(dpToPx(1f));
+            card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
+        }
+
+        TaskInteractions.bind(this, itemView, card, check, task, taskRepository, () -> {
+            tasks.removeIf(item -> task.id.equals(item.id));
+            overdueTasks.removeIf(item -> task.id.equals(item.id));
+            renderTasks();
+            renderOverdueSection();
+            refreshPetData();
+        });
+
+        check.setOnClickListener(v -> {
+            boolean requested = check.isChecked();
+            updateCompletion(task, occurrenceDate, requested, check);
+        });
+    }
+
+    private void updateCompletion(TaskDto task, String dateToComplete, boolean requestedState, CheckBox checkBox) {
+        if (task == null || dateToComplete == null) return;
+        final View expectedView = getView();
+        checkBox.setEnabled(false);
+
+        TaskRepository.Callback<TaskDto> callback = result -> {
+            if (!isAdded() || getView() != expectedView) return;
+            checkBox.setEnabled(true);
+            if (!result.isSuccess()) {
+                checkBox.setChecked(!requestedState);
+                showError(result.getMessage());
+            }
+            refreshPetData();
+        };
+
+        if (requestedState) {
+            taskRepository.complete(task.id, dateToComplete, callback);
+        } else {
+            taskRepository.uncomplete(task.id, dateToComplete, callback);
+        }
+    }
+
+    private void showEmptyTaskCard(String message) {
+        if (layoutTodaysCareList == null) return;
+        layoutTodaysCareList.removeAllViews();
+
+        MaterialCardView emptyCard = new MaterialCardView(requireContext());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        emptyCard.setLayoutParams(lp);
+        emptyCard.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
+        emptyCard.setRadius(dpToPx(16f));
+        emptyCard.setCardElevation(0);
+        emptyCard.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.stroke_muted));
+        emptyCard.setStrokeWidth(dpToPx(1f));
+
+        TextView tv = new TextView(requireContext());
+        tv.setText(message);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        tv.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_secondary));
+        tv.setGravity(Gravity.CENTER);
+        tv.setPadding(dpToPx(16f), dpToPx(24f), dpToPx(16f), dpToPx(24f));
+        emptyCard.addView(tv);
+
+        layoutTodaysCareList.addView(emptyCard);
+    }
+
     private void renderAppointment(List<AppointmentDto> appointments) {
+        if (appointmentTitle == null) return;
+
         if (appointments == null || appointments.isEmpty()) {
-            // 1. Căn giữa và đặt text thông báo
             appointmentTitle.setText("No appointments scheduled");
             appointmentTitle.setGravity(Gravity.CENTER);
             appointmentTitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-            appointmentTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+            appointmentTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
 
-            // Set font độ đậm 500 (Medium)
             try {
                 android.graphics.Typeface font = androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.figtree);
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P && font != null) {
@@ -290,24 +453,21 @@ public class home extends Fragment {
                 }
             } catch (Exception ignored) {}
 
-            // Set width match_parent để căn giữa chuẩn trong card
             ViewGroup.LayoutParams lp = appointmentTitle.getLayoutParams();
             if (lp != null) {
                 lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
                 appointmentTitle.setLayoutParams(lp);
             }
 
-            // 2. Ẩn các TextView phụ để card tự động co lại gọn gàng
             if (appointmentClinic != null) appointmentClinic.setVisibility(View.GONE);
             if (appointmentDate != null) appointmentDate.setVisibility(View.GONE);
             if (appointmentTime != null) appointmentTime.setVisibility(View.GONE);
             return;
         }
 
-        // --- KHI CÓ LỊCH HẸN: Hiển thị đầy đủ bình thường ---
         appointmentTitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         appointmentTitle.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        appointmentTitle.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15);
+        appointmentTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
 
         ViewGroup.LayoutParams lp = appointmentTitle.getLayoutParams();
         if (lp != null) {
@@ -343,25 +503,15 @@ public class home extends Fragment {
         }
     }
 
-    private void updateCompletion(int index) {
-        if (index < 0 || index >= tasks.size()) return;
-        TaskDto task = tasks.get(index);
-        boolean checked = checks[index].isChecked();
-        checks[index].setEnabled(false);
-        TaskRepository.Callback<TaskDto> callback = result -> {
-            if (!isAdded()) return;
-            checks[index].setEnabled(true);
-            if (!result.isSuccess()) {
-                checks[index].setChecked(!checked);
-                showError(result.getMessage());
-            }
-            refreshPetData();
-        };
-        if (checked) taskRepository.complete(task.id, today(), callback);
-        else taskRepository.uncomplete(task.id, today(), callback);
-    }
-
     private void showError(String message) {
         if (isAdded()) Toast.makeText(requireContext(), message == null ? "Unable to load data" : message, Toast.LENGTH_SHORT).show();
+    }
+
+    private int dpToPx(float dp) {
+        return (int) TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP,
+                dp,
+                getResources().getDisplayMetrics()
+        );
     }
 }

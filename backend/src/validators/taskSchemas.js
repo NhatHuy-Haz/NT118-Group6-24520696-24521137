@@ -17,7 +17,7 @@ const taskFields = {
   notes: z.string().nullable().optional(),
   start_date: date,
   task_time: time,
-  repeat_type: z.enum(['once', 'daily', 'weekly']),
+  repeat_type: z.enum(['once', 'daily', 'weekly', 'monthly']),
   repeat_until: date.nullable().optional(),
 };
 
@@ -26,8 +26,11 @@ const taskListQuery = z.object({
   from: date.optional(),
   to: date.optional(),
   pet_id: z.uuid().optional(),
-  status: z.enum(['all', 'completed', 'pending']).default('all'),
+  status: z.enum(['all', 'completed', 'pending', 'overdue']).default('all'),
 }).strict().superRefine((query, context) => {
+  if (query.status === 'overdue') {
+    return;
+  }
   if (query.date && (query.from || query.to)) {
     context.addIssue({
       code: 'custom',

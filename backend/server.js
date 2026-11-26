@@ -50,8 +50,18 @@ app.use('/v1', v1);
 app.use(notFound);
 app.use(errorHandler);
 
-process.on('unhandledRejection', (err) => console.error('Unhandled rejection:', err));
-process.on('uncaughtException', (err) => console.error('Uncaught exception:', err));
+process.on('unhandledRejection', (err) => {
+  console.error('[ERROR] Unhandled rejection:', err);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[ERROR] Uncaught exception:', err);
+});
 
 const PORT = process.env.PORT || 3000;
+<<<<<<< HEAD
 app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
+=======
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`[SERVER] Server is running on port ${PORT}`);
+});
+>>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7

@@ -23,7 +23,7 @@
             android:id="@+id/layout_schedule_care_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="24dp">
+            android:paddingBottom="32dp">
 
             <LinearLayout
                 android:id="@+id/layout_header"
@@ -32,6 +32,7 @@
                 android:layout_marginTop="36dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
+                android:paddingHorizontal="24dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
@@ -62,7 +63,7 @@
                     android:textFontWeight="700"
                     android:textSize="13sp"
                     app:cornerRadius="12dp"
-                    app:elevation="0dp"/>
+                    app:elevation="0dp" />
 
             </LinearLayout>
 
@@ -70,6 +71,7 @@
                 android:id="@+id/layout_tabs"
                 android:layout_width="0dp"
                 android:layout_height="45dp"
+                android:layout_marginHorizontal="24dp"
                 android:layout_marginTop="12dp"
                 android:background="@drawable/bg_gender_track"
                 android:orientation="horizontal"
@@ -104,171 +106,32 @@
                     android:textSize="14sp" />
             </LinearLayout>
 
-            <HorizontalScrollView
-                android:id="@+id/scroll_pets"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_care_pets"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:clipToPadding="false"
-                android:scrollbars="none"
+                android:orientation="horizontal"
+                android:paddingHorizontal="24dp"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/layout_tabs">
-
-                <LinearLayout
-                    android:id="@+id/layout_pets"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/card_pet_1"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="24dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/stroke_muted"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="12dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                app:cardCornerRadius="16dp"
-                                app:cardElevation="0dp">
-
-                                <ImageView
-                                    android:id="@+id/img_pet_1"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:contentDescription="@null"
-                                    android:scaleType="centerCrop"/>
-                            </com.google.android.material.card.MaterialCardView>
-
-                            <TextView
-                                android:id="@+id/tv_pet_1"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:fontFamily="@font/figtree"
-                                android:textColor="@color/txt_secondary"
-                                android:textFontWeight="500"
-                                android:textSize="14sp"
-                                tools:text="Mochi" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/card_pet_2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="12dp"
-                        app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="24dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/stroke_muted"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="12dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                app:cardCornerRadius="16dp"
-                                app:cardElevation="0dp">
-
-                                <ImageView
-                                    android:id="@+id/img_pet_2"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:contentDescription="@null"
-                                    android:scaleType="centerCrop"/>
-                            </com.google.android.material.card.MaterialCardView>
-
-                            <TextView
-                                android:id="@+id/tv_pet_2"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:fontFamily="@font/figtree"
-                                android:textColor="@color/txt_secondary"
-                                android:textFontWeight="500"
-                                android:textSize="14sp"
-                                tools:text="Luna" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/card_pet_3"
-                        android:layout_width="wrap_content"
-                        android:layout_height="44dp"
-                        android:layout_marginStart="12dp"
-                        app:cardBackgroundColor="@color/white"
-                        app:cardCornerRadius="24dp"
-                        app:cardElevation="0dp"
-                        app:strokeColor="@color/stroke_muted"
-                        app:strokeWidth="1dp">
-
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:paddingHorizontal="12dp">
-
-                            <com.google.android.material.card.MaterialCardView
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
-                                app:cardCornerRadius="16dp"
-                                app:cardElevation="0dp">
-
-                                <ImageView
-                                    android:id="@+id/img_pet_3"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent"
-                                    android:contentDescription="@null"
-                                    android:scaleType="centerCrop"/>
-                            </com.google.android.material.card.MaterialCardView>
-
-                            <TextView
-                                android:id="@+id/tv_pet_3"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:fontFamily="@font/figtree"
-                                android:textColor="@color/txt_secondary"
-                                android:textFontWeight="500"
-                                android:textSize="14sp"
-                                tools:text="Coco" />
-                        </LinearLayout>
-                    </com.google.android.material.card.MaterialCardView>
-
-                </LinearLayout>
-            </HorizontalScrollView>
+                app:layout_constraintTop_toBottomOf="@id/layout_tabs"
+                tools:listitem="@layout/item_home_pet" />
 
             <TextView
                 android:id="@+id/tv_month_year"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="24dp"
                 android:layout_marginTop="16dp"
                 android:fontFamily="@font/figtree"
                 android:textColor="@color/txt_secondary"
                 android:textFontWeight="600"
                 android:textSize="14sp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/scroll_pets"
+                app:layout_constraintTop_toBottomOf="@id/recycler_care_pets"
                 tools:text="November 2026" />
 
             <HorizontalScrollView
@@ -277,6 +140,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:clipToPadding="false"
+                android:paddingHorizontal="24dp"
                 android:scrollbars="none"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -301,10 +165,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/figtree"
-                            tools:text="Mon"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="500"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            tools:text="Mon" />
 
                         <TextView
                             android:id="@+id/tv_day_mon_num"
@@ -312,10 +176,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/figtree"
-                            tools:text="10"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
-                            android:textSize="16sp" />
+                            android:textSize="16sp"
+                            tools:text="10" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -332,10 +196,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/figtree"
-                            tools:text="Tue"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="500"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            tools:text="Tue" />
 
                         <TextView
                             android:id="@+id/tv_day_tue_num"
@@ -343,10 +207,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/figtree"
-                            tools:text="11"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
-                            android:textSize="16sp" />
+                            android:textSize="16sp"
+                            tools:text="11" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -363,10 +227,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/figtree"
-                            tools:text="Wed"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="500"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            tools:text="Wed" />
 
                         <TextView
                             android:id="@+id/tv_day_wed_num"
@@ -374,10 +238,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/figtree"
-                            tools:text="12"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
-                            android:textSize="16sp" />
+                            android:textSize="16sp"
+                            tools:text="12" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -394,10 +258,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/figtree"
-                            tools:text="Thu"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="500"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            tools:text="Thu" />
 
                         <TextView
                             android:id="@+id/tv_day_thu_num"
@@ -405,10 +269,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/figtree"
-                            tools:text="13"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
-                            android:textSize="16sp" />
+                            android:textSize="16sp"
+                            tools:text="13" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -425,10 +289,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/figtree"
-                            tools:text="Fri"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="500"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            tools:text="Fri" />
 
                         <TextView
                             android:id="@+id/tv_day_fri_num"
@@ -436,10 +300,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/figtree"
-                            tools:text="14"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
-                            android:textSize="16sp" />
+                            android:textSize="16sp"
+                            tools:text="14" />
                     </LinearLayout>
 
                     <LinearLayout
@@ -456,10 +320,10 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="@font/figtree"
-                            tools:text="Sat"
                             android:textColor="@color/txt_secondary"
                             android:textFontWeight="500"
-                            android:textSize="12sp" />
+                            android:textSize="12sp"
+                            tools:text="Sat" />
 
                         <TextView
                             android:id="@+id/tv_day_sat_num"
@@ -467,25 +331,96 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:fontFamily="@font/figtree"
-                            tools:text="15"
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="500"
-                            android:textSize="16sp" />
+                            android:textSize="16sp"
+                            tools:text="15" />
                     </LinearLayout>
 
                 </LinearLayout>
             </HorizontalScrollView>
 
+            <!-- OVERDUE TASKS SECTION -->
+            <LinearLayout
+                android:id="@+id/layout_overdue_section"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="16dp"
+                android:orientation="vertical"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/scroll_calendar">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_overdue_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:cardBackgroundColor="#FEF2F2"
+                    app:cardCornerRadius="14dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="#FECACA"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_clock"
+                            app:tint="@color/red_txt" />
+
+                        <TextView
+                            android:id="@+id/tv_overdue_header_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/figtree"
+                            android:text="Overdue Tasks (0)"
+                            android:textColor="@color/red_txt"
+                            android:textFontWeight="700"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:id="@+id/tv_overdue_toggle"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/figtree"
+                            android:text="Show"
+                            android:textColor="@color/red_txt"
+                            android:textFontWeight="600"
+                            android:textSize="13sp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:id="@+id/layout_overdue_items"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="vertical"
+                    android:visibility="gone" />
+
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/layout_timeline"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:layout_marginBottom="32dp"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="20dp"
                 android:orientation="vertical"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/scroll_calendar">
+                app:layout_constraintTop_toBottomOf="@id/layout_overdue_section">
 
                 <LinearLayout
                     android:id="@+id/item_task_1"
@@ -499,10 +434,10 @@
                         android:layout_width="70dp"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree"
-                        tools:text="08:00 AM"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="500"
-                        android:textSize="13sp" />
+                        android:textSize="13sp"
+                        tools:text="08:00 AM" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_task_1"
@@ -530,7 +465,7 @@
                                 android:checked="false"
                                 android:padding="12dp"
                                 app:buttonTint="@color/brand_primary"
-                                app:useMaterialThemeColors="false"/>
+                                app:useMaterialThemeColors="false" />
 
                             <TextView
                                 android:id="@+id/tv_task_1_title"
@@ -539,10 +474,10 @@
                                 android:layout_marginStart="12dp"
                                 android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Morning Walk &amp; Potty"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
-                                android:textSize="14sp" />
+                                android:textSize="14sp"
+                                tools:text="Morning Walk &amp; Potty" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
@@ -560,10 +495,10 @@
                         android:layout_width="70dp"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree"
-                        tools:text="09:00 AM"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="500"
-                        android:textSize="13sp" />
+                        android:textSize="13sp"
+                        tools:text="09:00 AM" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_task_2"
@@ -591,7 +526,7 @@
                                 android:checked="false"
                                 android:padding="12dp"
                                 app:buttonTint="@color/brand_primary"
-                                app:useMaterialThemeColors="false"/>
+                                app:useMaterialThemeColors="false" />
 
                             <TextView
                                 android:id="@+id/tv_task_2_title"
@@ -600,10 +535,10 @@
                                 android:layout_marginStart="12dp"
                                 android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Morning Feed (150g Kibble)"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
-                                android:textSize="14sp" />
+                                android:textSize="14sp"
+                                tools:text="Morning Feed (150g Kibble)" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
@@ -621,10 +556,10 @@
                         android:layout_width="70dp"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree"
-                        tools:text="12:00 PM"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="500"
-                        android:textSize="13sp" />
+                        android:textSize="13sp"
+                        tools:text="12:00 PM" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_task_3"
@@ -652,7 +587,7 @@
                                 android:checked="false"
                                 android:padding="12dp"
                                 app:buttonTint="@color/brand_primary"
-                                app:useMaterialThemeColors="false"/>
+                                app:useMaterialThemeColors="false" />
 
                             <TextView
                                 android:id="@+id/tv_task_3_title"
@@ -661,10 +596,10 @@
                                 android:layout_marginStart="12dp"
                                 android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Water Refill and Check"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
-                                android:textSize="14sp" />
+                                android:textSize="14sp"
+                                tools:text="Water Refill and Check" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
@@ -682,10 +617,10 @@
                         android:layout_width="70dp"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/figtree"
-                        tools:text="03:00 PM"
                         android:textColor="@color/txt_secondary"
                         android:textFontWeight="500"
-                        android:textSize="13sp" />
+                        android:textSize="13sp"
+                        tools:text="03:00 PM" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/card_task_4"
@@ -713,7 +648,7 @@
                                 android:checked="false"
                                 android:padding="12dp"
                                 app:buttonTint="@color/brand_primary"
-                                app:useMaterialThemeColors="false"/>
+                                app:useMaterialThemeColors="false" />
 
                             <TextView
                                 android:id="@+id/tv_task_4_title"
@@ -722,10 +657,10 @@
                                 android:layout_marginStart="12dp"
                                 android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
-                                tools:text="Afternoon Playtime"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="500"
-                                android:textSize="14sp" />
+                                android:textSize="14sp"
+                                tools:text="Afternoon Playtime" />
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>

@@ -15,13 +15,17 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.SpeciesDto;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.Calendar;
 import java.util.Locale;
-import com.example.nt118_group6_24520696_24521137.data.repository.*; import com.example.nt118_group6_24520696_24521137.data.remote.dto.*; import java.util.List;
+import com.example.nt118_group6_24520696_24521137.data.repository.*;
+
+import java.util.List;
 import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 public class profile_pet_add extends Fragment {
 

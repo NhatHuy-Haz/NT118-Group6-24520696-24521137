@@ -32,5 +32,33 @@
     <string name="privacy_title">Your pet\'s health record</string>
     <string name="privacy_subtitle">Authorized vets can scan this QR code to identify your pet and access its medical history, including examinations, diagnoses, vaccinations, prescriptions, and medical records.</string>
     <!-- TODO: Remove or change this placeholder text -->
+<<<<<<< HEAD
     <string name="mapbox_access_token">pk.eyJ1IjoicHZuaGF0aHV5MjAyIiwiYSI6ImNtd3RrZXE2ZTAyY20zMHB3em9jeXE2aGkifQ.Cfyd2GntkvL8mGjq2FZW0g</string>
+=======
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="task_add">Add Task</string>
+    <string name="task_edit">Edit Task</string>
+    <string name="task_save">Save Changes</string>
+    <string name="task_saving">Saving...</string>
+    <string name="task_loading">Loading task...</string>
+    <string name="task_retry">Retry loading task</string>
+    <string name="task_load_failed">Unable to load task details. Try again.</string>
+    <string name="task_saved">Task saved successfully</string>
+    <string name="task_save_failed">Unable to save task</string>
+    <string name="task_edit_series">Editing a recurring task changes the entire series.</string>
+    <string name="task_delete">Delete Task</string>
+    <string name="task_deleting">Deleting...</string>
+    <string name="task_delete_confirmation">Delete “%1$s”?</string>
+    <string name="task_delete_series">This deletes the entire recurring task.</string>
+    <string name="task_delete_all_pets">This removes the task for all assigned pets.</string>
+    <string name="task_delete_failed">Unable to delete task. Try again.</string>
+    <string name="otp_response_invalid">The server returned invalid code validity details. Please retry or contact support.</string>
+    <string name="otp_expires_in">Expires in: %1$s </string>
+    <string name="otp_expired">The code has expired. Request a new code.</string>
+    <string name="otp_resend">Resend code</string>
+    <string name="otp_resend_wait">Resend code in %1$ds</string>
+    <string name="otp_sending">Sending code...</string>
+    <string name="otp_verifying">Verifying...</string>
+    <string name="otp_verify">Verify</string>
+>>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
 </resources>
