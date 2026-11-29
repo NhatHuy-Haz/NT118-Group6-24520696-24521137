@@ -12,14 +12,27 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 119 >>
+<< /Length 412 >>
 stream
 BT
-/F1 12 Tf
+/F1 20 Tf
 72 740 Td
-(Pettie - FeLV Test Result) Tj
-0 -20 Td (Patient: Whisker) Tj
-0 -20 Td (Result: Negative.) Tj
+(Feline Leukemia Virus \(FeLV\) Test) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Whisker - Munchkin - Test date: 14 days ago) Tj
+0 -22 Td
+(Sample ......... Whole blood / serum) Tj
+0 -22 Td
+(Method ......... Rapid immunochromatographic test) Tj
+0 -22 Td
+(FeLV antigen ... Negative) Tj
+0 -22 Td
+(FIV antibody ... Negative) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Result: Negative for Feline Leukemia Virus.) Tj
 ET
 endstream
 endobj
@@ -34,5 +47,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-481
+773
 %%EOF

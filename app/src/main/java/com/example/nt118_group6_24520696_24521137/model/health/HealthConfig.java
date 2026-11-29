@@ -3,8 +3,8 @@ package com.example.nt118_group6_24520696_24521137.model.health;
 /**
  * Health-only API configuration.
  *
- * The base URL matches the app's existing RetrofitClient host. Use adb reverse
- * (adb reverse tcp:3000 tcp:3000) so localhost reaches the backend on the host machine.
+ * The base URL matches the app's existing RetrofitClient host.
+ * Backend is hosted on Azure at 48.193.45.184 (HTTP, no port suffix needed).
  */
 public final class HealthConfig {
 

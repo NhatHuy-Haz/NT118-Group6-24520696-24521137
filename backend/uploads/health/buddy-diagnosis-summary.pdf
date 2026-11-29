@@ -12,14 +12,27 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 142 >>
+<< /Length 500 >>
 stream
 BT
-/F1 12 Tf
+/F1 20 Tf
 72 740 Td
-(Pettie - Diagnosis Summary) Tj
-0 -20 Td (Patient: Buddy) Tj
-0 -20 Td (Diagnosis: Mild bacterial skin infection.) Tj
+(Diagnosis Summary) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Buddy - Corgi - Finalized by Dr. Sophie Nguyen) Tj
+0 -22 Td
+(Diagnosis ...... Mild bacterial skin infection) Tj
+0 -22 Td
+(Location ....... Dorsal area) Tj
+0 -22 Td
+(Notes .......... Lesion localized to the dorsal area; full recovery expected.) Tj
+0 -22 Td
+(Treatment ...... Oral antibiotics for 7 days and daily wound cleaning.) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Follow-up: Review in 7 days or sooner if the lesion worsens.) Tj
 ET
 endstream
 endobj
@@ -34,5 +47,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-504
+861
 %%EOF

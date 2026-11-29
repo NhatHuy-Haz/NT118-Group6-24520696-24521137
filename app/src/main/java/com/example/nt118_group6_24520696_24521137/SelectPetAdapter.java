@@ -12,7 +12,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.google.android.material.card.MaterialCardView;
 
 import java.util.ArrayList;

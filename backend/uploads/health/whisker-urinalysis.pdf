@@ -12,14 +12,29 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 153 >>
+<< /Length 459 >>
 stream
 BT
-/F1 12 Tf
+/F1 20 Tf
 72 740 Td
-(Pettie - Urinalysis) Tj
-0 -20 Td (Patient: Whisker) Tj
-0 -20 Td (Result: Specific gravity and pH are within normal limits.) Tj
+(Urinalysis) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Whisker - Munchkin - Test date: 45 days ago) Tj
+0 -22 Td
+(Color .......... Pale yellow) Tj
+0 -22 Td
+(Specific gravity 1.045  \(reference 1.015 - 1.060\)) Tj
+0 -22 Td
+(pH ............. 6.5      \(reference 5.5 - 7.5\)) Tj
+0 -22 Td
+(Protein ........ Negative) Tj
+0 -22 Td
+(Glucose ........ Negative) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Result: Specific gravity and pH are within normal limits.) Tj
 ET
 endstream
 endobj
@@ -34,5 +49,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-515
+820
 %%EOF

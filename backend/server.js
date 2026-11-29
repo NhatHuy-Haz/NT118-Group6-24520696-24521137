@@ -58,10 +58,6 @@ process.on('uncaughtException', (err) => {
 });
 
 const PORT = process.env.PORT || 3000;
-<<<<<<< HEAD
-app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT}`));
-=======
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`[SERVER] Server is running on port ${PORT}`);
 });
->>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7

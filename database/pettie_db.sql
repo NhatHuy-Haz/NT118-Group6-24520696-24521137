@@ -1,10 +1,29 @@
--- 1. Định nghĩa các kiểu ENUM (Bạn có thể thêm bớt giá trị tùy theo nhu cầu thực tế)
+-- ====================================================================
+-- PETTIE DATABASE - FULL SCHEMA + SEED
+-- File này có thể chạy lại trên database đã khởi tạo (idempotent).
+-- Runner (backend/scripts/seed-full.js) sẽ TRUNCATE dữ liệu trước khi chạy.
+-- ====================================================================
 SET search_path TO public;
-CREATE TYPE auth_provider_enum AS ENUM ('email', 'google', 'facebook');
-CREATE TYPE gender_enum AS ENUM ('male', 'female', 'other');
+
+-- 1. Định nghĩa các kiểu ENUM (guard để chạy lại không lỗi)
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'auth_provider_enum') THEN
+        CREATE TYPE auth_provider_enum AS ENUM ('email', 'google', 'facebook');
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'gender_enum') THEN
+        CREATE TYPE gender_enum AS ENUM ('male', 'female', 'other');
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'repeat_type_enum') THEN
+        CREATE TYPE repeat_type_enum AS ENUM ('once', 'daily', 'weekly');
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'appointment_status_enum') THEN
+        CREATE TYPE appointment_status_enum AS ENUM ('scheduled', 'completed', 'cancelled');
+    END IF;
+END $$;
 
 -- 2. Tạo bảng users
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     full_name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL,
@@ -21,10 +40,10 @@ CREATE TABLE users (
 );
 
 -- 3. Tạo các chỉ mục (Indexes)
-CREATE UNIQUE INDEX uq_users_email ON users (lower(email));
-CREATE UNIQUE INDEX uq_users_provider ON users (auth_provider, provider_user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email ON users (lower(email));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_users_provider ON users (auth_provider, provider_user_id);
 
-CREATE TABLE otps (
+CREATE TABLE IF NOT EXISTS otps (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     email VARCHAR(255) NOT NULL,
     code_hash VARCHAR(255) NOT NULL,
@@ -35,30 +54,43 @@ CREATE TABLE otps (
 );
 
 -- 5. Tạo chỉ mục (Index) cho bảng otps
-CREATE INDEX idx_otps_lookup ON otps (lower(email), created_at);
-CREATE SCHEMA public;
+CREATE INDEX IF NOT EXISTS idx_otps_lookup ON otps (lower(email), created_at);
+CREATE SCHEMA IF NOT EXISTS public;
+
+-- ====================================================================
+-- SEED USERS
+-- Mật khẩu test cho cả 3 tài khoản: 123456 (bcrypt, 10 rounds)
+-- ====================================================================
+INSERT INTO users (id, full_name, email, password_hash, auth_provider, phone_number, gender, date_of_birth, email_verified_at)
+VALUES
+  ('a0000000-0000-4000-8000-000000000001', 'Phan Vu Nhat Huy', 'pvnhathuy202@gmail.com',
+   '$2b$10$WpoGDLTTZJ5KXzTpqB33JugNCDX5dBEhnY4NeKEmJzp1oLS3s0/OG', 'email', '0901234567', 'male', '2004-01-20', NOW()),
+  ('9bbb5e27-64a3-4285-8792-dd20e79adbdc', 'Menu', 'huypvn@suctremmt.com',
+   '$2b$10$WpoGDLTTZJ5KXzTpqB33JugNCDX5dBEhnY4NeKEmJzp1oLS3s0/OG', 'email', '0902345678', 'female', '2003-05-12', NOW()),
+  ('23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d', 'Nhat Huy', 'pvnhathuy204@gmail.com',
+   '$2b$10$WpoGDLTTZJ5KXzTpqB33JugNCDX5dBEhnY4NeKEmJzp1oLS3s0/OG', 'email', '0903456789', 'male', '2004-09-08', NOW())
+ON CONFLICT (id) DO UPDATE SET
+  full_name = EXCLUDED.full_name,
+  email = EXCLUDED.email,
+  password_hash = EXCLUDED.password_hash,
+  auth_provider = EXCLUDED.auth_provider,
+  email_verified_at = EXCLUDED.email_verified_at;
+
 SELECT current_schema();
 SELECT * FROM users;
 
--- 1. Tạo Sequence cho health_id và Enum cho gender (nếu chưa có)
+-- 1. Tạo Sequence cho health_id
 CREATE SEQUENCE IF NOT EXISTS pet_health_id_seq START WITH 1 INCREMENT BY 1;
 
-DO $$ 
-BEGIN
-    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'gender_enum') THEN
-        CREATE TYPE gender_enum AS ENUM ('MALE', 'FEMALE', 'OTHER');
-    END IF;
-END $$;
-
 -- 2. Bảng pet_species
-CREATE TABLE pet_species (
+CREATE TABLE IF NOT EXISTS pet_species (
     id SMALLSERIAL PRIMARY KEY,
     code VARCHAR(30) NOT NULL UNIQUE,
     name VARCHAR(50) NOT NULL
 );
 
 -- 3. Bảng pets
-CREATE TABLE pets (
+CREATE TABLE IF NOT EXISTS pets (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id),
     species_id SMALLINT NOT NULL REFERENCES pet_species(id),
@@ -80,40 +112,83 @@ CREATE TABLE pets (
 COMMENT ON COLUMN pets.deleted_at IS 'Delete pet profile: đánh dấu, KHÔNG xóa dòng';
 
 -- Index cho bảng pets
-CREATE INDEX idx_pets_user_active ON pets(user_id);
-CREATE UNIQUE INDEX uq_pets_user_name
+CREATE INDEX IF NOT EXISTS idx_pets_user_active ON pets(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pets_user_name
   ON pets (user_id, lower(name)) WHERE deleted_at IS NULL;
-  
+
 -- 4. Bảng pet_allergies
-CREATE TABLE pet_allergies (
+CREATE TABLE IF NOT EXISTS pet_allergies (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     pet_id UUID NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
     allergen VARCHAR(100) NOT NULL
 );
 
 -- Index cho bảng pet_allergies
-CREATE UNIQUE INDEX uq_pet_allergies ON pet_allergies(pet_id, lower(allergen));
-INSERT INTO pet_species (code, name) VALUES
-  ('dog', 'Dog'),
-  ('cat', 'Cat'),
-  ('hamster', 'Hamster'),
-  ('rabbit', 'Rabbit'),
-  ('bird', 'Bird'),
-  ('fish', 'Fish'),
-  ('other', 'Other')
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pet_allergies ON pet_allergies(pet_id, lower(allergen));
+
+-- Seed species (bảng danh mục - giữ nguyên khi reset)
+INSERT INTO pet_species (id, code, name) VALUES
+  (1, 'dog', 'Dog'),
+  (2, 'cat', 'Cat'),
+  (3, 'hamster', 'Hamster'),
+  (4, 'rabbit', 'Rabbit'),
+  (5, 'bird', 'Bird'),
+  (6, 'fish', 'Fish'),
+  (7, 'other', 'Other')
 ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
-SELECT * FROM pets ORDER BY id;
+SELECT setval('pet_species_id_seq', (SELECT MAX(id) FROM pet_species));
+
+-- ====================================================================
+-- SEED PETS (thuộc tài khoản chính pvnhathuy202@gmail.com)
+-- ====================================================================
+INSERT INTO pets (id, user_id, species_id, name, breed, gender, date_of_birth, weight_kg, avatar_url, last_vet_visit_date)
+VALUES
+  ('d1111111-1111-4111-8111-111111111111', 'a0000000-0000-4000-8000-000000000001', 1, 'Buddy', 'Corgi', 'male',
+   '2021-03-15', 12.50, 'https://images.unsplash.com/photo-1612536057832-2ff7ead58194?w=600', CURRENT_DATE - INTERVAL '12 days'),
+  ('d2222222-2222-4222-8222-222222222222', 'a0000000-0000-4000-8000-000000000001', 2, 'Whisker', 'Munchkin', 'female',
+   '2022-07-01', 4.20, 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600', CURRENT_DATE - INTERVAL '10 days')
+ON CONFLICT (id) DO UPDATE SET
+  user_id = EXCLUDED.user_id,
+  species_id = EXCLUDED.species_id,
+  name = EXCLUDED.name,
+  breed = EXCLUDED.breed,
+  gender = EXCLUDED.gender,
+  date_of_birth = EXCLUDED.date_of_birth,
+  weight_kg = EXCLUDED.weight_kg,
+  avatar_url = EXCLUDED.avatar_url,
+  last_vet_visit_date = EXCLUDED.last_vet_visit_date;
+
+-- Pets phụ cho 2 user review (để appointment/review có pet hợp lệ)
+INSERT INTO pets (id, user_id, species_id, name, breed, gender, date_of_birth, weight_kg)
+VALUES
+  ('e1111111-1111-4111-8111-111111111111', '9bbb5e27-64a3-4285-8792-dd20e79adbdc', 1, 'Sugar', 'American Shorthair', 'male',
+   '2020-11-02', 5.10),
+  ('e2222222-2222-4222-8222-222222222222', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d', 2, 'Brownie', 'Domestic Shorthair', 'female',
+   '2019-06-18', 4.60)
+ON CONFLICT (id) DO UPDATE SET
+  user_id = EXCLUDED.user_id,
+  species_id = EXCLUDED.species_id,
+  name = EXCLUDED.name,
+  breed = EXCLUDED.breed,
+  gender = EXCLUDED.gender,
+  date_of_birth = EXCLUDED.date_of_birth,
+  weight_kg = EXCLUDED.weight_kg;
+
+-- ====================================================================
+-- SEED PET ALLERGIES
+-- ====================================================================
+INSERT INTO pet_allergies (id, pet_id, allergen) VALUES
+  ('a1111111-1111-4111-8111-111111111111', 'd1111111-1111-4111-8111-111111111111', 'Chicken'),
+  ('a2222222-2222-4222-8222-222222222222', 'd1111111-1111-4111-8111-111111111111', 'Pollen'),
+  ('a3333333-3333-4333-8333-333333333333', 'd2222222-2222-4222-8222-222222222222', 'Seafood')
+ON CONFLICT (id) DO NOTHING;
+
+SELECT * FROM pets ORDER BY created_at;
 SELECT * FROM pet_species ORDER BY id;
 
-SELECT * FROM tasks;
-
--- 1. Tạo các kiểu ENUM
-CREATE TYPE repeat_type_enum AS ENUM ('once', 'daily', 'weekly', 'monthly');
-CREATE TYPE appointment_status_enum AS ENUM ('scheduled', 'completed', 'cancelled');
-
 -- 2. Tạo bảng tasks
-CREATE TABLE tasks (
+CREATE TABLE IF NOT EXISTS tasks (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     title VARCHAR(150) NOT NULL,
@@ -127,10 +202,10 @@ CREATE TABLE tasks (
 );
 
 -- Indexes cho bảng tasks
-CREATE INDEX idx_tasks_user_start ON tasks (user_id, start_date);
+CREATE INDEX IF NOT EXISTS idx_tasks_user_start ON tasks (user_id, start_date);
 
 -- 3. Tạo bảng trung gian task_pets (Quan hệ nhiều-nhiều giữa tasks và pets)
-CREATE TABLE task_pets (
+CREATE TABLE IF NOT EXISTS task_pets (
     task_id UUID NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
     pet_id UUID NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
     
@@ -138,10 +213,10 @@ CREATE TABLE task_pets (
 );
 
 -- Index tra cứu ngược từ pet_id
-CREATE INDEX idx_task_pets_pet ON task_pets (pet_id, task_id);
+CREATE INDEX IF NOT EXISTS idx_task_pets_pet ON task_pets (pet_id, task_id);
 
 -- 4. Tạo bảng task_completions
-CREATE TABLE task_completions (
+CREATE TABLE IF NOT EXISTS task_completions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     task_id UUID NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
     occurrence_date DATE NOT NULL,
@@ -149,6 +224,35 @@ CREATE TABLE task_completions (
     
     CONSTRAINT idx_task_completions_task_occurrence UNIQUE (task_id, occurrence_date)
 );
+
+-- ====================================================================
+-- SEED TASKS
+-- ====================================================================
+INSERT INTO tasks (id, user_id, title, notes, start_date, task_time, repeat_type, repeat_until)
+VALUES
+  ('70000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Morning walk', 'Walk Buddy for 30 minutes around the park.', CURRENT_DATE, '07:00', 'daily', CURRENT_DATE + INTERVAL '30 days'),
+  ('70000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000001', 'Brush coat', 'Brush Whisker to reduce shedding and hairballs.', CURRENT_DATE, '20:00', 'weekly', CURRENT_DATE + INTERVAL '60 days'),
+  ('70000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000001', 'Give heartworm pill', 'Monthly heartworm prevention for both pets.', CURRENT_DATE, '08:30', 'once', NULL)
+ON CONFLICT (id) DO UPDATE SET
+  title = EXCLUDED.title,
+  notes = EXCLUDED.notes,
+  start_date = EXCLUDED.start_date,
+  task_time = EXCLUDED.task_time,
+  repeat_type = EXCLUDED.repeat_type,
+  repeat_until = EXCLUDED.repeat_until;
+
+INSERT INTO task_pets (task_id, pet_id) VALUES
+  ('70000000-0000-4000-8000-000000000001', 'd1111111-1111-4111-8111-111111111111'),
+  ('70000000-0000-4000-8000-000000000002', 'd2222222-2222-4222-8222-222222222222'),
+  ('70000000-0000-4000-8000-000000000003', 'd1111111-1111-4111-8111-111111111111'),
+  ('70000000-0000-4000-8000-000000000003', 'd2222222-2222-4222-8222-222222222222')
+ON CONFLICT (task_id, pet_id) DO NOTHING;
+
+INSERT INTO task_completions (id, task_id, occurrence_date) VALUES
+  ('71000000-0000-4000-8000-000000000001', '70000000-0000-4000-8000-000000000001', CURRENT_DATE)
+ON CONFLICT (task_id, occurrence_date) DO NOTHING;
+
+SELECT * FROM tasks;
 
 
 -- ==========================================================
@@ -188,9 +292,15 @@ CREATE TABLE IF NOT EXISTS clinic_opening_hours (
     day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
     open_time TIME NOT NULL DEFAULT '08:00:00',
     close_time TIME NOT NULL DEFAULT '20:00:00',
+    break_start TIME,
+    break_end TIME,
     is_closed BOOLEAN NOT NULL DEFAULT false,
     CONSTRAINT uq_clinic_opening_hours UNIQUE (clinic_id, day_of_week)
 );
+
+-- Bổ sung cột giờ nghỉ trưa cho database cũ (idempotent)
+ALTER TABLE clinic_opening_hours ADD COLUMN IF NOT EXISTS break_start TIME;
+ALTER TABLE clinic_opening_hours ADD COLUMN IF NOT EXISTS break_end TIME;
 
 -- 4. Bảng clinic_services (Dịch vụ của phòng khám)
 CREATE TABLE IF NOT EXISTS clinic_services (
@@ -527,6 +637,101 @@ SELECT
   'Bận việc đột xuất không thể đưa thú cưng đi khám đúng hẹn',
   NOW() - INTERVAL '20 days'
 FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
+ON CONFLICT (id) DO NOTHING;
+
+-- 3b. Ba lịch COMPLETED của Buddy - khớp chính xác 3 medical_records (OFFSET 0/1/2)
+INSERT INTO appointments (
+  id, booking_code, user_id, pet_id, clinic_id, service_id,
+  appointment_date, appointment_time, status, total_price, payment_method, payment_status, created_at
+)
+SELECT
+  'b4444444-4444-4444-8444-444444444444', '#PT-7701', u.id,
+  'd1111111-1111-4111-8111-111111111111', 'c1111111-1111-4111-8111-111111111111',
+  'a6ed6544-4e5c-44e1-b41e-3adad7fce8fe',
+  (CURRENT_DATE - INTERVAL '12 days')::date, '10:00', 'COMPLETED', 150000.00, 'MoMo Wallet', 'PAID',
+  NOW() - INTERVAL '12 days'
+FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO appointments (
+  id, booking_code, user_id, pet_id, clinic_id, service_id,
+  appointment_date, appointment_time, status, total_price, payment_method, payment_status, created_at
+)
+SELECT
+  'b5555555-5555-4555-8555-555555555555', '#PT-7702', u.id,
+  'd1111111-1111-4111-8111-111111111111', 'c4444444-4444-4444-8444-444444444444',
+  'f0584736-1280-4bcf-a5fa-c89a1829b4b4',
+  (CURRENT_DATE - INTERVAL '30 days')::date, '11:00', 'COMPLETED', 200000.00, 'ZaloPay', 'PAID',
+  NOW() - INTERVAL '30 days'
+FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO appointments (
+  id, booking_code, user_id, pet_id, clinic_id, service_id,
+  appointment_date, appointment_time, status, total_price, payment_method, payment_status, created_at
+)
+SELECT
+  'b6666666-6666-4666-8666-666666666666', '#PT-7703', u.id,
+  'd1111111-1111-4111-8111-111111111111', 'c6666666-6666-4666-8666-666666666666',
+  '253e26a4-3532-4803-ae67-cd4cace9ced2',
+  (CURRENT_DATE - INTERVAL '55 days')::date, '09:30', 'COMPLETED', 180000.00, 'MoMo Wallet', 'PAID',
+  NOW() - INTERVAL '55 days'
+FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
+ON CONFLICT (id) DO NOTHING;
+
+-- 3c. 30 lịch COMPLETED tương ứng với 30 clinic_reviews (mỗi review 1 appointment)
+INSERT INTO appointments (
+  id, booking_code, user_id, pet_id, clinic_id, service_id,
+  appointment_date, appointment_time, status, total_price, payment_method, payment_status, created_at
+)
+SELECT
+  v.appt_id,
+  v.code,
+  v.user_id,
+  CASE WHEN v.user_id = '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid
+       THEN 'e1111111-1111-4111-8111-111111111111'::uuid
+       ELSE 'e2222222-2222-4222-8222-222222222222'::uuid END,
+  v.clinic_id,
+  (SELECT cs.id FROM clinic_services cs WHERE cs.clinic_id = v.clinic_id ORDER BY cs.id LIMIT 1),
+  (CURRENT_DATE - v.days_ago)::date,
+  '09:00',
+  'COMPLETED',
+  20.00,
+  'MoMo Wallet',
+  'PAID',
+  NOW() - (v.days_ago::text || ' days')::interval
+FROM (VALUES
+  ('1156ccb5-4d13-47b3-9578-9a29129c560d'::uuid, 'BKR0001', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c1111111-1111-4111-8111-111111111111'::uuid, 6),
+  ('93985158-f4b8-426b-8cd5-a7d2757e32e7'::uuid, 'BKR0002', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c1111111-1111-4111-8111-111111111111'::uuid, 7),
+  ('3b8c8953-6596-4b85-8c85-5bb9e31f482e'::uuid, 'BKR0003', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c1111111-1111-4111-8111-111111111111'::uuid, 8),
+  ('d36eacbf-e01d-497c-8941-635246115a2e'::uuid, 'BKR0004', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c2222222-2222-4222-8222-222222222222'::uuid, 9),
+  ('a06cc318-402e-4117-944f-d0aaeee3a143'::uuid, 'BKR0005', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c2222222-2222-4222-8222-222222222222'::uuid, 10),
+  ('e42d8244-bb59-4543-a418-87eabed2a666'::uuid, 'BKR0006', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c2222222-2222-4222-8222-222222222222'::uuid, 11),
+  ('d44966a3-dbff-496f-b11b-2909c22ae43f'::uuid, 'BKR0007', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c3333333-3333-4333-8333-333333333333'::uuid, 12),
+  ('b7a22c24-f291-4e18-8686-887e986005b8'::uuid, 'BKR0008', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c3333333-3333-4333-8333-333333333333'::uuid, 13),
+  ('eae81ffe-cea1-4544-a931-a694548e0211'::uuid, 'BKR0009', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c3333333-3333-4333-8333-333333333333'::uuid, 14),
+  ('038881c8-03c0-4b6d-816b-44ad7ae8f105'::uuid, 'BKR0010', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c4444444-4444-4444-8444-444444444444'::uuid, 15),
+  ('dc91865a-b306-4d63-8681-3c674e8e41a7'::uuid, 'BKR0011', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c4444444-4444-4444-8444-444444444444'::uuid, 16),
+  ('91e3753c-1401-46d1-98cc-771f0614a811'::uuid, 'BKR0012', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c4444444-4444-4444-8444-444444444444'::uuid, 17),
+  ('f88603a1-0884-4fed-a72c-30862a6ee68f'::uuid, 'BKR0013', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c5555555-5555-4555-8555-555555555555'::uuid, 18),
+  ('cec18f0b-7144-4e60-8237-85b99871404e'::uuid, 'BKR0014', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c5555555-5555-4555-8555-555555555555'::uuid, 19),
+  ('cfe087df-5711-4036-954f-7f676b432e19'::uuid, 'BKR0015', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c5555555-5555-4555-8555-555555555555'::uuid, 20),
+  ('9a1d5b15-1d37-42d0-9a6e-076defc567a3'::uuid, 'BKR0016', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c6666666-6666-4666-8666-666666666666'::uuid, 21),
+  ('435b9f58-c7c1-43b0-865e-3c4b2f1f0cfb'::uuid, 'BKR0017', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c6666666-6666-4666-8666-666666666666'::uuid, 22),
+  ('69cb1d00-14e5-4225-8b2d-b7753c30c63f'::uuid, 'BKR0018', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c6666666-6666-4666-8666-666666666666'::uuid, 23),
+  ('a8e6feea-faa2-42b2-9b40-b28c6396e9ff'::uuid, 'BKR0019', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c7777777-7777-4777-8777-777777777777'::uuid, 24),
+  ('ce7e1dd0-a0e7-4a30-981d-83dbd313b0b0'::uuid, 'BKR0020', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c7777777-7777-4777-8777-777777777777'::uuid, 25),
+  ('5d804b08-8b55-400b-ab8e-ecfd1772d541'::uuid, 'BKR0021', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c7777777-7777-4777-8777-777777777777'::uuid, 26),
+  ('b6e37943-ca73-4544-8847-790c56dfbb27'::uuid, 'BKR0022', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c8888888-8888-4888-8888-888888888888'::uuid, 27),
+  ('c6837729-9602-4d49-af38-a692e217cc7d'::uuid, 'BKR0023', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c8888888-8888-4888-8888-888888888888'::uuid, 28),
+  ('daadc687-63eb-4f34-970b-0bb0fa5f5d75'::uuid, 'BKR0024', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c8888888-8888-4888-8888-888888888888'::uuid, 29),
+  ('929f4b59-0ce1-416d-b61c-39127a95eac6'::uuid, 'BKR0025', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c9999999-9999-4999-8999-999999999999'::uuid, 30),
+  ('2eada2b3-95f8-4781-a567-76bbc5908f83'::uuid, 'BKR0026', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'c9999999-9999-4999-8999-999999999999'::uuid, 31),
+  ('6e060de3-d0b8-400f-bb5d-55f687b918ba'::uuid, 'BKR0027', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'c9999999-9999-4999-8999-999999999999'::uuid, 32),
+  ('c5879015-db30-49e7-a0ed-3eba9ab32b78'::uuid, 'BKR0028', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid, 33),
+  ('c6f7cc31-0535-4b42-aa2c-eac3e0b2a94b'::uuid, 'BKR0029', '9bbb5e27-64a3-4285-8792-dd20e79adbdc'::uuid, 'caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid, 34),
+  ('6820148f-fb35-40c8-8d23-14ff6551c406'::uuid, 'BKR0030', '23ebf768-c2ca-4493-bdc5-5e3ab09a9b0d'::uuid, 'caaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid, 35)
+) AS v(appt_id, code, user_id, clinic_id, days_ago)
 ON CONFLICT (id) DO NOTHING;
 
 -- 4. Bảng clinic_reviews (Đánh giá phòng khám)

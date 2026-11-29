@@ -135,7 +135,7 @@ exports.createPayment = async (req, res) => {
     if (!zaloRes.success || !hasValidUrl) {
       // Tự động fallback sang Sandbox Checkout web nội bộ trên server
       const protocol = req.protocol || 'http';
-      const host = req.get('host') || 'localhost:3000';
+      const host = req.get('host') || '48.193.45.184';
       paymentUrl = `${protocol}://${host}/v1/payments/sandbox-gateway?appointmentId=${apptRow.id}&method=ZaloPay`;
     }
 
@@ -169,7 +169,7 @@ exports.createPayment = async (req, res) => {
 
     if (!momoRes.success || !hasValidUrl) {
       const protocol = req.protocol || 'http';
-      const host = req.get('host') || 'localhost:3000';
+      const host = req.get('host') || '48.193.45.184';
       paymentUrl = `${protocol}://${host}/v1/payments/sandbox-gateway?appointmentId=${apptRow.id}&method=MoMo%20Wallet`;
     }
 

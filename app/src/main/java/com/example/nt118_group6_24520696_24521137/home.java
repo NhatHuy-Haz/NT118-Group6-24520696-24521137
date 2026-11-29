@@ -24,7 +24,7 @@ import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.TaskDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.MockAppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
@@ -99,35 +99,11 @@ public class home extends Fragment {
         });
         recyclerPets.setAdapter(petAdapter);
 
-<<<<<<< HEAD
-        // Ánh xạ các thành phần task giữ nguyên
-        taskCards = new MaterialCardView[]{
-                view.findViewById(R.id.card_task_1),
-                view.findViewById(R.id.card_task_2),
-                view.findViewById(R.id.card_task_3)
-        };
-        taskTitles = new TextView[]{
-                view.findViewById(R.id.tv_task_1_title),
-                view.findViewById(R.id.tv_task_2_title),
-                view.findViewById(R.id.tv_task_3_title)
-        };
-        taskTimes = new TextView[]{
-                view.findViewById(R.id.tv_task_1_time),
-                view.findViewById(R.id.tv_task_2_time),
-                view.findViewById(R.id.tv_task_3_time)
-        };
-        checks = new CheckBox[]{
-                view.findViewById(R.id.check_task_1),
-                view.findViewById(R.id.check_task_2),
-                view.findViewById(R.id.check_task_3)
-        };
-=======
         layoutTodaysCareList = view.findViewById(R.id.layout_todays_care_list);
         layoutHomeOverdueSection = view.findViewById(R.id.layout_home_overdue_section);
         layoutHomeOverdueItems = view.findViewById(R.id.layout_home_overdue_items);
         tvHomeOverdueHeaderTitle = view.findViewById(R.id.tv_home_overdue_header_title);
         tvHomeOverdueToggle = view.findViewById(R.id.tv_home_overdue_toggle);
->>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
 
         View cardHomeOverdueHeader = view.findViewById(R.id.card_home_overdue_header);
         if (cardHomeOverdueHeader != null) {

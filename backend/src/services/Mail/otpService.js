@@ -33,11 +33,7 @@ async function createAndSendOtp(email) {
       [email]
     );
     if (last.rows[0] && Date.now() - last.rows[0].created_at.getTime() < RESEND_COOLDOWN_SEC * 1000) {
-<<<<<<< HEAD
       throw new AppError(429, `Please wait ${RESEND_COOLDOWN_SEC} seconds before requesting a new code`, 'OTP_COOLDOWN');
-=======
-      throw new AppError(429, 'Please wait 60 seconds before requesting another code.', 'OTP_COOLDOWN');
->>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
     }
 
     let code, codeHash;

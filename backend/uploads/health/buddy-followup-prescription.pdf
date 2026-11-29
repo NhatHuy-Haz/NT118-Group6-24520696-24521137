@@ -12,14 +12,27 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 154 >>
+<< /Length 417 >>
 stream
 BT
-/F1 12 Tf
+/F1 20 Tf
 72 740 Td
-(Pettie - Follow-up Prescription) Tj
-0 -20 Td (Patient: Buddy) Tj
-0 -20 Td (Medication: Omega-3 Fish Oil 500 mg, once daily.) Tj
+(Prescription - Omega-3 Fish Oil) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Buddy - Corgi - Prescribed by Dr. Michael Tran) Tj
+0 -22 Td
+(Medication ..... Omega-3 Fish Oil 500 mg) Tj
+0 -22 Td
+(Dosage ......... 1 capsule once daily) Tj
+0 -22 Td
+(Duration ....... 30 days) Tj
+0 -22 Td
+(Instructions ... Mix with the regular meal.) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Diagnosis: Seasonal allergic dermatitis.) Tj
 ET
 endstream
 endobj
@@ -34,5 +47,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-516
+778
 %%EOF

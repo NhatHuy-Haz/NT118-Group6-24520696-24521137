@@ -12,14 +12,27 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 155 >>
+<< /Length 403 >>
 stream
 BT
-/F1 12 Tf
+/F1 20 Tf
 72 740 Td
-(Pettie - Prescription) Tj
-0 -20 Td (Patient: Whisker) Tj
-0 -20 Td (Medication: Metronidazole 125 mg, twice daily for 5 days.) Tj
+(Prescription - Metronidazole) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Whisker - Munchkin - Prescribed by Dr. Laura Nguyen) Tj
+0 -22 Td
+(Medication ..... Metronidazole 125 mg) Tj
+0 -22 Td
+(Dosage ......... 1 tablet twice daily) Tj
+0 -22 Td
+(Duration ....... 5 days) Tj
+0 -22 Td
+(Instructions ... Give with food.) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Diagnosis: Mild gastrointestinal upset.) Tj
 ET
 endstream
 endobj
@@ -34,5 +47,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-517
+764
 %%EOF

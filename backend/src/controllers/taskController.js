@@ -109,10 +109,6 @@ exports.uncompleteTask = async (req, res) => {
   console.log(`[TASK] Task completion unmarked successfully. taskId=${req.params.taskId}, date=${req.params.date}, userId=${req.userId}`);
   res.json({
     success: true,
-<<<<<<< HEAD
-    message: 'Completion status removed',
-    data: result,
-=======
     message: 'Đã bỏ trạng thái hoàn thành',
     data: {
       ...result,
@@ -121,6 +117,5 @@ exports.uncompleteTask = async (req, res) => {
       occurrence_date: req.params.date,
       completed: false,
     },
->>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
   });
 };

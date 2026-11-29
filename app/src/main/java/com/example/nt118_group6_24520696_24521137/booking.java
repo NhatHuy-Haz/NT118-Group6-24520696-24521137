@@ -22,7 +22,7 @@ import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicDetailDt
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicServiceDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.CreateAppointmentRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.OpeningHourDto;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.RescheduleAppointmentRequest;
 import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.ClinicRepository;
@@ -571,7 +571,7 @@ public class booking extends Fragment {
             // Chuyển sang màn hình Secure Payment (payment.java)
             String petName = "";
             if (petAdapter != null && petAdapter.getPets() != null) {
-                for (com.example.nt118_group6_24520696_24521137.data.remote.dto.PetDto p : petAdapter.getPets()) {
+                for (PetDto p : petAdapter.getPets()) {
                     if (p != null && selectedPetId.equals(p.id)) {
                         petName = p.name != null ? p.name : "";
                         break;

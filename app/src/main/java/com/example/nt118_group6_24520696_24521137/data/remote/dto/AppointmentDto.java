@@ -1,11 +1,7 @@
-<<<<<<< HEAD:app/src/main/java/com/example/nt118_group6_24520696_24521137/data/remote/dto/AppointmentDto.java
 package com.example.nt118_group6_24520696_24521137.data.remote.dto;
 
 import com.google.gson.annotations.SerializedName;
 import java.io.Serializable;
-=======
-package com.example.nt118_group6_24520696_24521137.data.remote.dto.Task;
->>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7:app/src/main/java/com/example/nt118_group6_24520696_24521137/data/remote/dto/Task/AppointmentDto.java
 
 public class AppointmentDto implements Serializable {
     public String id;

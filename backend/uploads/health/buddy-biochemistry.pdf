@@ -12,14 +12,27 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 145 >>
+<< /Length 449 >>
 stream
 BT
-/F1 12 Tf
+/F1 20 Tf
 72 740 Td
-(Pettie - Biochemistry Panel) Tj
-0 -20 Td (Patient: Buddy) Tj
-0 -20 Td (Result: Liver and kidney values are normal.) Tj
+(Biochemistry Panel) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Buddy - Corgi - Test date: 30 days ago) Tj
+0 -22 Td
+(ALT ............ 45 U/L    \(reference 10 - 100\)) Tj
+0 -22 Td
+(AST ............ 28 U/L    \(reference 10 - 50\)) Tj
+0 -22 Td
+(BUN ............ 18 mg/dL  \(reference 7 - 27\)) Tj
+0 -22 Td
+(Creatinine ..... 1.1 mg/dL \(reference 0.5 - 1.8\)) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Result: Liver and kidney values are normal.) Tj
 ET
 endstream
 endobj
@@ -34,5 +47,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-507
+810
 %%EOF

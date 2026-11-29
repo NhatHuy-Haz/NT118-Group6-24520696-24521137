@@ -12,14 +12,27 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 157 >>
+<< /Length 494 >>
 stream
 BT
-/F1 12 Tf
+/F1 20 Tf
 72 740 Td
-(Pettie - Complete Blood Count) Tj
-0 -20 Td (Patient: Buddy) Tj
-0 -20 Td (Result: All values within the normal reference range.) Tj
+(Complete Blood Count \(CBC\)) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Buddy - Corgi - Test date: 12 days ago) Tj
+0 -22 Td
+(WBC ............ 9.2 x10^9/L   \(reference 6.0 - 17.0\)) Tj
+0 -22 Td
+(RBC ............ 7.1 x10^12/L  \(reference 5.5 - 8.5\)) Tj
+0 -22 Td
+(Hemoglobin ..... 15.4 g/dL     \(reference 12.0 - 18.0\)) Tj
+0 -22 Td
+(Platelets ...... 310 x10^9/L   \(reference 200 - 500\)) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Result: All values within the normal reference range.) Tj
 ET
 endstream
 endobj
@@ -34,5 +47,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-519
+855
 %%EOF

@@ -12,14 +12,27 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
 endobj
 5 0 obj
-<< /Length 148 >>
+<< /Length 426 >>
 stream
 BT
-/F1 12 Tf
+/F1 20 Tf
 72 740 Td
-(Pettie - Prescription) Tj
-0 -20 Td (Patient: Whisker) Tj
-0 -20 Td (Medication: Dental Care Tablets, one tablet daily.) Tj
+(Prescription - Dental Care Tablets) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Whisker - Munchkin - Prescribed by Dr. Daniel Vo) Tj
+0 -22 Td
+(Medication ..... Dental Care Tablets) Tj
+0 -22 Td
+(Dosage ......... 1 tablet once daily) Tj
+0 -22 Td
+(Duration ....... 30 days) Tj
+0 -22 Td
+(Instructions ... Offer as a treat after brushing.) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Diagnosis: Mild dental tartar accumulation.) Tj
 ET
 endstream
 endobj
@@ -34,5 +47,5 @@ xref
 trailer
 << /Size 6 /Root 1 0 R >>
 startxref
-510
+787
 %%EOF
