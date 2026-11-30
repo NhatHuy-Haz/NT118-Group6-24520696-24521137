@@ -61,14 +61,7 @@ public final class HealthApiClient {
     private static JSONObject request(Context context, String path)
             throws IOException, HealthApiException, org.json.JSONException {
         String token = HealthTokenProvider.getToken(context);
-        try {
-            return requestWithToken(path, token);
-        } catch (HealthApiException exception) {
-            if (exception.getStatusCode() == 401 && !token.equals(HealthConfig.DEV_JWT)) {
-                return requestWithToken(path, HealthConfig.DEV_JWT);
-            }
-            throw exception;
-        }
+        return requestWithToken(path, token);
     }
 
     private static JSONObject requestWithToken(String path, String token)
@@ -82,8 +75,8 @@ public final class HealthApiClient {
             connection.setReadTimeout(TIMEOUT_MS);
             connection.setRequestProperty("Accept", "application/json");
 
-            if (!token.isEmpty()) {
-                connection.setRequestProperty("Authorization", "Bearer " + token);
+            if (token != null && !token.isEmpty()) {
+                connection.setRequestProperty("Authorization", token.startsWith("Bearer ") ? token : "Bearer " + token);
             }
 
             int status = connection.getResponseCode();

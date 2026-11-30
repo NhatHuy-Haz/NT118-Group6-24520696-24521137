@@ -140,7 +140,14 @@ public class MainActivity extends AppCompatActivity {
         args.putString("reminder_date", date);
         args.putString("task_id", intent.getStringExtra("reminder_task"));
         NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.fragment_container);
-        if (host != null) host.getNavController().navigate(R.id.schedule_care, args);
+        if (host == null) return;
+        if (intent.hasExtra("appointment_pet")) {
+            args.putString("pet_id", intent.getStringExtra("appointment_pet"));
+            args.putString("appointmentDate", date);
+            host.getNavController().navigate(R.id.schedule_meeting, args);
+        } else {
+            host.getNavController().navigate(R.id.schedule_care, args);
+        }
     }
 
     private void reminderSettings() {
@@ -153,7 +160,7 @@ public class MainActivity extends AppCompatActivity {
         if (android.os.Build.VERSION.SDK_INT >= 31 && !getSystemService(android.app.AlarmManager.class).canScheduleExactAlarms()
                 && !settings.getBoolean("timing_notice", false)) {
             settings.edit().putBoolean("timing_notice", true).apply();
-            android.widget.Toast.makeText(this, "Task reminders may arrive late. Enable Alarms & reminders for PETTIE in Settings for precise timing.", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(this, "Reminders may arrive late. Enable Alarms & reminders for PETTIE in Settings for precise timing.", android.widget.Toast.LENGTH_LONG).show();
         }
     }
 

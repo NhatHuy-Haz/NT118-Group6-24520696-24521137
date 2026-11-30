@@ -26,7 +26,7 @@ import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.TaskDto;
-import com.example.nt118_group6_24520696_24521137.data.repository.MockAppointmentRepository;
+import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.TaskRepository;
 import com.google.android.material.card.MaterialCardView;
@@ -50,7 +50,7 @@ public class home extends Fragment {
     private TextView appointmentTitle, appointmentClinic, appointmentDate, appointmentTime, taskSummary;
     private PetRepository petRepository;
     private TaskRepository taskRepository;
-    private MockAppointmentRepository appointmentRepository;
+    private AppointmentRepository appointmentRepository;
     private List<PetDto> pets = new ArrayList<>();
     private List<TaskDto> tasks = new ArrayList<>();
     private List<TaskDto> overdueTasks = new ArrayList<>();
@@ -69,6 +69,7 @@ public class home extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        AppointmentReminders.refresh(requireContext());
         if (resumedOnce) {
             loadPets(true);
             if (!pets.isEmpty()) refreshPetData();
@@ -118,7 +119,7 @@ public class home extends Fragment {
 
         petRepository = new PetRepository(requireContext());
         taskRepository = new TaskRepository(requireContext());
-        appointmentRepository = new MockAppointmentRepository(requireContext());
+        appointmentRepository = new AppointmentRepository(requireContext());
 
         // Chuyển màn hình Schedule Care
         View viewAll = view.findViewById(R.id.tv_view_all_care);
@@ -212,16 +213,13 @@ public class home extends Fragment {
 
         loadOverdueTasks();
 
-        String selectedPetName = null;
-        if (selectedPetId != null) {
-            for (PetDto pet : pets) {
-                if (pet.id != null && pet.id.equals(selectedPetId)) {
-                    selectedPetName = pet.name;
-                    break;
-                }
-            }
-        }
-        renderAppointment(appointmentRepository.list(selectedPetName));
+        View requestedView = getView();
+        appointmentRepository.listAppointments("today", selectedPetId, result -> {
+            if (requestedView == null || getView() != requestedView ||
+                    generation != dataRequestGeneration) return;
+            if (result.isSuccess()) renderAppointment(result.getData());
+            else appointmentTitle.setText("Unable to load appointments");
+        });
     }
 
     private void loadOverdueTasks() {
@@ -455,28 +453,7 @@ public class home extends Fragment {
         if (appointmentDate != null) appointmentDate.setVisibility(View.VISIBLE);
         if (appointmentTime != null) appointmentTime.setVisibility(View.VISIBLE);
 
-        AppointmentDto a = appointments.get(0);
-        appointmentTitle.setText(a.title == null ? "Appointment" : a.title);
-        appointmentClinic.setText(a.clinic_name == null ? "" : a.clinic_name);
-        appointmentDate.setText(formatDate(a.appointment_date));
-        appointmentTime.setText(formatTime(a.appointment_time));
-    }
-
-    private String formatDate(String value) {
-        try {
-            return new SimpleDateFormat("MMM d, yyyy", Locale.US)
-                    .format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(value));
-        } catch (Exception ignored) {
-            return value == null ? "" : value;
-        }
-    }
-
-    private String formatTime(String value) {
-        try {
-            return new SimpleDateFormat("h:mm a", Locale.US).format(new SimpleDateFormat("HH:mm", Locale.US).parse(value));
-        } catch (Exception ignored) {
-            return value == null ? "" : value;
-        }
+        AppointmentCard.bind(requireView().findViewById(R.id.card_appointment), appointments.get(0));
     }
 
     private void showError(String message) {

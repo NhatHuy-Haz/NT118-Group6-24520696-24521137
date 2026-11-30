@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PETTIE veterinary record</title>
+<main><h1>PETTIE veterinary record</h1>
+<form id="login"><label>Email <input name="email" type="email" required></label>
+<label>Password <input name="password" type="password" required></label><button>Sign in</button></form>
+<p id="status" role="status"></p><section id="record" hidden><h2 id="pet"></h2><div id="history"></div>
+<h2>Add entry</h2><form id="entry"><label>Type <select name="kind"><option value="health">Health note</option>
+<option value="vaccination">Vaccination</option></select></label><label>Date <input type="date" name="date" required></label>
+<label>Treatment or vaccine name <input name="description" maxlength="150" required></label><button>Save</button></form></section></main>
+<script src="record.js"></script></html>

@@ -15,6 +15,11 @@ public class ReminderTimeTest {
         task.task_time = "09:00:00";
     }
 
+    @Test public void earlyMorningAppointmentRemindsOnPreviousLocalDay() {
+        assertEquals(Instant.parse("2026-11-30T16:00:00Z").toEpochMilli(),
+                AppointmentReminders.reminderTime("2026-12-01", "01:00"));
+    }
+
     @Test public void monthlySkipsShortMonthsAndIncludesEndDate() {
         task.repeat_type = "monthly";
         task.repeat_until = "2026-03-31";

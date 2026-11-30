@@ -87,9 +87,7 @@ public class HomePetAdapter extends RecyclerView.Adapter<HomePetAdapter.ViewHold
             holder.imgAvatar.setScaleType(ImageView.ScaleType.CENTER_CROP);
 
             String avatarUrl = pet.avatar_url;
-            if (avatarUrl != null && !avatarUrl.startsWith("http")) {
-                avatarUrl = "http://48.193.45.184" + avatarUrl;
-            }
+
             ImageUtils.loadAvatar(context, holder.imgAvatar, avatarUrl, R.drawable.avatar_default);
 
             boolean isSelected = (pet.id != null && pet.id.equals(selectedPetId));

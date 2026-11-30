@@ -1,3 +1,4 @@
+const localDate = d => [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
 const pool = require('../config/db');
 const AppError = require('../utils/AppErorr');
 
@@ -181,9 +182,9 @@ function calculateRefund(appointmentDate, appointmentTime, totalPrice) {
  * đồng thời trả về thông tin khách hàng, thanh toán và hoàn tiền
  */
 function formatAppointment(row) {
-  const timeFormatted = row.appointment_time ? row.appointment_time.slice(0, 5) : '';
+  const timeFormatted = row.appointment_time ? row.appointment_time.replace(/^(\d):/, '0$1:').slice(0, 5) : '';
   const dateFormatted = row.appointment_date instanceof Date
-    ? row.appointment_date.toISOString().slice(0, 10)
+    ? localDate(row.appointment_date)
     : String(row.appointment_date).slice(0, 10);
 
   const customerName = row.customer_name || row.user_name || '';
@@ -419,12 +420,17 @@ exports.listAppointments = async (req, res) => {
 
   let orderClause = 'ORDER BY a.appointment_date DESC, a.appointment_time DESC';
 
-  if (tab === 'upcoming') {
+  if (tab === 'schedule') {
+    conditions.push("a.status <> 'CANCELLED'");
+    orderClause = 'ORDER BY a.appointment_date, a.appointment_time::time, a.id';
+  } else if (tab === 'upcoming' || tab === 'today') {
+    const localNow = "(NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')";
+    if (tab === 'today') conditions.push(`a.appointment_date = ${localNow}::date`);
     // Upcoming: CONFIRMED hoặc PENDING, và (ngày > hôm nay) HOẶC (ngày = hôm nay và giờ >= giờ hiện tại VN)
     conditions.push(
-      `(a.status IN ('PENDING', 'CONFIRMED') AND (a.appointment_date > CURRENT_DATE OR (a.appointment_date = CURRENT_DATE AND a.appointment_time::time >= (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::time)))`
+      `a.status IN ('PENDING', 'CONFIRMED') AND a.appointment_date + a.appointment_time::time >= ${localNow}`
     );
-    orderClause = 'ORDER BY a.appointment_date ASC, a.appointment_time ASC';
+    orderClause = 'ORDER BY a.appointment_date ASC, a.appointment_time::time ASC, a.id';
   } else if (tab === 'history') {
     // History: CHỈ COMPLETED hoặc CANCELLED (tuyệt đối không lấy CONFIRMED/PENDING)
     conditions.push("a.status IN ('COMPLETED', 'CANCELLED')");
@@ -577,8 +583,8 @@ exports.getCancelPreview = async (req, res) => {
       clinicName: appt.clinic_name,
       service_name: appt.service_name,
       serviceName: appt.service_name,
-      appointment_date: appt.appointment_date instanceof Date ? appt.appointment_date.toISOString().slice(0, 10) : String(appt.appointment_date).slice(0, 10),
-      appointmentDate: appt.appointment_date instanceof Date ? appt.appointment_date.toISOString().slice(0, 10) : String(appt.appointment_date).slice(0, 10),
+      appointment_date: appt.appointment_date instanceof Date ? localDate(appt.appointment_date) : String(appt.appointment_date).slice(0, 10),
+      appointmentDate: appt.appointment_date instanceof Date ? localDate(appt.appointment_date) : String(appt.appointment_date).slice(0, 10),
       appointment_time: appt.appointment_time ? appt.appointment_time.slice(0, 5) : '',
       appointmentTime: appt.appointment_time ? appt.appointment_time.slice(0, 5) : '',
       total_price: Number(appt.total_price),

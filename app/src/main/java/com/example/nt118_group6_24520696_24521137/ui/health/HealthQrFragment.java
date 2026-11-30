@@ -151,13 +151,13 @@ public class HealthQrFragment extends Fragment {
         executor.execute(() -> {
             try {
                 HealthModels.QrIdentity identity = HealthApiClient.getQrIdentity(appContext, petId);
-                String payload = identity.qrToken;
-                if (payload.isEmpty()) payload = identity.healthId;
-                if (payload.isEmpty()) payload = identity.id;
+                String payload = com.example.nt118_group6_24520696_24521137.model.health.HealthConfig.FILE_BASE_URL
+                        + "/vet/record.html#" + android.net.Uri.encode(identity.healthId);
                 Bitmap bitmap = HealthFileHelper.generateQr(payload, 720);
 
                 post(() -> {
                     setLoading(false);
+                    if (!petId.equals(currentPetId)) return;
                     qrBitmap = bitmap;
                     currentPetName = TextUtils.isEmpty(identity.name)
                             ? getString(R.string.health_pet) : identity.name;

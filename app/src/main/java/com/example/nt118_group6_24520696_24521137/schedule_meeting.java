@@ -1,7 +1,7 @@
 package com.example.nt118_group6_24520696_24521137;
 
 import android.os.Bundle;
-import android.view.Gravity;
+import android.app.DatePickerDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -14,9 +14,10 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
-import com.example.nt118_group6_24520696_24521137.data.repository.MockAppointmentRepository;
+import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
-import com.google.android.material.card.MaterialCardView;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -24,18 +25,14 @@ import java.util.List;
 import java.util.Locale;
 
 public class schedule_meeting extends Fragment {
-    private MaterialCardView[] petCards;
-    private TextView[] petLabels, dayLabels, dayNumbers, appointmentTitles, appointmentSubtitles, appointmentTimes;
-    private MaterialCardView[] appointmentCards;
-    private LinearLayout[] dayCards, appointmentItems;
-    private MaterialCardView allPetsCard;
-    private List<PetDto> pets = new ArrayList<>();
-    private String selectedPetName, selectedPetId, selectedDate;
-    private boolean dateFilterApplied;
-    private MockAppointmentRepository appointmentRepository;
-
-    // Lưu width gốc của title/subtitle để khôi phục sau khi dùng làm empty state
-    private int[] originalTitleWidths, originalSubtitleWidths;
+    private final Calendar anchor = Calendar.getInstance();
+    private String selectedPetId, selectedDate;
+    private LinearLayout[] dayCards;
+    private TextView[] dayLabels, dayNumbers;
+    private HomePetAdapter petAdapter;
+    private final List<PetDto> pets = new ArrayList<>();
+    private List<AppointmentDto> appointments = new ArrayList<>();
+    private int generation;
 
     @Nullable
     @Override
@@ -46,9 +43,23 @@ public class schedule_meeting extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
-        appointmentRepository = new MockAppointmentRepository(requireContext());
-        selectedDate = today();
-        selectedPetId = getArguments() == null ? null : getArguments().getString("pet_id");
+        Bundle args = state != null ? state : getArguments();
+        if (args != null && selectedDate == null) {
+            selectedPetId = args.getString("pet_id");
+            String day = args.getString("appointmentDate");
+            if (day != null) {
+                try { anchor.setTime(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(day)); }
+                catch (java.text.ParseException ignored) { }
+            }
+        }
+        if (selectedDate == null) selectedDate = dateAt(0);
+        RecyclerView chips = view.findViewById(R.id.scroll_pets);
+        chips.setLayoutManager(new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
+        petAdapter = new HomePetAdapter(false, petId -> {
+            selectedPetId = petId;
+            renderAppointments();
+        });
+        chips.setAdapter(petAdapter);
 
         TextView daily = view.findViewById(R.id.tv_tab_daily);
         if (daily != null) {
@@ -56,10 +67,6 @@ public class schedule_meeting extends Fragment {
                     Navigation.findNavController(view).navigate(R.id.action_schedule_meeting_to_schedule_care));
         }
 
-        petCards = new MaterialCardView[]{
-                view.findViewById(R.id.card_pet_1), view.findViewById(R.id.card_pet_2), view.findViewById(R.id.card_pet_3)};
-        petLabels = new TextView[]{
-                view.findViewById(R.id.tv_pet_1), view.findViewById(R.id.tv_pet_2), view.findViewById(R.id.tv_pet_3)};
         dayCards = new LinearLayout[]{
                 view.findViewById(R.id.day_mon), view.findViewById(R.id.day_tue), view.findViewById(R.id.day_wed),
                 view.findViewById(R.id.day_thu), view.findViewById(R.id.day_fri), view.findViewById(R.id.day_sat)};
@@ -71,84 +78,20 @@ public class schedule_meeting extends Fragment {
                 view.findViewById(R.id.tv_day_mon_num), view.findViewById(R.id.tv_day_tue_num),
                 view.findViewById(R.id.tv_day_wed_num), view.findViewById(R.id.tv_day_thu_num),
                 view.findViewById(R.id.tv_day_fri_num), view.findViewById(R.id.tv_day_sat_num)};
-        appointmentItems = new LinearLayout[]{
-                view.findViewById(R.id.item_task_1), view.findViewById(R.id.item_task_2)};
-        appointmentTitles = new TextView[]{
-                view.findViewById(R.id.tv_task_1_title), view.findViewById(R.id.tv_task_2_title)};
-        appointmentSubtitles = new TextView[]{
-                findSubtitle(appointmentTitles[0]), findSubtitle(appointmentTitles[1])};
-
-        appointmentTimes = new TextView[]{
-                view.findViewById(R.id.tv_time_1), view.findViewById(R.id.tv_time_2)};
-        appointmentCards = new MaterialCardView[]{
-                view.findViewById(R.id.card_task_1), view.findViewById(R.id.card_task_2)};
-
-        originalTitleWidths = new int[appointmentTitles.length];
-        originalSubtitleWidths = new int[appointmentSubtitles.length];
-        for (int i = 0; i < appointmentTitles.length; i++) {
-            ViewGroup.LayoutParams t = appointmentTitles[i].getLayoutParams();
-            ViewGroup.LayoutParams s = appointmentSubtitles[i] == null ? null : appointmentSubtitles[i].getLayoutParams();
-            originalTitleWidths[i] = t == null ? ViewGroup.LayoutParams.WRAP_CONTENT : t.width;
-            originalSubtitleWidths[i] = s == null ? ViewGroup.LayoutParams.WRAP_CONTENT : s.width;
-        }
-
-        addAllPetsCard(view);
-        for (int i = 0; i < petCards.length; i++) {
-            final int index = i;
-            petCards[i].setOnClickListener(v -> selectPet(index));
-        }
         for (int i = 0; i < dayCards.length; i++) {
             final int index = i;
             dayCards[i].setOnClickListener(v -> selectDate(index));
         }
         renderDates(view);
-        loadPets();
-    }
-
-    /** Lấy TextView phụ (view con thứ 2) nằm cùng khối với tiêu đề; trả về null nếu không có. */
-    @Nullable
-    private TextView findSubtitle(TextView title) {
-        if (title == null || !(title.getParent() instanceof ViewGroup)) return null;
-        ViewGroup group = (ViewGroup) title.getParent();
-        for (int i = 0; i < group.getChildCount(); i++) {
-            View child = group.getChildAt(i);
-            if (child != title && child instanceof TextView) return (TextView) child;
-        }
-        return null;
-    }
-
-    private int dp(int value) {
-        return Math.round(value * getResources().getDisplayMetrics().density);
-    }
-
-    private void addAllPetsCard(View view) {
-        LinearLayout container = view.findViewById(R.id.layout_pets);
-        if (container == null) return;
-
-        allPetsCard = new MaterialCardView(requireContext());
-        allPetsCard.setRadius(dp(24));
-        allPetsCard.setCardBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
-
-        TextView label = new TextView(requireContext());
-        label.setText("All");
-        label.setGravity(Gravity.CENTER);
-        label.setTextSize(14);
-        label.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_primary));
-        label.setPadding(dp(28), 0, dp(28), 0);
-        allPetsCard.addView(label, new ViewGroup.LayoutParams(-2, -1));
-
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(44));
-        params.setMargins(0, 0, dp(12), 0);
-        container.addView(allPetsCard, 0, params);
-        allPetsCard.setOnClickListener(v -> selectAllPets());
-    }
-
-    private String today() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date());
+        view.findViewById(R.id.tv_month_year).setOnClickListener(v ->
+                new DatePickerDialog(requireContext(), (picker, year, month, day) -> {
+                    anchor.set(year, month, day);
+                    selectDate(0);
+                }, anchor.get(Calendar.YEAR), anchor.get(Calendar.MONTH), anchor.get(Calendar.DAY_OF_MONTH)).show());
     }
 
     private String dateAt(int offset) {
-        Calendar date = Calendar.getInstance();
+        Calendar date = (Calendar) anchor.clone();
         date.add(Calendar.DAY_OF_YEAR, offset);
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date.getTime());
     }
@@ -162,14 +105,17 @@ public class schedule_meeting extends Fragment {
         TextView tvMonthYear = view.findViewById(R.id.tv_month_year);
         if (tvMonthYear != null) {
             SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.US);
-            tvMonthYear.setText(sdf.format(new java.util.Date()));
+            tvMonthYear.setText(sdf.format(anchor.getTime()));
         }
 
         for (int i = 0; i < dayCards.length; i++) {
-            Calendar date = Calendar.getInstance();
+            Calendar date = (Calendar) anchor.clone();
             date.add(Calendar.DAY_OF_YEAR, i);
             dayLabels[i].setText(new SimpleDateFormat("EEE", Locale.US).format(date.getTime()));
-            dayNumbers[i].setText(String.valueOf(date.get(Calendar.DAY_OF_MONTH)));
+            String day = dateAt(i);
+            boolean hasAppointment = appointments.stream().anyMatch(a -> day.equals(a.getAppointmentDate())
+                    && a.getPetId().equals(selectedPetId));
+            dayNumbers[i].setText(date.get(Calendar.DAY_OF_MONTH) + (hasAppointment ? " \u2022" : ""));
             boolean selected = dateAt(i).equals(selectedDate);
             dayCards[i].setBackgroundResource(selected ? R.drawable.bg_calendar_active : R.drawable.bg_calendar_inactive);
             dayLabels[i].setTextColor(ContextCompat.getColor(requireContext(),
@@ -180,175 +126,74 @@ public class schedule_meeting extends Fragment {
     }
 
     private void selectDate(int index) {
-        dateFilterApplied = true;
         selectedDate = dateAt(index);
         renderDates(requireView());
         renderAppointments();
     }
 
-    private void loadPets() {
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("appointmentDate", selectedDate);
+        state.putString("pet_id", selectedPetId);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        View view = requireView();
+        int request = ++generation;
         new PetRepository(requireContext()).list(result -> {
-            if (!isAdded() || !result.isSuccess() || result.getData() == null) return;
-            pets = result.getData();
-            for (int i = 0; i < petCards.length; i++) {
-                boolean visible = i < pets.size();
-                petCards[i].setVisibility(visible ? View.VISIBLE : View.GONE);
-                if (visible) petLabels[i].setText(pets.get(i).name);
+            if (getView() != view || request != generation) return;
+            pets.clear();
+            if (result.isSuccess() && result.getData() != null) {
+                pets.addAll(result.getData());
             }
-            if (selectedPetId != null) {
-                for (int i = 0; i < pets.size(); i++) {
-                    if (selectedPetId.equals(pets.get(i).id)) {
-                        selectPet(i);
-                        return;
-                    }
-                }
-            }
-            if (pets.isEmpty()) selectAllPets();
-            else selectPet(0);
+            boolean found = false;
+            for (PetDto pet : pets) if (pet.id.equals(selectedPetId)) found = true;
+            if (!found) selectedPetId = pets.isEmpty() ? null : pets.get(0).id;
+            petAdapter.setData(pets, selectedPetId);
+            appointments.clear();
+            if (!result.isSuccess()) { message("Unable to load pets"); return; }
+            if (pets.isEmpty()) { message("No pets yet"); return; }
+            message("Loading appointments...");
+            AppointmentRepository.getInstance(requireContext()).listAppointments("schedule", null, response -> {
+                if (getView() != view || request != generation) return;
+                if (!response.isSuccess()) { message("Unable to load appointments"); return; }
+                appointments = new ArrayList<>(response.getData());
+                renderAppointments();
+            });
         });
     }
 
-    private void selectPet(int index) {
-        if (index < 0 || index >= pets.size()) return;
-        selectedPetId = pets.get(index).id;
-        selectedPetName = pets.get(index).name;
-        stylePets(index);
-        renderAppointments();
+    private void message(String text) {
+        LinearLayout timeline = requireView().findViewById(R.id.layout_timeline);
+        renderDates(requireView());
+        timeline.removeAllViews();
+        addRow(timeline, text, null);
     }
 
-    private void selectAllPets() {
-        selectedPetName = null;
-        int muted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
-        allPetsCard.setStrokeColor(ContextCompat.getColor(requireContext(), R.color.brand_primary));
-        allPetsCard.setStrokeWidth(4);
-        for (MaterialCardView card : petCards) {
-            card.setStrokeColor(muted);
-            card.setStrokeWidth(2);
-        }
-        renderAppointments();
-    }
-
-    private void stylePets(int selected) {
-        int primary = ContextCompat.getColor(requireContext(), R.color.brand_primary);
-        int muted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
-        allPetsCard.setStrokeColor(muted);
-        allPetsCard.setStrokeWidth(2);
-        for (int i = 0; i < petCards.length; i++) {
-            petCards[i].setStrokeColor(i == selected ? primary : muted);
-            petCards[i].setStrokeWidth(i == selected ? 4 : 2);
-        }
-    }
-
-    private void setWidth(View v, int width) {
-        ViewGroup.LayoutParams lp = v.getLayoutParams();
-        if (lp != null) {
-            lp.width = width;
-            v.setLayoutParams(lp);
-        }
-    }
-
-    private void setCardMarginStart(int i, int marginPx) {
-        ViewGroup.LayoutParams lp = appointmentCards[i].getLayoutParams();
-        if (lp instanceof ViewGroup.MarginLayoutParams) {
-            ((ViewGroup.MarginLayoutParams) lp).setMarginStart(marginPx);
-            appointmentCards[i].setLayoutParams(lp);
-        }
-    }
-
-    /** Khôi phục style bình thường cho item i (item 0 có thể vừa dùng làm empty state). */
-    private void resetItemStyle(int i) {
-        appointmentTimes[i].setVisibility(View.VISIBLE);
-        setCardMarginStart(i, dp(16));
-        appointmentTitles[i].setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        appointmentTitles[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        setWidth(appointmentTitles[i], originalTitleWidths[i]);
-
-        if (appointmentSubtitles[i] != null) {
-            appointmentSubtitles[i].setVisibility(View.VISIBLE);
-            appointmentSubtitles[i].setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            appointmentSubtitles[i].setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-            setWidth(appointmentSubtitles[i], originalSubtitleWidths[i]);
-        }
-    }
-
-    /** Trạng thái rỗng: ẩn cột giờ + margin, ẩn subtitle, căn giữa chữ trong card. */
-    private void showEmptyState(String message) {
-        appointmentItems[0].setVisibility(View.VISIBLE);
-        appointmentTimes[0].setText("");
-        appointmentTimes[0].setVisibility(View.GONE);
-
-        // Đặt margin của card về 0dp tương tự schedule_care
-        setCardMarginStart(0, 0);
-
-        appointmentTitles[0].setText(message);
-        appointmentTitles[0].setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
-
-        try {
-            android.graphics.Typeface font = androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.figtree);
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P && font != null) {
-                appointmentTitles[0].setTypeface(android.graphics.Typeface.create(font, 500, false));
-            } else if (font != null) {
-                appointmentTitles[0].setTypeface(font, android.graphics.Typeface.NORMAL);
-            }
-        } catch (Exception ignored) {}
-
-        appointmentTitles[0].setGravity(Gravity.CENTER);
-        appointmentTitles[0].setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-        setWidth(appointmentTitles[0], ViewGroup.LayoutParams.MATCH_PARENT);
-
-        if (appointmentSubtitles[0] != null) {
-            appointmentSubtitles[0].setText("");
-            appointmentSubtitles[0].setVisibility(View.GONE);
-        }
+    private void addRow(LinearLayout timeline, String text, String appointmentId) {
+        TextView row = new TextView(requireContext());
+        row.setTag(appointmentId);
+        int padding = Math.round(14 * getResources().getDisplayMetrics().density);
+        row.setPadding(padding, padding, padding, padding);
+        row.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_primary));
+        row.setText(text);
+        timeline.addView(row);
     }
 
     private void renderAppointments() {
-        List<AppointmentDto> appointments = new ArrayList<>();
-
-        for (AppointmentDto appointment : appointmentRepository.list(selectedPetName)) {
-            if (selectedDate != null && selectedDate.equals(appointment.appointment_date)) {
-                appointments.add(appointment);
-            }
+        LinearLayout timeline = requireView().findViewById(R.id.layout_timeline);
+        renderDates(requireView());
+        timeline.removeAllViews();
+        for (AppointmentDto a : appointments) {
+            if (selectedPetId == null || !selectedPetId.equals(a.getPetId()) ||
+                    !selectedDate.equals(a.getAppointmentDate())) continue;
+            View card = getLayoutInflater().inflate(R.layout.item_upcoming_card, timeline, false);
+            AppointmentCard.bind(card, a);
+            timeline.addView(card);
         }
-
-        for (LinearLayout item : appointmentItems) item.setVisibility(View.GONE);
-
-        if (appointments.isEmpty()) {
-            showEmptyState("No appointments scheduled");
-            return;
-        }
-
-        for (int i = 0; i < appointments.size() && i < appointmentItems.length; i++) {
-            AppointmentDto a = appointments.get(i);
-            appointmentItems[i].setVisibility(View.VISIBLE);
-
-            resetItemStyle(i);
-            appointmentTimes[i].setText(formatTime(a.appointment_time));
-
-            if (appointmentSubtitles[i] != null) {
-                appointmentTitles[i].setText(a.title);
-                appointmentSubtitles[i].setText(a.clinic_name);
-            } else {
-                appointmentTitles[i].setText(a.title + "\n" + a.clinic_name);
-            }
-        }
-    }
-
-    private String formatDate(String value) {
-        try {
-            return new SimpleDateFormat("EEEE, MMMM d, yyyy", Locale.getDefault())
-                    .format(new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(value));
-        } catch (Exception ignored) {
-            return value == null ? "" : value;
-        }
-    }
-
-    private String formatTime(String value) {
-        try {
-            return new SimpleDateFormat("h:mm a", Locale.US)
-                    .format(new SimpleDateFormat("HH:mm", Locale.US).parse(value));
-        } catch (Exception ignored) {
-            return value == null ? "" : value;
-        }
+        if (timeline.getChildCount() == 0) message(pets.isEmpty() ? "No pets yet" : "No appointments on this date");
     }
 }

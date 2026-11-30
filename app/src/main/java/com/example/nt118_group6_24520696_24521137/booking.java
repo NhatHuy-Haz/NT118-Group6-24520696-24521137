@@ -62,7 +62,8 @@ public class booking extends Fragment {
 
     private TextView tvBookingTitle;
     private RecyclerView rvPets;
-    private SelectPetAdapter petAdapter;
+    private HomePetAdapter petAdapter;
+    private List<PetDto> bookingPets = new ArrayList<>();
 
     private MaterialCardView cardService1, cardService2;
     private TextView tvServiceName1, tvServicePrice1;
@@ -113,7 +114,7 @@ public class booking extends Fragment {
         progressBar = view.findViewById(R.id.progress_bar);
 
         // 2. Setup Pet RecyclerView
-        petAdapter = new SelectPetAdapter(pet -> selectedPetId = pet.id);
+        petAdapter = new HomePetAdapter(false, petId -> selectedPetId = petId);
         if (rvPets != null) {
             rvPets.setAdapter(petAdapter);
         }
@@ -274,7 +275,8 @@ public class booking extends Fragment {
         petRepository.list(resource -> {
             if (resource != null && resource.isSuccess() && resource.getData() != null) {
                 // Chỉ truyền selectedPetId nếu là Rebook/Reschedule (đã có giá trị sẵn)
-                petAdapter.setPets(resource.getData(), selectedPetId);
+                bookingPets = resource.getData();
+                petAdapter.setData(bookingPets, selectedPetId);
                 // KHÔNG tự gán selectedPetId khi MODE_NEW để buộc user phải chọn
             }
         });
@@ -288,7 +290,7 @@ public class booking extends Fragment {
                     selectedPetId = appt.getPetId();
                     selectedServiceId = appt.getServiceId();
 
-                    petAdapter.setSelectedPetId(selectedPetId);
+                    petAdapter.setData(bookingPets, selectedPetId);
 
                     // Điền ngày giờ cũ
                     if (appt.getAppointmentDate() != null) {
@@ -570,12 +572,10 @@ public class booking extends Fragment {
         } else {
             // Chuyển sang màn hình Secure Payment (payment.java)
             String petName = "";
-            if (petAdapter != null && petAdapter.getPets() != null) {
-                for (PetDto p : petAdapter.getPets()) {
-                    if (p != null && selectedPetId.equals(p.id)) {
-                        petName = p.name != null ? p.name : "";
-                        break;
-                    }
+            for (PetDto pet : bookingPets) {
+                if (selectedPetId.equals(pet.id)) {
+                    petName = pet.name == null ? "" : pet.name;
+                    break;
                 }
             }
 
@@ -620,7 +620,10 @@ public class booking extends Fragment {
                     if (res != null && res.isSuccess()) {
                         Toast.makeText(requireContext(), "Appointment booked successfully!", Toast.LENGTH_LONG).show();
                         try {
-                            Navigation.findNavController(requireView()).navigate(R.id.upcoming_appointment);
+                            Bundle confirmed = new Bundle();
+                            confirmed.putString("pet_id", res.getData().getPetId());
+                            confirmed.putString("appointmentDate", res.getData().getAppointmentDate());
+                            Navigation.findNavController(requireView()).navigate(R.id.schedule_meeting, confirmed);
                         } catch (Exception ex) {
                             Navigation.findNavController(requireView()).navigateUp();
                         }
@@ -635,8 +638,9 @@ public class booking extends Fragment {
 
     private boolean validateSelectedDateTime() {
         try {
-            Date dateTime = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
-                    .parse(selectedDateStandard + " " + selectedTimeStandard);
+            SimpleDateFormat clinicTime = new SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US);
+            clinicTime.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+            Date dateTime = clinicTime.parse(selectedDateStandard + " " + selectedTimeStandard);
             if (dateTime != null && dateTime.getTime() < System.currentTimeMillis()) {
                 Toast.makeText(requireContext(),
                         "Cannot book an appointment in the past. Please choose a future time.",

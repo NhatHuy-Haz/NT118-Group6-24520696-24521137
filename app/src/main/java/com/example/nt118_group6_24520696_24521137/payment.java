@@ -198,6 +198,7 @@ public class payment extends Fragment {
                 if ("PAID".equalsIgnoreCase(payStatus) || "CONFIRMED".equalsIgnoreCase(apptStatus)) {
                     isWaitingPayment = false;
                     pendingAppointmentId = null;
+                    AppointmentReminders.update(requireContext(), appt);
                     navigateToConfirmation(appt);
                 }
             }
@@ -335,6 +336,7 @@ public class payment extends Fragment {
             bundle.putString("customerEmail", appt.getCustomerEmail() != null && !appt.getCustomerEmail().isEmpty() ? appt.getCustomerEmail() : (currentUser != null ? currentUser.getEmail() : ""));
             bundle.putString("clinicName", appt.getClinicName() != null ? appt.getClinicName() : clinicName);
             bundle.putString("petName", appt.getPetName() != null ? appt.getPetName() : petName);
+            bundle.putString("pet_id", appt.getPetId());
             bundle.putString("serviceName", appt.getServiceName() != null ? appt.getServiceName() : serviceName);
             bundle.putString("appointmentDate", appt.getAppointmentDate() != null ? appt.getAppointmentDate() : appointmentDate);
             bundle.putString("appointmentTime", appt.getAppointmentTime() != null ? appt.getAppointmentTime() : appointmentTime);

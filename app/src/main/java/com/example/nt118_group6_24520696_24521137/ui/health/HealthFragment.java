@@ -93,6 +93,12 @@ public class HealthFragment extends Fragment {
             Navigation.findNavController(v).navigate(R.id.action_health_to_health_qr, args);
         });
 
+        showQr.setEnabled(false);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
         loadPets();
     }
 
@@ -112,6 +118,11 @@ public class HealthFragment extends Fragment {
     }
 
     private void loadPets() {
+        selectedPetId = null;
+        requireView().findViewById(R.id.btn_show_qr).setEnabled(false);
+        petContainer.removeAllViews();
+        showRecords(new ArrayList<>());
+        showVaccinations(new ArrayList<>());
         setLoading(true);
         ensureExecutor();
         executor.execute(() -> {
@@ -123,6 +134,7 @@ public class HealthFragment extends Fragment {
                     pets.addAll(loaded);
                     if (pets.isEmpty()) {
                         bindPetChips(null);
+                        petEmpty.setText(R.string.health_no_pets);
                         petEmpty.setVisibility(View.VISIBLE);
                         showRecords(new ArrayList<>());
                         showVaccinations(new ArrayList<>());
@@ -132,6 +144,7 @@ public class HealthFragment extends Fragment {
                     String preferred = HealthSession.getSelectedPetId(appContext);
                     String selected = containsPet(pets, preferred) ? preferred : pets.get(0).id;
                     selectedPetId = selected;
+                    requireView().findViewById(R.id.btn_show_qr).setEnabled(true);
                     HealthSession.setSelectedPetId(appContext, selected);
                     bindPetChips(selected);
                     loadPetData(selected);
@@ -140,7 +153,7 @@ public class HealthFragment extends Fragment {
                 post(() -> {
                     setLoading(false);
                     petEmpty.setVisibility(View.VISIBLE);
-                    Toast.makeText(appContext, R.string.health_error_pets, Toast.LENGTH_SHORT).show();
+                    petEmpty.setText(R.string.health_error_pets);
                 });
             }
         });
@@ -160,12 +173,14 @@ public class HealthFragment extends Fragment {
                 HealthModels.HealthSummary summary =
                         HealthApiClient.getHealthSummary(appContext, petId);
                 post(() -> {
+                    if (!petId.equals(selectedPetId)) return;
                     setLoading(false);
                     showRecords(summary.medicalRecords);
                     showVaccinations(summary.vaccinations);
                 });
             } catch (Exception exception) {
                 post(() -> {
+                    if (!petId.equals(selectedPetId)) return;
                     setLoading(false);
                     showRecords(new ArrayList<>());
                     showVaccinations(new ArrayList<>());

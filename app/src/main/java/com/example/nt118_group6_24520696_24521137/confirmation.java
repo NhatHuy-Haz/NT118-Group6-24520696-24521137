@@ -74,13 +74,7 @@ public class confirmation extends Fragment {
         }
 
         view.findViewById(R.id.btn_view_appointment).setOnClickListener(v -> {
-            try {
-                Navigation.findNavController(view).navigate(R.id.action_confirmation_to_upcoming_appointment);
-            } catch (Exception e) {
-                try {
-                    Navigation.findNavController(view).navigate(R.id.upcoming_appointment);
-                } catch (Exception ignored) {}
-            }
+            Navigation.findNavController(view).navigate(R.id.schedule_meeting, getArguments());
         });
     }
 

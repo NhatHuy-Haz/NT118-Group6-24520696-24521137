@@ -338,7 +338,7 @@ const ensureHealthIdentity = async (pet) => {
   let qrToken = pet.qr_token;
   let changed = false;
 
-  if (!healthId || !/^#PT-\d{4,}$/.test(healthId)) {
+  if (!healthId) {
     healthId = await nextHealthId();
     changed = true;
   }
@@ -350,7 +350,7 @@ const ensureHealthIdentity = async (pet) => {
 
   const { rows } = await pool.query(
     `UPDATE pets
-     SET health_id = $1, qr_token = $2, updated_at = NOW()
+     SET health_id = COALESCE(NULLIF(health_id, ''), $1), qr_token = COALESCE(qr_token, $2), updated_at = NOW()
      WHERE id = $3 AND deleted_at IS NULL
      RETURNING health_id, qr_token`,
     [healthId, qrToken, pet.id]

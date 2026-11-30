@@ -65,7 +65,7 @@ const cancelAppointment = z.object({
 });
 
 const listAppointmentsQuery = z.object({
-  tab: z.enum(['upcoming', 'history']).optional(),
+  tab: z.enum(['upcoming', 'history', 'today', 'schedule']).optional(),
   petId: z.string().regex(uuidRegex, 'Invalid pet UUID format').optional(),
   pet_id: z.string().regex(uuidRegex, 'Invalid pet UUID format').optional(),
 });

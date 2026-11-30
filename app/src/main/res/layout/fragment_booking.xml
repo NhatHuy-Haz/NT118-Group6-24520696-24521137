@@ -99,7 +99,7 @@
                     android:orientation="horizontal"
                     android:clipToPadding="false"
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                    tools:listitem="@layout/item_select_pet" />
+                    tools:listitem="@layout/item_home_pet" />
 
                 <!-- 2. Select Service -->
                 <TextView

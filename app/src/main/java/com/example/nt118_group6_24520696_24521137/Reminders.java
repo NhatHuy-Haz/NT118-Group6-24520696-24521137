@@ -44,6 +44,7 @@ public class Reminders extends BroadcastReceiver {
     }
 
     public static void clear(Context c) {
+        AppointmentReminders.clear(c);
         for (String id : prefs(c).getAll().keySet()) remove(c, id);
         c.getSystemService(NotificationManager.class).cancelAll();
     }
@@ -108,9 +109,13 @@ public class Reminders extends BroadcastReceiver {
     }
 
     private static void schedule(Context c, TaskDto task) {
-        AlarmManager manager = c.getSystemService(AlarmManager.class);
         long due = next(task, Instant.now());
         PendingIntent operation = alarm(c, task.id, due);
+        scheduleAlarm(c, due, operation);
+    }
+
+    static void scheduleAlarm(Context c, long due, PendingIntent operation) {
+        AlarmManager manager = c.getSystemService(AlarmManager.class);
         if (due == 0) {
             manager.cancel(operation);
             return;
@@ -128,7 +133,12 @@ public class Reminders extends BroadcastReceiver {
 
     @Override public void onReceive(Context c, Intent intent) {
         if (owner(c).isEmpty()) return;
+        if (AppointmentReminders.FIRE.equals(intent.getAction())) {
+            AppointmentReminders.deliver(c, intent);
+            return;
+        }
         if (!FIRE.equals(intent.getAction())) {
+            AppointmentReminders.restore(c);
             for (String id : prefs(c).getAll().keySet()) schedule(c, read(c, id));
             return;
         }

@@ -72,6 +72,12 @@ exports.createPayment = async (req, res) => {
       throw new AppError(400, 'Missing booking information', 'MISSING_BOOKING_FIELDS');
     }
 
+    const ownedPet = await pool.query(
+      'SELECT id FROM pets WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
+      [targetPetId, userId]
+    );
+    if (!ownedPet.rowCount) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');
+
     const serviceQuery = 'SELECT id, price, name FROM clinic_services WHERE id = $1 AND clinic_id = $2';
     const { rows: serviceRows } = await pool.query(serviceQuery, [targetServiceId, targetClinicId]);
     if (serviceRows.length === 0) {

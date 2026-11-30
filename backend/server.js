@@ -34,6 +34,8 @@ app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 app.get('/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
 
 const v1 = express.Router();
+app.use('/vet', express.static(path.join(__dirname, 'vet')));
+v1.use('/vet/records', require('./src/routes/vetRecordRoutes'));
 v1.use('/auth', authRoutes);
 v1.use(clinicRoutes);
 v1.use(reviewRoutes);

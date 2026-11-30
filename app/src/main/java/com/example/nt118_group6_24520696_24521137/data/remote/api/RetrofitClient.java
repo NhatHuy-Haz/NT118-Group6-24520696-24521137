@@ -9,9 +9,13 @@ public class RetrofitClient {
 
     // Địa chỉ Backend chạy trên máy tính
     private static final String BASE_URL =
-            "http://48.193.45.184/v1/";
+            "http://192.168.1.41:3000/v1/";
 
     private static Retrofit retrofit;
+
+    public static String serverOrigin() {
+        return getInstance().baseUrl().resolve("/").toString().replaceAll("/$", "");
+    }
 
     public static Retrofit getInstance() {
 
