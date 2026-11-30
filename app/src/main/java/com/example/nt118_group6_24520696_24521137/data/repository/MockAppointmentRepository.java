@@ -1,7 +1,7 @@
 package com.example.nt118_group6_24520696_24521137.data.repository;
 
 import android.content.Context;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import java.util.ArrayList;
 import java.util.List;
 

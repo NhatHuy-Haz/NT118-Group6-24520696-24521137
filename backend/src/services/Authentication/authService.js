@@ -7,7 +7,7 @@ const AppError = require('../../utils/AppErorr');
 const { createAndSendOtp, verifyOtp } = require('../Mail/otpService');
 
 const resetTokenError = () =>
-  new AppError(400, 'Phiên đặt lại mật khẩu đã hết hạn', 'RESET_TOKEN_INVALID');
+  new AppError(400, 'Password reset session has expired', 'RESET_TOKEN_INVALID');
 
 const toPublicUser = (user) => ({
   id: user.id,

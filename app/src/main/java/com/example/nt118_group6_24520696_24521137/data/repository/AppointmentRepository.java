@@ -1,0 +1,193 @@
+package com.example.nt118_group6_24520696_24521137.data.repository;
+
+import android.content.Context;
+import androidx.annotation.NonNull;
+
+import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
+import com.example.nt118_group6_24520696_24521137.data.remote.api.AppointmentApi;
+import com.example.nt118_group6_24520696_24521137.data.remote.api.RetrofitClient;
+import com.example.nt118_group6_24520696_24521137.data.remote.api.ReviewApi;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.ApiResponse;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.CancelAppointmentRequest;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.CreateAppointmentRequest;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.CreateReviewRequest;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.RescheduleAppointmentRequest;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.ReviewDto;
+import com.google.gson.Gson;
+
+import java.util.List;
+
+import okhttp3.ResponseBody;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+public class AppointmentRepository {
+
+    public interface AppointmentCallback<T> {
+        void onResult(Resource<T> result);
+    }
+
+    private static volatile AppointmentRepository instance;
+    private final AppointmentApi appointmentApi;
+    private final ReviewApi reviewApi;
+    private final SessionManager sessionManager;
+    private final Gson gson = new Gson();
+
+    public AppointmentRepository(Context context) {
+        this.appointmentApi = RetrofitClient.getInstance().create(AppointmentApi.class);
+        this.reviewApi = RetrofitClient.getInstance().create(ReviewApi.class);
+        this.sessionManager = new SessionManager(context.getApplicationContext());
+    }
+
+    public static AppointmentRepository getInstance(Context context) {
+        if (instance == null) {
+            synchronized (AppointmentRepository.class) {
+                if (instance == null) {
+                    instance = new AppointmentRepository(context);
+                }
+            }
+        }
+        return instance;
+    }
+
+    private String getAuthHeader() {
+        String token = sessionManager.getToken();
+        if (token == null || token.isEmpty()) {
+            return "";
+        }
+        return token.startsWith("Bearer ") ? token : "Bearer " + token;
+    }
+
+    private String extractError(ResponseBody errorBody, String fallbackMessage) {
+        if (errorBody != null) {
+            try {
+                ApiResponse<?> errorResponse = gson.fromJson(errorBody.charStream(), ApiResponse.class);
+                if (errorResponse != null && errorResponse.getError() != null) {
+                    String msg = errorResponse.getError().getMessage();
+                    if (msg != null && !msg.trim().isEmpty()) {
+                        return msg;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return fallbackMessage != null ? fallbackMessage : "Đã có lỗi xảy ra";
+    }
+
+    public void createAppointment(CreateAppointmentRequest request, AppointmentCallback<AppointmentDto> callback) {
+        appointmentApi.createAppointment(getAuthHeader(), request).enqueue(new Callback<ApiResponse<AppointmentDto>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onResult(Resource.success(response.body().getData()));
+                } else {
+                    String msg = extractError(response.errorBody(), "Không thể đặt lịch hẹn");
+                    callback.onResult(Resource.error(msg, null));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Throwable t) {
+                callback.onResult(Resource.error(t.getMessage() != null ? t.getMessage() : "Lỗi kết nối máy chủ", null));
+            }
+        });
+    }
+
+    public void listAppointments(String tab, String petId, AppointmentCallback<List<AppointmentDto>> callback) {
+        appointmentApi.listAppointments(getAuthHeader(), tab, petId).enqueue(new Callback<ApiResponse<List<AppointmentDto>>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<List<AppointmentDto>>> call, @NonNull Response<ApiResponse<List<AppointmentDto>>> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onResult(Resource.success(response.body().getData()));
+                } else {
+                    String msg = extractError(response.errorBody(), "Không thể tải danh sách lịch hẹn");
+                    callback.onResult(Resource.error(msg, null));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<List<AppointmentDto>>> call, @NonNull Throwable t) {
+                callback.onResult(Resource.error(t.getMessage() != null ? t.getMessage() : "Lỗi kết nối máy chủ", null));
+            }
+        });
+    }
+
+    public void getAppointment(String appointmentId, AppointmentCallback<AppointmentDto> callback) {
+        appointmentApi.getAppointment(getAuthHeader(), appointmentId).enqueue(new Callback<ApiResponse<AppointmentDto>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onResult(Resource.success(response.body().getData()));
+                } else {
+                    String msg = extractError(response.errorBody(), "Không thể tải thông tin lịch hẹn");
+                    callback.onResult(Resource.error(msg, null));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Throwable t) {
+                callback.onResult(Resource.error(t.getMessage() != null ? t.getMessage() : "Lỗi kết nối máy chủ", null));
+            }
+        });
+    }
+
+    public void rescheduleAppointment(String appointmentId, RescheduleAppointmentRequest request, AppointmentCallback<AppointmentDto> callback) {
+        appointmentApi.rescheduleAppointment(getAuthHeader(), appointmentId, request).enqueue(new Callback<ApiResponse<AppointmentDto>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onResult(Resource.success(response.body().getData()));
+                } else {
+                    String msg = extractError(response.errorBody(), "Không thể dời lịch hẹn");
+                    callback.onResult(Resource.error(msg, null));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Throwable t) {
+                callback.onResult(Resource.error(t.getMessage() != null ? t.getMessage() : "Lỗi kết nối máy chủ", null));
+            }
+        });
+    }
+
+    public void cancelAppointment(String appointmentId, CancelAppointmentRequest request, AppointmentCallback<AppointmentDto> callback) {
+        appointmentApi.cancelAppointment(getAuthHeader(), appointmentId, request).enqueue(new Callback<ApiResponse<AppointmentDto>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onResult(Resource.success(response.body().getData()));
+                } else {
+                    String msg = extractError(response.errorBody(), "Không thể hủy lịch hẹn");
+                    callback.onResult(Resource.error(msg, null));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Throwable t) {
+                callback.onResult(Resource.error(t.getMessage() != null ? t.getMessage() : "Lỗi kết nối máy chủ", null));
+            }
+        });
+    }
+
+    public void createReview(CreateReviewRequest request, AppointmentCallback<ReviewDto> callback) {
+        callback.onResult(Resource.loading());
+        reviewApi.createReview(getAuthHeader(), request).enqueue(new Callback<ApiResponse<ReviewDto>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<ReviewDto>> call, @NonNull Response<ApiResponse<ReviewDto>> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onResult(Resource.success(response.body().getData(), response.body().getMessage()));
+                } else {
+                    String msg = extractError(response.errorBody(), "Không thể gửi đánh giá");
+                    callback.onResult(Resource.error(msg, "HTTP_ERROR"));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<ReviewDto>> call, @NonNull Throwable t) {
+                callback.onResult(Resource.error(t.getMessage() != null ? t.getMessage() : "Không thể kết nối server", "NETWORK_ERROR"));
+            }
+        });
+    }
+}

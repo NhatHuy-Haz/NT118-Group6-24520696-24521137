@@ -1,0 +1,51 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Length 449 >>
+stream
+BT
+/F1 20 Tf
+72 740 Td
+(Biochemistry Panel) Tj
+/F1 12 Tf
+0 -24 Td
+(Patient: Buddy - Corgi - Test date: 30 days ago) Tj
+0 -22 Td
+(ALT ............ 45 U/L    \(reference 10 - 100\)) Tj
+0 -22 Td
+(AST ............ 28 U/L    \(reference 10 - 50\)) Tj
+0 -22 Td
+(BUN ............ 18 mg/dL  \(reference 7 - 27\)) Tj
+0 -22 Td
+(Creatinine ..... 1.1 mg/dL \(reference 0.5 - 1.8\)) Tj
+0 -22 Td
+() Tj
+0 -22 Td
+(Result: Liver and kidney values are normal.) Tj
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000311 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+810
+%%EOF

@@ -29,9 +29,9 @@
                 android:id="@+id/layout_header"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:layout_marginTop="12dp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
@@ -80,10 +80,97 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/layout_header">
 
+                <!-- Customer Information Section -->
+                <TextView
+                    android:id="@+id/tv_customer_info_title"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/figtree"
+                    android:text="Customer Information"
+                    android:textColor="@color/txt_primary"
+                    android:textFontWeight="600"
+                    android:textSize="15sp" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/card_customer_info"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/stroke_muted"
+                    app:strokeWidth="1dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree"
+                                android:text="Full Name"
+                                android:textColor="@color/txt_secondary"
+                                android:textFontWeight="400"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/tv_customer_name"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/figtree"
+                                tools:text="Phan Vũ Nhật Huy"
+                                android:textColor="@color/txt_primary"
+                                android:textFontWeight="600"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree"
+                                android:text="Email"
+                                android:textColor="@color/txt_secondary"
+                                android:textFontWeight="400"
+                                android:textSize="13sp" />
+
+                            <TextView
+                                android:id="@+id/tv_customer_email"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/figtree"
+                                tools:text="user@example.com"
+                                android:textColor="@color/txt_primary"
+                                android:textFontWeight="600"
+                                android:textSize="13sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Appointment Summary Section -->
                 <TextView
                     android:id="@+id/tv_appointment_summary_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="20dp"
                     android:fontFamily="@font/figtree"
                     android:text="Appointment Summary"
                     android:textColor="@color/txt_primary"
@@ -192,6 +279,7 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Fee Breakdown Section -->
                 <TextView
                     android:id="@+id/tv_fee_breakdown_title"
                     android:layout_width="wrap_content"
@@ -285,6 +373,7 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
+                <!-- Payment Method Section -->
                 <TextView
                     android:id="@+id/tv_payment_method_title"
                     android:layout_width="match_parent"
@@ -311,9 +400,9 @@
                         android:id="@+id/layout_payment_momo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
                         android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:padding="10dp">
@@ -420,7 +509,19 @@
 
             </LinearLayout>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            <ProgressBar
+        android:id="@+id/progress_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:indeterminateTint="@color/white"
+        android:elevation="4dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="@id/btn_pay_now"
+        app:layout_constraintBottom_toBottomOf="@id/btn_pay_now"
+        app:layout_constraintStart_toStartOf="@id/btn_pay_now"
+        app:layout_constraintEnd_toEndOf="@id/btn_pay_now" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
     <com.google.android.material.button.MaterialButton

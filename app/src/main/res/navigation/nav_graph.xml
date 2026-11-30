@@ -175,7 +175,7 @@
             app:destination="@id/profile_pet_edit" />
     </fragment>
 
-    <!-- Profile Pet Detail Fragment (Sử dụng class profile_pet_edit) -->
+    <!-- Profile Pet Detail Fragment (Sá»­ dá»¥ng class profile_pet_edit) -->
     <fragment
         android:id="@+id/profile_pet_edit"
         android:name="com.example.nt118_group6_24520696_24521137.profile_pet_edit"
@@ -211,6 +211,26 @@
         <action
             android:id="@+id/action_finding_clinic_to_clinic_detail"
             app:destination="@id/clinic_detail" />
+
+        <action
+            android:id="@+id/action_finding_clinic_to_upcoming_appointment"
+            app:destination="@id/upcoming_appointment" />
+
+        <action
+            android:id="@+id/action_finding_clinic_to_map"
+            app:destination="@id/clinic_map" />
+    </fragment>
+
+    <!-- CLINIC MAP FRAGMENT -->
+    <fragment
+        android:id="@+id/clinic_map"
+        android:name="com.example.nt118_group6_24520696_24521137.ClinicMapFragment"
+        android:label="clinic_map"
+        tools:layout="@layout/fragment_clinic_map">
+
+        <action
+            android:id="@+id/action_clinic_map_to_clinic_detail"
+            app:destination="@id/clinic_detail" />
     </fragment>
 
     <!-- CLINIC DETAIL FRAGMENT -->
@@ -227,6 +247,15 @@
         <action
             android:id="@+id/action_clinic_detail_to_upcoming_appointment"
             app:destination="@id/upcoming_appointment" />
+        <action
+            android:id="@+id/action_clinic_detail_to_booking"
+            app:destination="@id/booking" />
+        <action
+            android:id="@+id/action_clinic_detail_to_view_service"
+            app:destination="@id/view_service" />
+        <action
+            android:id="@+id/action_clinic_detail_to_map"
+            app:destination="@id/clinic_map" />
     </fragment>
 
     <!-- UPCOMING APPOINTMENT FRAGMENT -->
@@ -271,6 +300,10 @@
             app:destination="@id/review" />
 
         <action
+            android:id="@+id/action_history_appointment_to_write_review"
+            app:destination="@id/write_review" />
+
+        <action
             android:id="@+id/action_history_appointment_to_upcoming_appointment"
             app:destination="@id/upcoming_appointment"
             app:popUpTo="@id/history_appointment"
@@ -298,7 +331,11 @@
         android:id="@+id/view_service"
         android:name="com.example.nt118_group6_24520696_24521137.view_service"
         android:label="view_service"
-        tools:layout="@layout/fragment_view_service" />
+        tools:layout="@layout/fragment_view_service">
+        <action
+            android:id="@+id/action_view_service_to_booking"
+            app:destination="@id/booking" />
+    </dialog>
 
     <!-- PAYMENT FRAGMENT -->
     <fragment
@@ -333,9 +370,6 @@
         android:label="review"
         tools:layout="@layout/fragment_review">
 
-        <action
-            android:id="@+id/action_review_to_write_review"
-            app:destination="@id/write_review" />
     </fragment>
 
     <!-- WRITE REVIEW BOTTOM SHEET -->
@@ -437,7 +471,7 @@
     <!-- HEALTH MAIN SCREEN -->
     <fragment
         android:id="@+id/health"
-        android:name="com.example.nt118_group6_24520696_24521137.health"
+        android:name="com.example.nt118_group6_24520696_24521137.ui.health.HealthFragment"
         android:label="fragment_health"
         tools:layout="@layout/fragment_health">
 
@@ -453,36 +487,67 @@
     <!-- HEALTH QR SCREEN -->
     <fragment
         android:id="@+id/health_qr"
-        android:name="com.example.nt118_group6_24520696_24521137.health_qr"
+        android:name="com.example.nt118_group6_24520696_24521137.ui.health.HealthQrFragment"
         android:label="fragment_health_qr"
-        tools:layout="@layout/fragment_health_qr" />
+        tools:layout="@layout/fragment_health_qr">
+
+        <argument
+            android:name="petId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
 
     <!-- HEALTH TEST SCREEN (DIAGNOSIS & TESTS) -->
     <fragment
         android:id="@+id/health_test"
-        android:name="com.example.nt118_group6_24520696_24521137.health_test"
+        android:name="com.example.nt118_group6_24520696_24521137.ui.health.HealthTestFragment"
         android:label="fragment_health_test"
         tools:layout="@layout/fragment_health_test">
+
+        <argument
+            android:name="recordId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <argument
+            android:name="appointmentId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
 
         <action
             android:id="@+id/action_health_test_to_health_medication"
             app:destination="@id/health_medication"
-            app:popUpTo="@id/health_test"
-            app:popUpToInclusive="true" />
+            app:popUpTo="@id/health"
+            app:popUpToInclusive="false" />
     </fragment>
 
     <!-- HEALTH MEDICATION SCREEN (FINAL DIAGNOSIS) -->
     <fragment
         android:id="@+id/health_medication"
-        android:name="com.example.nt118_group6_24520696_24521137.health_medication"
+        android:name="com.example.nt118_group6_24520696_24521137.ui.health.HealthMedicationFragment"
         android:label="fragment_health_medication"
         tools:layout="@layout/fragment_health_medication">
+
+        <argument
+            android:name="recordId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <argument
+            android:name="appointmentId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
 
         <action
             android:id="@+id/action_health_medication_to_health_test"
             app:destination="@id/health_test"
-            app:popUpTo="@id/health_medication"
-            app:popUpToInclusive="true" />
+            app:popUpTo="@id/health"
+            app:popUpToInclusive="false" />
     </fragment>
 
 </navigation>

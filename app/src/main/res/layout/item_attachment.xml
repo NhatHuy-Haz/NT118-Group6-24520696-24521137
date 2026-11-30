@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/bg_action_outline"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="12dp">
+
+    <FrameLayout
+        android:id="@+id/icon_file_background"
+        android:layout_width="38dp"
+        android:layout_height="38dp"
+        android:background="@drawable/bg_filetype_pdf">
+
+        <ImageView
+            android:id="@+id/iv_file_icon"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_file_pdf" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/tv_file_name"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:fontFamily="@font/figtree"
+        android:textColor="@color/txt_primary"
+        android:textFontWeight="500"
+        android:textSize="13sp" />
+
+    <FrameLayout
+        android:id="@+id/btn_view_file"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:background="@drawable/bg_action_outline"
+        android:clickable="true"
+        android:contentDescription="@string/health_view_file"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_eye_brand" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/btn_download_file"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginStart="6dp"
+        android:background="@drawable/bg_action_download"
+        android:clickable="true"
+        android:contentDescription="@string/health_download_file"
+        android:focusable="true">
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_download_white" />
+    </FrameLayout>
+</LinearLayout>

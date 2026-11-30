@@ -44,7 +44,7 @@ public class health extends Fragment {
                     Navigation.findNavController(view).navigate(R.id.action_health_to_health_qr));
         }
 
-        View records = view.findViewById(R.id.layout_records);
+        View records = view.findViewById(R.id.rv_medical_records);
         if (records instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) records;
             for (int i = 0; i < group.getChildCount(); i++) {

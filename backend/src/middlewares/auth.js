@@ -4,7 +4,7 @@ const AppError = require('../utils/AppErorr');
 module.exports = (req, res, next) => {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
-  if (!token) throw new AppError(401, 'Haven\'t logged in', 'UNAUTHORIZED');
+  if (!token) throw new AppError(401, 'Authentication required', 'UNAUTHORIZED');
 
   let payload;
   try {

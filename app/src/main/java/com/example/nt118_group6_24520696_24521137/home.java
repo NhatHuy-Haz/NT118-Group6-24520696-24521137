@@ -24,7 +24,7 @@ import com.example.nt118_group6_24520696_24521137.data.DateUtils;
 import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.TaskDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.MockAppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;

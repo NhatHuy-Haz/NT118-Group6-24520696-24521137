@@ -116,359 +116,42 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- NESTED SCROLL VIEW (GIỚI HẠN CHIỀU CAO ĐỂ ÉP BẬT THANH CUỘN, KHÔNG NỚI RỘNG SHEET) -->
-    <androidx.core.widget.NestedScrollView
-        android:id="@+id/scroll_services"
+    <!-- RECYCLER VIEW CHO DANH SÁCH DỊCH VỤ -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="320dp"
-        android:fillViewport="true"
-        android:overScrollMode="always"
-        android:scrollbars="vertical">
+        android:paddingHorizontal="24dp">
 
-        <LinearLayout
-            android:id="@+id/layout_services_list"
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_clinic_services"
             android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="8dp"
+            android:scrollbars="vertical"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:listitem="@layout/item_clinic_service" />
+
+        <ProgressBar
+            android:id="@+id/progress_services"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingBottom="8dp">
+            android:layout_gravity="center"
+            android:indeterminateTint="@color/brand_primary"
+            android:visibility="gone" />
 
-            <!-- CARD 0 -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_service_0"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_muted"
-                app:strokeWidth="2dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_service_title_0"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/figtree"
-                        android:textColor="@color/txt_primary"
-                        android:textFontWeight="500"
-                        android:textSize="14sp"
-                        android:text="Rabies Booster" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tv_service_price_0"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/figtree"
-                            android:textColor="@color/txt_primary"
-                            android:textFontWeight="500"
-                            android:textSize="14sp"
-                            android:text="$77.00" />
-
-                        <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/radio_service_0"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_marginStart="8dp"
-                            android:checked="false"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:minWidth="0dp"
-                            android:minHeight="0dp"
-                            android:padding="0dp"
-                            app:buttonTint="@color/brand_primary"
-                            app:useMaterialThemeColors="false" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- CARD 1 -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_service_1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_muted"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_service_title_1"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/figtree"
-                        android:textColor="@color/txt_primary"
-                        android:textFontWeight="500"
-                        android:textSize="14sp"
-                        android:text="Wellness Exam" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tv_service_price_1"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/figtree"
-                            android:textColor="@color/txt_primary"
-                            android:textFontWeight="500"
-                            android:textSize="14sp"
-                            android:text="$50.00" />
-
-                        <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/radio_service_1"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_marginStart="8dp"
-                            android:checked="false"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:minWidth="0dp"
-                            android:minHeight="0dp"
-                            android:padding="0dp"
-                            app:buttonTint="@color/brand_primary"
-                            app:useMaterialThemeColors="false" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- CARD 2 -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_service_2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_muted"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_service_title_2"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/figtree"
-                        android:textColor="@color/txt_primary"
-                        android:textFontWeight="500"
-                        android:textSize="14sp"
-                        android:text="Dental Cleaning" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tv_service_price_2"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/figtree"
-                            android:textColor="@color/txt_primary"
-                            android:textFontWeight="500"
-                            android:textSize="14sp"
-                            android:text="$85.00" />
-
-                        <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/radio_service_2"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_marginStart="8dp"
-                            android:checked="false"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:minWidth="0dp"
-                            android:minHeight="0dp"
-                            android:padding="0dp"
-                            app:buttonTint="@color/brand_primary"
-                            app:useMaterialThemeColors="false" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- CARD 3 -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_service_3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_muted"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_service_title_3"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/figtree"
-                        android:textColor="@color/txt_primary"
-                        android:textFontWeight="500"
-                        android:textSize="14sp"
-                        android:text="Vaccination Package" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tv_service_price_3"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/figtree"
-                            android:textColor="@color/txt_primary"
-                            android:textFontWeight="500"
-                            android:textSize="14sp"
-                            android:text="$120.00" />
-
-                        <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/radio_service_3"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_marginStart="8dp"
-                            android:checked="false"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:minWidth="0dp"
-                            android:minHeight="0dp"
-                            android:padding="0dp"
-                            app:buttonTint="@color/brand_primary"
-                            app:useMaterialThemeColors="false" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- CARD 4 -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_service_4"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_muted"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:minHeight="48dp"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <TextView
-                        android:id="@+id/tv_service_title_4"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/figtree"
-                        android:textColor="@color/txt_primary"
-                        android:textFontWeight="500"
-                        android:textSize="14sp"
-                        android:text="General Health Check" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/tv_service_price_4"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/figtree"
-                            android:textColor="@color/txt_primary"
-                            android:textFontWeight="500"
-                            android:textSize="14sp"
-                            android:text="$100.00" />
-
-                        <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/radio_service_4"
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:layout_marginStart="8dp"
-                            android:checked="false"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:minWidth="0dp"
-                            android:minHeight="0dp"
-                            android:padding="0dp"
-                            app:buttonTint="@color/brand_primary"
-                            app:useMaterialThemeColors="false" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+        <TextView
+            android:id="@+id/tv_empty_services"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:fontFamily="@font/figtree"
+            android:text="No services found"
+            android:textColor="@color/txt_secondary"
+            android:textFontWeight="500"
+            android:textSize="14sp"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <!-- BOTTOM ACTION -->
     <LinearLayout
@@ -488,13 +171,13 @@
             android:fontFamily="@font/figtree"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:minHeight="56dp"
-            android:text="Confirm"
+            android:minHeight="54dp"
+            android:text="Confirm Service"
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textFontWeight="700"
             android:textSize="16sp"
-            app:cornerRadius="28dp"
+            app:cornerRadius="27dp"
             app:elevation="0dp" />
     </LinearLayout>
 
