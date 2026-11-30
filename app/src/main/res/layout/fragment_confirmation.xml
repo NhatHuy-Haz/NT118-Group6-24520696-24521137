@@ -83,9 +83,103 @@
                         android:orientation="vertical"
                         android:padding="20dp">
 
+                        <!-- Booking ID -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree"
+                                android:text="Booking ID"
+                                android:textColor="@color/txt_secondary"
+                                android:textFontWeight="400"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/tv_summary_booking_id"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:fontFamily="@font/figtree"
+                                android:gravity="end"
+                                android:text="#PT-8832"
+                                android:textColor="@color/brand_primary"
+                                android:textFontWeight="700"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <!-- Owner -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree"
+                                android:text="Owner"
+                                android:textColor="@color/txt_secondary"
+                                android:textFontWeight="400"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/tv_summary_owner"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:fontFamily="@font/figtree"
+                                android:gravity="end"
+                                android:text="Phan Vũ Nhật Huy"
+                                android:textColor="@color/txt_primary"
+                                android:textFontWeight="600"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <!-- Email -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree"
+                                android:text="Email"
+                                android:textColor="@color/txt_secondary"
+                                android:textFontWeight="400"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/tv_summary_email"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:fontFamily="@font/figtree"
+                                android:gravity="end"
+                                android:text="user@example.com"
+                                android:textColor="@color/txt_primary"
+                                android:textFontWeight="600"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <!-- Clinic -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
@@ -112,6 +206,7 @@
                                 android:textSize="14sp" />
                         </LinearLayout>
 
+                        <!-- Pet Name -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -140,6 +235,7 @@
                                 android:textSize="14sp" />
                         </LinearLayout>
 
+                        <!-- Service -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -168,6 +264,7 @@
                                 android:textSize="14sp" />
                         </LinearLayout>
 
+                        <!-- Date & Time -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -191,6 +288,35 @@
                                 android:layout_height="wrap_content"
                                 android:fontFamily="@font/figtree"
                                 android:text="Oct 12, 10:30 AM"
+                                android:textColor="@color/txt_primary"
+                                android:textFontWeight="600"
+                                android:textSize="14sp" />
+                        </LinearLayout>
+
+                        <!-- Payment Method -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:fontFamily="@font/figtree"
+                                android:text="Payment Method"
+                                android:textColor="@color/txt_secondary"
+                                android:textFontWeight="400"
+                                android:textSize="14sp" />
+
+                            <TextView
+                                android:id="@+id/tv_summary_payment_method"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/figtree"
+                                android:text="MoMo Wallet"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
                                 android:textSize="14sp" />

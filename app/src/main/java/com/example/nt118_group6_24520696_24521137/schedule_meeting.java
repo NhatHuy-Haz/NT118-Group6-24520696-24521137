@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
-import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.MockAppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
