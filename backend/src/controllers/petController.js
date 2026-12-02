@@ -100,7 +100,7 @@ exports.getPet = async (req, res) => {
 };
 
 exports.updatePet = async (req, res) => {
-  const body = { ...req.body };
+  const { allergies, ...body } = req.body;
   if (req.file) body.avatar_url = toAvatarUrl(req.file.filename);
 
   const fields = Object.keys(body);
@@ -113,8 +113,12 @@ exports.updatePet = async (req, res) => {
   values.push(req.params.petId, req.userId);
 
   const client = await pool.connect();
+  let previousAvatar;
+  let updatedPet;
   try {
+    await client.query('BEGIN');
     const oldPet = await ensurePetOwned(client, req.params.petId, req.userId);
+    previousAvatar = oldPet.avatar_url;
     if (body.species_id !== undefined) {
       await ensureSpeciesExists(client, body.species_id);
     }
@@ -129,18 +133,24 @@ exports.updatePet = async (req, res) => {
     );
     if (!rows[0]) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');
 
-    // Update thành công và có ảnh mới -> xóa ảnh cũ
-    if (req.file) removeAvatarByUrl(oldPet.avatar_url);
-
-    console.log(`[PET] Pet updated successfully. petId=${req.params.petId}, userId=${req.userId}`);
-    res.json({
-      success: true,
-      message: 'Pet updated successfully',
-      data: toPetResponse(rows[0]),
-    });
+    if (allergies !== undefined) await writeAllergies(client, req.params.petId, allergies);
+    updatedPet = rows[0];
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
   } finally {
     client.release();
   }
+  res.locals.avatarSaved = Boolean(req.file);
+  if (req.file) removeAvatarByUrl(previousAvatar);
+
+  console.log(`[PET] Pet updated successfully. petId=${req.params.petId}, userId=${req.userId}`);
+  res.json({
+    success: true,
+    message: 'Pet updated successfully',
+    data: toPetResponse(updatedPet),
+  });
 };
 
 exports.deletePet = async (req, res) => {
@@ -172,6 +182,19 @@ exports.getAllergies = async (req, res) => {
   });
 };
 
+async function writeAllergies(client, petId, allergies) {
+  await client.query('DELETE FROM pet_allergies WHERE pet_id = $1', [petId]);
+
+  const { rows } = await client.query(
+    `INSERT INTO pet_allergies (pet_id, allergen)
+     SELECT $1, allergen
+     FROM unnest($2::text[]) AS items(allergen)
+     RETURNING id, allergen`,
+    [petId, allergies]
+  );
+  return rows;
+}
+
 exports.replaceAllergies = async (req, res) => {
   const client = await pool.connect();
   let transactionStarted = false;
@@ -179,15 +202,7 @@ exports.replaceAllergies = async (req, res) => {
     await client.query('BEGIN');
     transactionStarted = true;
     await ensurePetOwned(client, req.params.petId, req.userId);
-    await client.query('DELETE FROM pet_allergies WHERE pet_id = $1', [req.params.petId]);
-
-    const { rows } = await client.query(
-      `INSERT INTO pet_allergies (pet_id, allergen)
-       SELECT $1, allergen
-       FROM unnest($2::text[]) AS items(allergen)
-       RETURNING id, allergen`,
-      [req.params.petId, req.body.allergies]
-    );
+    const rows = await writeAllergies(client, req.params.petId, req.body.allergies);
     await client.query('COMMIT');
     transactionStarted = false;
     console.log(`[PET] Allergy list updated successfully. petId=${req.params.petId}, userId=${req.userId}`);

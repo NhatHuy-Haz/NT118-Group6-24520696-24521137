@@ -15,7 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.Navigation;
 
-import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.ProfileRepository;
 import com.google.android.material.button.MaterialButton;
@@ -38,16 +38,7 @@ public class profile_user extends Fragment {
         UserDto cached = authViewModel.getCurrentUser();
         if (cached != null) {
             name.setText(cached.getFullName());
-            String u = cached.getAvatarUrl();
-            if (u == null || u.trim().isEmpty()) {
-                avatar.setImageResource(R.drawable.avatar_default);
-            } else {
-                Glide.with(this)
-                        .load(imageUrl(u))
-                        .placeholder(R.drawable.avatar_default)
-                        .error(R.drawable.avatar_default)
-                        .into(avatar);
-            }
+            ImageUtils.loadAvatar(this, avatar, cached.getAvatarUrl());
             showReminder(view, cached);
         }
 
@@ -56,16 +47,7 @@ public class profile_user extends Fragment {
             if (x.isSuccess() && x.getData() != null) {
                 UserDto u = x.getData();
                 name.setText(u.getFullName());
-                String a = u.getAvatarUrl();
-                if (a == null || a.trim().isEmpty()) {
-                    avatar.setImageResource(R.drawable.avatar_default);
-                } else {
-                    Glide.with(this)
-                            .load(imageUrl(a))
-                            .placeholder(R.drawable.avatar_default)
-                            .error(R.drawable.avatar_default)
-                            .into(avatar);
-                }
+                ImageUtils.loadAvatar(this, avatar, u.getAvatarUrl());
                 showReminder(view, u);
             }
         });
@@ -99,10 +81,6 @@ public class profile_user extends Fragment {
         }
 
         return view;
-    }
-
-    private String imageUrl(String u) {
-        return u.startsWith("http") ? u : "http:// 192.168.1.132" + u;
     }
 
     private void showReminder(View root, UserDto u) {

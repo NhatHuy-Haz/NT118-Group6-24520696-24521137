@@ -12,8 +12,8 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const BACKEND_DIR = path.join(__dirname, '..');
-const PORT = 3100;
-const BASE = `http://127.0.0.1:${PORT}`;
+const { TEST_HOST, SMOKE_PORT: PORT } = require('../network.json');
+const BASE = `http://${TEST_HOST}:${PORT}`;
 
 const HEALTH_FILES = [
   ['buddy-cbc-results.pdf', 'application/pdf'],

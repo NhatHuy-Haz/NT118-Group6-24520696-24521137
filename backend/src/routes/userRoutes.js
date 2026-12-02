@@ -4,7 +4,6 @@ const requireAuth = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
 const schemas = require('../validators/userSchemas');
 const uploadAvatar = require('../middlewares/userUpdateAva');
-const fs = require('fs'); 
 
 const normalizeBody = (req, res, next) => {
   req.body = Object.fromEntries(
@@ -22,8 +21,4 @@ router.patch(
   validate(schemas.updateProfile), 
   controller.updateMe            
 );
-router.use((err, req, res, next) => {
-  if (req.file) fs.unlink(req.file.path, () => {});
-  next(err);   
-});
 module.exports = router;

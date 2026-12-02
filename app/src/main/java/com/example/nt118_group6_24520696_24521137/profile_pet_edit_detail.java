@@ -45,6 +45,7 @@ public class profile_pet_edit_detail extends Fragment {
     private String selectedGender = "Male";
 
     private ImageView imgAvatar;
+    private String savedAvatarUrl;
     private File pickedAvatarFile; // null = chưa đổi ảnh
 
     private final ActivityResultLauncher<PickVisualMediaRequest> pickImage =
@@ -56,6 +57,7 @@ public class profile_pet_edit_detail extends Fragment {
                     return;
                 }
                 pickedAvatarFile = f;
+                com.bumptech.glide.Glide.with(this).clear(imgAvatar);
                 imgAvatar.setImageURI(Uri.fromFile(f)); // xem trước
             });
 
@@ -127,6 +129,7 @@ public class profile_pet_edit_detail extends Fragment {
                     }
 
                     PetDto p = x.getData();
+                    savedAvatarUrl = p.avatar_url;
 
                     speciesId[0] = p.speciesId;
 
@@ -249,6 +252,7 @@ public class profile_pet_edit_detail extends Fragment {
 
                 PetRepository repo = new PetRepository(requireContext());
 
+                btnSave.setEnabled(false);
                 repo.update(
                         petId,
                         sid,
@@ -258,42 +262,19 @@ public class profile_pet_edit_detail extends Fragment {
                         DateUtils.api(etDob.getText().toString()),
                         etWeight.getText().toString(),
                         DateUtils.api(etLastVisit.getText().toString()),
-                        pickedAvatarFile,
+                        pickedAvatarFile, values,
                         x -> {
-                            if (!isAdded()) return;
-
+                            if (getView() != view) return;
+                            btnSave.setEnabled(true);
+                            pickedAvatarFile = null;
                             if (!x.isSuccess()) {
-                                Toast.makeText(
-                                        requireContext(),
-                                        x.getMessage(),
-                                        Toast.LENGTH_LONG
-                                ).show();
-
+                                ImageUtils.loadAvatar(this, imgAvatar, savedAvatarUrl);
+                                Toast.makeText(requireContext(), x.getMessage(), Toast.LENGTH_LONG).show();
                                 return;
                             }
-
-                            pickedAvatarFile = null;
-
-                            repo.replaceAllergies(petId, values, ar -> {
-                                if (!isAdded()) return;
-
-                                if (ar.isSuccess()) {
-                                    Toast.makeText(
-                                            requireContext(),
-                                            "Pet profile updated successfully!",
-                                            Toast.LENGTH_SHORT
-                                    ).show();
-
-                                    Navigation.findNavController(v).popBackStack();
-
-                                } else {
-                                    Toast.makeText(
-                                            requireContext(),
-                                            ar.getMessage(),
-                                            Toast.LENGTH_LONG
-                                    ).show();
-                                }
-                            });
+                            savedAvatarUrl = x.getData().avatar_url;
+                            Toast.makeText(requireContext(), "Pet profile updated successfully!", Toast.LENGTH_SHORT).show();
+                            Navigation.findNavController(v).popBackStack();
                         }
                 );
             });

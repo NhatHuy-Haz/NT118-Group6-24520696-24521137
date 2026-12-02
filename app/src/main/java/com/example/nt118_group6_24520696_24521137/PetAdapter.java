@@ -47,15 +47,7 @@ public class PetAdapter extends RecyclerView.Adapter<PetAdapter.PetViewHolder> {
         holder.tvBreed.setText(pet.getBreed());
 
         // Xử lý chuẩn hóa URL ảnh
-        String avatarUrl = pet.avatar_url;
-        if (avatarUrl != null && !avatarUrl.trim().isEmpty()) {
-            if (!avatarUrl.startsWith("http")) {
-                avatarUrl = "http://48.193.45.184" + avatarUrl;
-            }
-        }
-
-
-        ImageUtils.loadAvatar(holder.itemView.getContext(), holder.imgAvatar, avatarUrl);
+        ImageUtils.loadAvatar(holder.itemView.getContext(), holder.imgAvatar, pet.avatar_url);
 
         // Bấm vào thẻ pet để xem chi tiết
         holder.itemView.setOnClickListener(v -> {

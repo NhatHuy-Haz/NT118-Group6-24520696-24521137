@@ -18,6 +18,17 @@ const buildPetFields = (optional) => ({
 const speciesId = z.coerce.number().int().min(1).max(32767);
 const petName = z.string().trim().min(1, 'Pet name cannot be empty').max(100);
 
+const allergyList = z.array(z.string().trim().min(1).max(100)).superRefine((allergies, context) => {
+  const seen = new Set();
+  allergies.forEach((allergen, index) => {
+    const normalized = allergen.toLowerCase();
+    if (seen.has(normalized)) {
+      context.addIssue({ code: 'custom', path: [index], message: 'Duplicate allergen found' });
+    }
+    seen.add(normalized);
+  });
+});
+
 module.exports = {
   createPet: z
     .object({
@@ -31,29 +42,15 @@ module.exports = {
     .object({
       species_id: speciesId.optional(),
       name: petName.optional(),
+      allergies: z.preprocess(value => {
+        if (typeof value !== 'string') return value;
+        try { return JSON.parse(value); } catch { return value; }
+      }, allergyList).optional(),
       ...buildPetFields(true),
     })
     .strict(),
 
-  replaceAllergies: z
-    .object({
-      allergies: z.array(z.string().trim().min(1).max(100)),
-    })
-    .strict()
-    .superRefine(({ allergies }, context) => {
-      const seen = new Set();
-      allergies.forEach((allergen, index) => {
-        const normalized = allergen.toLowerCase();
-        if (seen.has(normalized)) {
-          context.addIssue({
-            code: 'custom',
-            path: ['allergies', index],
-            message: 'Duplicate allergen found',
-          });
-        }
-        seen.add(normalized);
-      });
-    }),
+  replaceAllergies: z.object({ allergies: allergyList }).strict(),
 
   petId: z.uuid(),
 };

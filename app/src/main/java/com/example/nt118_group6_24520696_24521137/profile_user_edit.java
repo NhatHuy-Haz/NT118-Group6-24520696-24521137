@@ -47,6 +47,7 @@ public class profile_user_edit extends Fragment {
     private TextView tvGenderMale, tvGenderFemale;
     private String selectedGender = "Male";
     private ImageView imgAvatar;
+    private String savedAvatarUrl;
     private File pickedAvatarFile; // null = chưa đổi ảnh
 
     private final ActivityResultLauncher<PickVisualMediaRequest> pickImage =
@@ -58,6 +59,7 @@ public class profile_user_edit extends Fragment {
                     return;
                 }
                 pickedAvatarFile = f; // <-- THÊM DÒNG NÀY
+                com.bumptech.glide.Glide.with(this).clear(imgAvatar);
                 imgAvatar.setImageBitmap(android.graphics.BitmapFactory.decodeFile(f.getAbsolutePath()));
                 // xem trước
             });
@@ -100,7 +102,8 @@ etEmail.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_second
             if ("female".equals(current.getGender())) {
                 updateGenderSelection(false);
             }
-            ImageUtils.loadAvatar(this, imgAvatar, current.getAvatarUrl());
+            savedAvatarUrl = current.getAvatarUrl();
+            ImageUtils.loadAvatar(this, imgAvatar, savedAvatarUrl);
         }
 
         // --- XỬ LÝ PADDING TỰ ĐỘNG THEO BÀN PHÍM ---
@@ -149,12 +152,16 @@ etEmail.setTextColor(ContextCompat.getColor(requireContext(), R.color.txt_second
                         ),
                         pickedAvatarFile,
                         x -> {
+                            if (getView() != view) return;
                             btnSave.setEnabled(true);
+                            pickedAvatarFile = null;
                             if (x.isSuccess()) {
+                                savedAvatarUrl = x.getData().getAvatarUrl();
                                 Toast.makeText(requireContext(), "User profile updated successfully!", Toast.LENGTH_SHORT).show();
                             } else {
                                 Toast.makeText(requireContext(), x.getMessage(), Toast.LENGTH_LONG).show();
                             }
+                            ImageUtils.loadAvatar(this, imgAvatar, savedAvatarUrl);
                         }
                 );
             });

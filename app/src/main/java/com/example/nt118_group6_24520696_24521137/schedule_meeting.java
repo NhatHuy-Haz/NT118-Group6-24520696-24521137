@@ -5,8 +5,10 @@ import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -25,6 +27,7 @@ import java.util.Locale;
 
 public class schedule_meeting extends Fragment {
     private MaterialCardView[] petCards;
+    private ImageView[] petAvatars;
     private TextView[] petLabels, dayLabels, dayNumbers, appointmentTitles, appointmentSubtitles, appointmentTimes;
     private MaterialCardView[] appointmentCards;
     private LinearLayout[] dayCards, appointmentItems;
@@ -58,6 +61,8 @@ public class schedule_meeting extends Fragment {
 
         petCards = new MaterialCardView[]{
                 view.findViewById(R.id.card_pet_1), view.findViewById(R.id.card_pet_2), view.findViewById(R.id.card_pet_3)};
+        petAvatars = new ImageView[]{
+                view.findViewById(R.id.img_pet_1), view.findViewById(R.id.img_pet_2), view.findViewById(R.id.img_pet_3)};
         petLabels = new TextView[]{
                 view.findViewById(R.id.tv_pet_1), view.findViewById(R.id.tv_pet_2), view.findViewById(R.id.tv_pet_3)};
         dayCards = new LinearLayout[]{
@@ -193,7 +198,11 @@ public class schedule_meeting extends Fragment {
             for (int i = 0; i < petCards.length; i++) {
                 boolean visible = i < pets.size();
                 petCards[i].setVisibility(visible ? View.VISIBLE : View.GONE);
-                if (visible) petLabels[i].setText(pets.get(i).name);
+                if (visible) {
+                    PetDto pet = pets.get(i);
+                    petLabels[i].setText(pet.name);
+                    ImageUtils.loadAvatar(this, petAvatars[i], pet.avatar_url);
+                }
             }
             if (selectedPetId != null) {
                 for (int i = 0; i < pets.size(); i++) {

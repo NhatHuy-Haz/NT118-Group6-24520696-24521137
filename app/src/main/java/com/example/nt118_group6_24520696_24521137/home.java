@@ -57,6 +57,7 @@ public class home extends Fragment {
     private int overdueRequestGeneration;
     private String selectedPetId = null; // null nghĩa là đang chọn "All"
     private int dataRequestGeneration;
+    private int petListGeneration;
     private boolean resumedOnce;
     private boolean overdueExpanded = false;
 
@@ -161,8 +162,9 @@ public class home extends Fragment {
     }
 
     private void loadPets(boolean keepSelection) {
+        int generation = ++petListGeneration;
         petRepository.list(result -> {
-            if (!isAdded()) return;
+            if (!isAdded() || getView() == null || generation != petListGeneration) return;
             if (!result.isSuccess() || result.getData() == null) {
                 showError(result.getMessage());
                 return;

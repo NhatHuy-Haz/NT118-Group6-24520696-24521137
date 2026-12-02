@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.google.android.material.card.MaterialCardView;
 
@@ -91,15 +91,7 @@ public class SelectPetAdapter extends RecyclerView.Adapter<SelectPetAdapter.PetV
             Context context = itemView.getContext();
             tvPetName.setText(pet.name != null ? pet.name : "");
 
-            if (pet.avatar_url != null && !pet.avatar_url.trim().isEmpty()) {
-                Glide.with(context)
-                        .load(pet.avatar_url)
-                        .centerCrop()
-                        .placeholder(R.drawable.bg_track_schedule)
-                        .into(imgPet);
-            } else {
-                imgPet.setImageResource(R.drawable.bg_track_schedule);
-            }
+            ImageUtils.loadAvatar(context, imgPet, pet.avatar_url, R.drawable.bg_track_schedule);
 
             int brandPrimary = ContextCompat.getColor(context, R.color.brand_primary);
             int txtPrimary = ContextCompat.getColor(context, R.color.txt_primary);

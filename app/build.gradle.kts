@@ -1,15 +1,26 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.gms.google-services")
 }
 
 android {
+    buildFeatures {
+        buildConfig = true
+    }
     namespace = "com.example.nt118_group6_24520696_24521137"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
+        val networkFile = rootProject.layout.projectDirectory.file("backend/network.json")
+        val network = JsonSlurper().parseText(providers.fileContents(networkFile).asText.get()) as Map<*, *>
+        for (key in listOf("BACKEND_ORIGIN", "DEPLOYED_BACKEND_ORIGIN", "PROFILE_IMAGE_ORIGIN")) {
+            buildConfigField("String", key, JsonOutput.toJson(network[key] as String))
+        }
         applicationId = "com.example.nt118_group6_24520696_24521137"
         minSdk = 28
         targetSdk = 37

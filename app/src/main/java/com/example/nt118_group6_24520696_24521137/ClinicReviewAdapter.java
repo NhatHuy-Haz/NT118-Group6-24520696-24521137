@@ -10,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ReviewDto;
 
 import java.text.SimpleDateFormat;
@@ -68,12 +69,13 @@ public class ClinicReviewAdapter extends RecyclerView.Adapter<ClinicReviewAdapte
         String avatar = item.getUserAvatarUrl();
         if (avatar != null && !avatar.trim().isEmpty()) {
             Glide.with(holder.itemView.getContext())
-                    .load(avatar.trim())
+                    .load(ImageUtils.fullUrl(avatar.trim()))
                     .circleCrop()
                     .placeholder(R.drawable.bg_track_schedule)
                     .error(R.drawable.bg_track_schedule)
                     .into(holder.imgAvatar);
         } else {
+            Glide.with(holder.imgAvatar).clear(holder.imgAvatar);
             holder.imgAvatar.setImageResource(R.drawable.bg_track_schedule);
         }
     }

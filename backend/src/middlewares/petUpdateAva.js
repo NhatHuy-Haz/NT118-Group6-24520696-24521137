@@ -58,7 +58,7 @@ const uploadPetAvatar = (req, res, next) => {
     // Nếu request lỗi sau đó (validate fail, DB lỗi...) thì xóa file vừa upload
     if (req.file) {
       res.on('finish', () => {
-        if (res.statusCode >= 400) removeFile(req.file.path);
+        if (res.statusCode >= 400 && !res.locals.avatarSaved) removeFile(req.file.path);
       });
     }
     next();

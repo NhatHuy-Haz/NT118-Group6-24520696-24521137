@@ -1,14 +1,15 @@
 const crypto = require('crypto');
+const { MOMO_SANDBOX_ORIGIN, ZALOPAY_SANDBOX_ORIGIN, PAYMENT_CALLBACK_ORIGIN } = require('../../network.json');
 
 // MoMo Configuration
 const MOMO_CONFIG = {
   partnerCode: process.env.MOMO_PARTNER_CODE || 'MOMOBKUN20180529',
   accessKey: process.env.MOMO_ACCESS_KEY || 'klm05TvNBzhg7h7j',
   secretKey: process.env.MOMO_SECRET_KEY || 'at67qH6mk8w5Y1nAyMoYKMWACiEi2bsa',
-  endpoint: process.env.MOMO_ENDPOINT || 'https://test-payment.momo.vn/v2/gateway/api/create',
-  queryEndpoint: process.env.MOMO_QUERY_ENDPOINT || 'https://test-payment.momo.vn/v2/gateway/api/query',
-  redirectUrl: process.env.MOMO_REDIRECT_URL || 'https://pettie.app/momo-return',
-  ipnUrl: process.env.MOMO_IPN_URL || 'https://pettie.app/v1/payments/momo-ipn'
+  endpoint: process.env.MOMO_ENDPOINT || `${MOMO_SANDBOX_ORIGIN}/v2/gateway/api/create`,
+  queryEndpoint: process.env.MOMO_QUERY_ENDPOINT || `${MOMO_SANDBOX_ORIGIN}/v2/gateway/api/query`,
+  redirectUrl: process.env.MOMO_REDIRECT_URL || `${PAYMENT_CALLBACK_ORIGIN}/momo-return`,
+  ipnUrl: process.env.MOMO_IPN_URL || `${PAYMENT_CALLBACK_ORIGIN}/v1/payments/momo-ipn`
 };
 
 // ZaloPay Configuration
@@ -16,9 +17,9 @@ const ZALOPAY_CONFIG = {
   appId: parseInt(process.env.ZALOPAY_APP_ID || '553', 10),
   key1: process.env.ZALOPAY_KEY1 || '9phuAOYhan4urywHTh0ndEXiV3pKHr5Q',
   key2: process.env.ZALOPAY_KEY2 || 'Iyz2habzyr7AG8SgvoBCbKwKi3UzlLi3',
-  endpoint: process.env.ZALOPAY_ENDPOINT || 'https://sb-openapi.zalopay.vn/v2/create',
-  queryEndpoint: process.env.ZALOPAY_QUERY_ENDPOINT || 'https://sb-openapi.zalopay.vn/v2/query',
-  callbackUrl: process.env.ZALOPAY_CALLBACK_URL || 'https://pettie.app/v1/payments/zalopay-callback'
+  endpoint: process.env.ZALOPAY_ENDPOINT || `${ZALOPAY_SANDBOX_ORIGIN}/v2/create`,
+  queryEndpoint: process.env.ZALOPAY_QUERY_ENDPOINT || `${ZALOPAY_SANDBOX_ORIGIN}/v2/query`,
+  callbackUrl: process.env.ZALOPAY_CALLBACK_URL || `${PAYMENT_CALLBACK_ORIGIN}/v1/payments/zalopay-callback`
 };
 
 /**

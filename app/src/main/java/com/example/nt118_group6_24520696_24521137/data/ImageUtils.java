@@ -1,5 +1,7 @@
 package com.example.nt118_group6_24520696_24521137.data;
 
+import com.example.nt118_group6_24520696_24521137.BuildConfig;
+
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.ImageDecoder;
@@ -25,13 +27,12 @@ import okhttp3.RequestBody;
 public final class ImageUtils {
 
     // Host của server, KHÔNG có /v1 và KHÔNG có dấu / ở cuối.
-    // Phải trùng host trong BASE_URL của RetrofitClient.
-    private static final String HOST = "http:// 192.168.1.132";
+    private static final String HOST = BuildConfig.BACKEND_ORIGIN;
 
     private ImageUtils() {}
 
     public static String fullUrl(String u) {
-        if (u.startsWith("http")) return u;
+        if (u == null || u.isEmpty() || u.startsWith("http")) return u;
         return HOST + (u.startsWith("/") ? u : "/" + u);
     }
 
@@ -44,6 +45,7 @@ public final class ImageUtils {
     public static void loadAvatar(Fragment f, ImageView iv, String avatarUrl,
                                   @DrawableRes int fallback) {
         if (avatarUrl == null || avatarUrl.trim().isEmpty()) {
+            Glide.with(iv).clear(iv);
             iv.setImageResource(fallback);
             return;
         }
@@ -106,6 +108,7 @@ public final class ImageUtils {
 
     public static void loadAvatar(Context ctx, ImageView iv, String avatarUrl, @DrawableRes int fallback) {
         if (avatarUrl == null || avatarUrl.trim().isEmpty()) {
+            Glide.with(iv).clear(iv);
             iv.setImageResource(fallback);
             return;
         }

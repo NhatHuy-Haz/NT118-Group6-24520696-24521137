@@ -1,15 +1,16 @@
 package com.example.nt118_group6_24520696_24521137.model.health;
 
+import com.example.nt118_group6_24520696_24521137.BuildConfig;
+
 /**
  * Health-only API configuration.
  *
  * The base URL matches the app's existing RetrofitClient host.
- * Backend is hosted on Azure at 48.193.45.184 (HTTP, no port suffix needed).
  */
 public final class HealthConfig {
 
-    public static final String BASE_URL = "http://48.193.45.184/v1";
-    public static final String FILE_BASE_URL = "http://48.193.45.184";
+    public static final String BASE_URL = BuildConfig.BACKEND_ORIGIN + "/v1";
+    public static final String FILE_BASE_URL = BuildConfig.BACKEND_ORIGIN;
 
     /**
      * Development fallback token for the seeded test account. A real login token from

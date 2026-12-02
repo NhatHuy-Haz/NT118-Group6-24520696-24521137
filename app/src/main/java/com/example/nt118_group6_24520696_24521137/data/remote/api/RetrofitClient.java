@@ -1,5 +1,7 @@
 package com.example.nt118_group6_24520696_24521137.data.remote.api;
 
+import com.example.nt118_group6_24520696_24521137.BuildConfig;
+
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
@@ -9,7 +11,7 @@ public class RetrofitClient {
 
     // Địa chỉ Backend chạy trên máy tính
     private static final String BASE_URL =
-            "http://48.193.45.184/v1/";
+            BuildConfig.BACKEND_ORIGIN + "/v1/";
 
     private static Retrofit retrofit;
 

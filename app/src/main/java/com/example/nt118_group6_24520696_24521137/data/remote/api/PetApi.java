@@ -79,6 +79,7 @@ public interface PetApi {
             @Part("date_of_birth") RequestBody dob,
             @Part("weight_kg") RequestBody weight,
             @Part("last_vet_visit_date") RequestBody visit,
+            @Part("allergies") RequestBody allergies,
             @Part MultipartBody.Part avatar
     );
 

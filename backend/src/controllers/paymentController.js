@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { DEPLOYED_BACKEND_ORIGIN } = require('../../network.json');
 const paymentService = require('../services/paymentSandboxService');
 const { formatAppointment } = require('./appointmentController');
 const AppError = require('../utils/AppErorr');
@@ -135,7 +136,7 @@ exports.createPayment = async (req, res) => {
     if (!zaloRes.success || !hasValidUrl) {
       // Tự động fallback sang Sandbox Checkout web nội bộ trên server
       const protocol = req.protocol || 'http';
-      const host = req.get('host') || '48.193.45.184';
+      const host = req.get('host') || new URL(DEPLOYED_BACKEND_ORIGIN).host;
       paymentUrl = `${protocol}://${host}/v1/payments/sandbox-gateway?appointmentId=${apptRow.id}&method=ZaloPay`;
     }
 
@@ -169,7 +170,7 @@ exports.createPayment = async (req, res) => {
 
     if (!momoRes.success || !hasValidUrl) {
       const protocol = req.protocol || 'http';
-      const host = req.get('host') || '48.193.45.184';
+      const host = req.get('host') || new URL(DEPLOYED_BACKEND_ORIGIN).host;
       paymentUrl = `${protocol}://${host}/v1/payments/sandbox-gateway?appointmentId=${apptRow.id}&method=MoMo%20Wallet`;
     }
 

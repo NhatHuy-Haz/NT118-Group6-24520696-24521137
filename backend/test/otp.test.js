@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const Module = require('node:module');
+const { TEST_HOST } = require('../network.json');
 
 // Load actual service code with isolated dependencies; never contact a real recipient.
 function load(relativePath, replacements) {
@@ -106,9 +107,9 @@ test('real PostgreSQL + HTTP password-reset flow (mock email provider)', {
   app.use(express.json());
   app.use('/v1/auth', router);
   app.use(require('../src/middlewares/errorHandler').errorHandler);
-  const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
+  const server = await new Promise(resolve => { const s = app.listen(0, TEST_HOST, () => resolve(s)); });
   const post = async (endpoint, body) => {
-    const response = await fetch(`http://127.0.0.1:${server.address().port}/v1/auth/${endpoint}`, {
+    const response = await fetch(`http://${TEST_HOST}:${server.address().port}/v1/auth/${endpoint}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
     return { status: response.status, body: await response.json() };

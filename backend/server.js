@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const path = require('path');
+const network = require('./network.json');
 
 const weakSecrets = ['JWT_SECRET', 'OTP_SECRET'].filter(
   (name) => !process.env[name] || Buffer.byteLength(process.env[name], 'utf8') < 32
@@ -57,7 +58,7 @@ process.on('uncaughtException', (err) => {
   console.error('[ERROR] Uncaught exception:', err);
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, '0.0.0.0', () => {
+const PORT = process.env.PORT || network.LISTEN_PORT;
+app.listen(PORT, network.LISTEN_HOST, () => {
   console.log(`[SERVER] Server is running on port ${PORT}`);
 });

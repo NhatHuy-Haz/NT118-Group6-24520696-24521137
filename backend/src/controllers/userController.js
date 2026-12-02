@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const AppError = require('../utils/AppErorr');
+const { removeAvatarFile } = require('../middlewares/userUpdateAva');
 
 const profileColumns = `id, full_name, email, phone_number, gender, date_of_birth,
                         avatar_url, auth_provider, email_verified_at`;
@@ -18,12 +19,9 @@ exports.me = async (req, res) => {
 
 exports.updateMe = async (req, res) => {
   const data = { ...req.body };
-  let oldAvatar = null;
 
   if (req.file) {
     data.avatar_url = `/uploads/avatars/${req.file.filename}`;
-    const current = await pool.query('SELECT avatar_url FROM users WHERE id = $1', [req.userId]);
-    oldAvatar = current.rows[0]?.avatar_url;          // (1) nhớ ảnh cũ
   }
 
   const fields = Object.keys(data).filter((field) => editableFields.has(field));
@@ -36,15 +34,23 @@ exports.updateMe = async (req, res) => {
   values.push(req.userId);
 
   const { rows } = await pool.query(
-    `UPDATE users
+    `WITH previous AS (
+       SELECT id AS user_id, avatar_url AS old_avatar FROM users WHERE id = $${values.length} FOR UPDATE
+     )
+     UPDATE users
      SET ${assignments.join(', ')}, updated_at = NOW()
-     WHERE id = $${values.length}
-     RETURNING ${profileColumns}`,
+     FROM previous
+     WHERE users.id = previous.user_id
+     RETURNING ${profileColumns}, previous.old_avatar`,
     values
   );
 
   if (!rows[0]) throw new AppError(404, 'User not found', 'USER_NOT_FOUND');
-  if (oldAvatar) removeAvatarFile(oldAvatar);         // (2) xóa ảnh cũ sau khi lưu thành công
+  const { old_avatar, ...profile } = rows[0];
+  if (req.file) {
+    res.locals.avatarSaved = true;
+    removeAvatarFile(old_avatar);
+  }
   console.log(`[USER] Profile updated successfully. userId=${req.userId}`);
-  res.json({ success: true, message: 'Profile updated successfully ', data: rows[0] });
+  res.json({ success: true, message: 'Profile updated successfully ', data: profile });
 };

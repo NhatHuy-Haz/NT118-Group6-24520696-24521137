@@ -53,6 +53,7 @@ public class schedule_care extends Fragment {
     private String selectedPetId;
     private String selectedDate;
     private int requestGeneration;
+    private int petListGeneration;
     private boolean resumedOnce;
     private boolean overdueExpanded = false;
 
@@ -196,8 +197,9 @@ public class schedule_care extends Fragment {
     }
 
     private void loadPets(boolean keepSelection) {
+        int generation = ++petListGeneration;
         new PetRepository(requireContext()).list(result -> {
-            if (!isAdded()) return;
+            if (!isAdded() || getView() == null || generation != petListGeneration) return;
             if (!result.isSuccess() || result.getData() == null) {
                 showEmpty("Unable to load pets");
                 return;

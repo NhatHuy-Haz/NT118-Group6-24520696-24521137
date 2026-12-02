@@ -175,8 +175,13 @@ public class PetRepository {
 
  public void update(String id, int species, String name, String breed, String gender,
                     String dob, String weight, String visit, File avatar, C<PetDto> c) {
+  update(id, species, name, breed, gender, dob, weight, visit, avatar, null, c);
+ }
+
+ public void update(String id, int species, String name, String breed, String gender,
+                    String dob, String weight, String visit, File avatar, List<String> allergies, C<PetDto> c) {
   api.update(t(), id, b(String.valueOf(species)), b(name), b(breed), b(gender),
-                  b(dob), b(weight), b(visit), ImageUtils.avatarPart(avatar))
+                  b(dob), b(weight), b(visit), allergies == null ? null : b(gson.toJson(allergies)), ImageUtils.avatarPart(avatar))
           .enqueue(new Callback<ApiResponse<PetDto>>() {
            @Override
            public void onResponse(Call<ApiResponse<PetDto>> q, Response<ApiResponse<PetDto>> r) {
