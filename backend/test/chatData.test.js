@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {randomUUID} = require('node:crypto');
 const {lookup, classify, dateAt, toolWindow, TASK_WINDOW_DAYS} = require('../src/services/chatData');
-const {QUERY_TIMEOUT_MS, rowLimits} = require('../src/config/chatLimits');
+const {QUERY_TIMEOUT_MS, REQUEST_TIMEOUT_MS, MAX_TOOL_ITERATIONS, MAX_PROVIDER_RETRIES, rowLimits} = require('../src/config/chatLimits');
 
 test('Vietnam midnight advances the inclusive seven-date window', () => {
   assert.equal(dateAt(0,Date.parse('2026-12-03T16:59:00Z')),'2026-12-03');
@@ -90,6 +90,9 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
     };
     const query = (tool,args={},user=first) => lookup(tool,user,args,trackedDb);
     assert.equal(TASK_WINDOW_DAYS, 7);
+    assert.equal(REQUEST_TIMEOUT_MS, 20000);
+    assert.equal(MAX_TOOL_ITERATIONS, 3);
+    assert.equal(MAX_PROVIDER_RETRIES, 2);
     assert.equal(rowLimits.get_tasks_by_date, 80);
     assert.equal(rowLimits.get_vaccinations, 50);
     assert.equal(rowLimits.get_appointments, 10);
@@ -299,8 +302,53 @@ test('authenticated HTTP chat handles empty rosters, follow-ups, provider retrie
     assert.equal(calls,2);
     calls = 0;
     global.fetch = async () => { calls++; return Response.json({error:{status:'RESOURCE_EXHAUSTED'}},{status:429}); };
-    assert.equal((await send('Any bookings?',token)).status,429);
+    const rateRes = await send('Any bookings?',token);
+    assert.equal(rateRes.status,429);
+    assert.match((await rateRes.json()).error,/try again/i);
     assert.equal(calls,3);
+    // Group D: 5xx retries (2 retries -> 3rd succeeds), exhausted timeout retries, never-ending loop stops at 3, bad args -> clarification.
+    const dToken = jwt.sign({sub:randomUUID()},process.env.JWT_SECRET);
+    calls = 0;
+    global.fetch = async () => {
+      calls++;
+      if (calls < 3) return Response.json({error:{status:'UNAVAILABLE'}},{status:503});
+      return Response.json({candidates:[{finishReason:'STOP',content:{role:'model',parts:[{text:'Recovered after retry.'}]}}]});
+    };
+    const retry5xx = await send('Hello?',dToken);
+    assert.equal(retry5xx.status,200);
+    assert.equal((await retry5xx.json()).reply,'Recovered after retry.');
+    assert.equal(calls,3);
+    calls = 0;
+    global.fetch = async () => {
+      calls++;
+      const err = new Error('Timed out');
+      err.name = 'TimeoutError';
+      throw err;
+    };
+    const timeoutRes = await send('Hello?',dToken);
+    assert.equal(timeoutRes.status,503);
+    assert.match((await timeoutRes.json()).error,/try again/i);
+    assert.equal(calls,3);
+    calls = 0;
+    global.fetch = async () => {
+      calls++;
+      return Response.json({candidates:[{finishReason:'STOP',content:{role:'model',parts:[{functionCall:{name:'get_appointments',args:{}}}]}}]});
+    };
+    const loopRes = await send('Loop forever',dToken);
+    assert.equal(loopRes.status,503);
+    assert.match((await loopRes.json()).error,/try again/i);
+    assert.equal(calls,3);
+    for (const badCall of [
+      {name:'unknown_tool',args:{}},
+      {name:'get_pet_profile',args:'Buddy'},
+      {name:'get_pet_profile',args:{}},
+      {name:'get_recent_completions',args:{category:'nonexistent'}}
+    ]) {
+      global.fetch = async () => Response.json({candidates:[{finishReason:'STOP',content:{role:'model',parts:[{functionCall:badCall}]}}]});
+      const badRes = await send('Check bad args',dToken);
+      assert.equal(badRes.status,200);
+      assert.match((await badRes.json()).reply,/clarify/i);
+    }
     // Sanitization: injection title & note + control chars + delimiter breakout + length caps (100 title/names, 300 notes).
     const injDb = await pool.connect();
     try {

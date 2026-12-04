@@ -155,9 +155,9 @@ All tools are **read-only**. `user_id` is never an LLM parameter. **No tool retu
 
 ### Function-calling loop
 - [x] Tool declarations with clear `description` fields (when to use, when **not** to use) Evidence: chatRoutes.js declares seven read-only tools.
-- [ ] Loop: call model → execute tool(s) → return result → repeat, **max 3 iterations**; allow multiple tool calls in one iteration (e.g. several pets) **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] Loop: call model → execute tool(s) → return result → repeat, **max 3 iterations**; allow multiple tool calls in one iteration (e.g. several pets) Evidence: MAX_TOOL_ITERATIONS=3 in chatLimits.js; chatData.test.js verified multi-tool iteration (get_vaccinations + get_appointments) and a never-ending tool loop stopping at 3 iterations.
 - [x] Validate arguments before executing SQL (types, `date` inside the window, string length) Evidence: Strict Zod tool schemas and explicit local-date range check before lookup.
-- [ ] Error handling: retry with backoff (max 2) on timeouts and HTTP 429, then a friendly "please try again" message; ask the user for clarification on bad arguments **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] Error handling: retry with backoff (max 2) on timeouts and HTTP 429, then a friendly "please try again" message; ask the user for clarification on bad arguments Evidence: generate() in chatRoutes.js retries max 2 with exponential backoff on TimeoutError/429/5xx within REQUEST_TIMEOUT_MS=20000; chatData.test.js verified 5xx recovery, timeout/429 friendly messages, and clarification on invalid tool names/args.
 - [x] Log invoked tool names, argument field names and token counts only (`usage_metadata`) Evidence: Route logs tool names and field names only; raw provider and error-message logs removed.
 
 ---
@@ -231,7 +231,7 @@ All tools are **read-only**. `user_id` is never an LLM parameter. **No tool retu
 - [x] Endpoint (e.g. `POST /v1/chat`) behind the **existing auth**; `user_id` comes from the verified token Evidence: JWT HTTP tests passed for /v1/chat.
 - [x] `GEMINI_API_KEY` only in the server environment (`.env` / process manager config), **never in the mobile app** Evidence: Runtime key read by backend route only.
 - [ ] Request timeout (e.g. 20 s) and a clear client-side error state; start without streaming, add it later if needed **Pending**: the local regression suite has no assertion covering this entire criterion.
-- [ ] Graceful behavior on Gemini 429/5xx (retry, then friendly message); optional fallback model **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] Graceful behavior on Gemini 429/5xx (retry, then friendly message); optional fallback model Evidence: generate() retries max 2 on 429/5xx/timeout; chatData.test.js verified 5xx recovery, exhausted 429/timeout friendly "Please try again" errors (optional fallback model pending owner choice).
 - [x] Rate-limit response the app can display ("too many requests, try again in a moment") Evidence: Ninth per-user request returned 429.
 
 ---
