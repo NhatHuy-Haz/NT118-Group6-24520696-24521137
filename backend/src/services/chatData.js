@@ -3,10 +3,13 @@ const keywords = require('../config/chatCategories.json');
 
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
   .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
+const escapeRegex = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const rules = Object.entries(keywords).map(([category,list]) => {
   const [words,...phrases] = list.split('|');
-  const exact = [...words.split(' '),...phrases];
-  const folded = exact.filter(word => word.length >= 4 || /^[a-z]+$/.test(word)).map(normalize);
+  const exact = [...words.split(' ').filter(Boolean), ...phrases.filter(Boolean)]
+    .map(word => word.toLowerCase().normalize('NFC'));
+  // Strip diacritics only for 4+ char keywords so short Vietnamese words (ăn, dạy, dại) never collide unaccented.
+  const folded = [...new Set(exact.filter(word => word.length >= 4).map(normalize).filter(Boolean))];
   return {category, exact, folded};
 });
 function classify(title) {
@@ -65,8 +68,13 @@ async function live(tool, user, args, pool) {
         const title = "(' ' || regexp_replace(translate(lower(t.title),$3,$4),'[^a-z0-9]+',' ','g') || ' ')";
         const exactTitle = "(' ' || regexp_replace(lower(t.title),'[^[:alnum:]]+',' ','g') || ' ')";
         const clauses = rules.map(({category,exact,folded}) => {
-          params.push(' (' + exact.join('|') + ') ', ' (' + folded.join('|') + ') ', category);
-          return 'WHEN ' + exactTitle + ' ~ $' + (params.length-2) + ' OR ' + title + ' ~ $' + (params.length-1) + ' THEN $' + params.length + '::text';
+          params.push(' (' + exact.map(escapeRegex).join('|') + ') ', category);
+          const exactClause = exactTitle + ' ~ $' + (params.length - 1);
+          if (folded.length > 0) {
+            params.push(' (' + folded.map(escapeRegex).join('|') + ') ');
+            return 'WHEN ' + exactClause + ' OR ' + title + ' ~ $' + params.length + ' THEN $' + (params.length - 1) + '::text';
+          }
+          return 'WHEN ' + exactClause + ' THEN $' + params.length + '::text';
         });
         params.push(args.category);
         sql += ' AND (CASE ' + clauses.join(' ') + " ELSE 'other' END) IN ('other','grooming?', $" + params.length + ')';

@@ -10,10 +10,59 @@ test('Vietnam midnight advances the inclusive seven-date window', () => {
   assert.equal(dateAt(-6,Date.parse('2026-12-03T17:01:00Z')),'2026-11-28');
 });
 
-test('title classifier preserves boundaries and ambiguous activities', () => {
-  for (const [title, category] of [['early walk','walk'],['Spa','grooming?'],['Take care of Buddy','other'],
-    ['v\u1ec1 nh\u00e0','other'],['v\u00e9 tham quan','other'],['T\u1eafm Buddy','bath']]) {
-    assert.equal(classify(title),category);
+test('title classifier preserves boundaries, priority order, accents and ambiguous activities', () => {
+  const cases = [
+    // Boundary and false-positive traps
+    ['early walk', 'walk'],
+    ['Read story', 'other'],
+    ['v\u1ec1 nh\u00e0', 'other'],
+    ['ve nha', 'other'],
+    ['v\u00e9 tham quan', 'other'],
+    ['ve tham quan', 'other'],
+    ['an toan giao thong', 'other'],
+    ['mui huong hoa', 'other'],
+    ['every day check', 'other'],
+    // Case-insensitive and accented vs unaccented 4+ char keywords
+    ['T\u1eafm Buddy', 'bath'],
+    ['T\u1eafm g\u1ed9i cho c\u00fan', 'bath'],
+    ['tam goi cho cun', 'bath'],
+    ['Ti\u00eam ph\u00f2ng d\u1ea1i', 'vaccine'],
+    ['tiem phong', 'vaccine'],
+    ['M\u0169i ti\u00eam nh\u1eafc l\u1ea1i', 'vaccine'],
+    ['mui tiem nhac lai', 'vaccine'],
+    ['Nh\u1ecf b\u1ecd ve', 'medication'],
+    ['nho bo ve', 'medication'],
+    ['Ch\u1ea3i l\u00f4ng', 'grooming'],
+    ['chai long', 'grooming'],
+    ['CLEAN EARS', 'grooming'],
+    ['C\u00e2n n\u1eb7ng', 'health_check'],
+    ['can nang', 'health_check'],
+    ['Cho Buddy \u0103n s\u00e1ng', 'feeding'],
+    ['\u0110i d\u1ea1o c\u00f4ng vi\u00ean', 'walk'],
+    ['di dao cong vien', 'walk'],
+    ['D\u1ecdn chu\u1ed3ng m\u00e8o', 'litter_hygiene'],
+    ['don chuong meo', 'litter_hygiene'],
+    ['D\u1ea1y Buddy ng\u1ed3i', 'play_training'],
+    ['Ch\u01a1i \u0111\u1ed3 ch\u01a1i', 'play_training'],
+    ['choi do choi', 'play_training'],
+    // Ordered priority (first match wins)
+    ['Vaccine and medication', 'vaccine'],
+    ['Medication before vet visit', 'medication'],
+    ['Vet clinic grooming', 'vet_visit'],
+    ['Grooming and bath', 'grooming'],
+    ['Bath and weigh', 'bath'],
+    ['Weigh and feed', 'health_check'],
+    ['Feed before walk', 'feeding'],
+    ['Walk and clean litter', 'walk'],
+    ['Clean litter and play', 'litter_hygiene'],
+    ['Play at Spa', 'play_training'],
+    // Ambiguous and generic titles
+    ['Spa', 'grooming?'],
+    ['Spa day', 'grooming?'],
+    ['Take care of Buddy', 'other'],
+  ];
+  for (const [title, category] of cases) {
+    assert.equal(classify(title), category, `Expected "${title}" -> ${category}`);
   }
 });
 

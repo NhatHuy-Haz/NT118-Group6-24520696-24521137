@@ -99,12 +99,12 @@ Classification runs **on the backend at query time** (keyword rules in code), is
 
 ### Classification rules
 - [x] **Word-boundary matching** (not raw substring): avoids "ear" matching "early", "toy" matching inside other words, etc. Evidence: Classifier regression tests passed.
-- [ ] Case-insensitive; support accented and unaccented Vietnamese **carefully**: **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] Case-insensitive; support accented and unaccented Vietnamese **carefully**: Evidence: chatData.js folds diacritics only for 4+ char keywords; short collision-prone words (ve, an, mui, day) never match unaccented; asserted in chatData.test.js.
   - Strip diacritics only for keywords of **4+ characters** (or list explicit unaccented variants)
   - Short or high-collision keywords (e.g. `ve`, `an`, `mui`, `day`) must **never** be matched unaccented; use longer phrases instead (`bọ ve`, `mũi tiêm`)
-- [ ] **Ordered priority list** (first match wins), most specific first, e.g. `vaccine` → `medication` → `vet_visit` → `grooming` → `bath` → `health_check` → `feeding` → `walk` → `litter_hygiene` → `play_training` → `other` **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] **Ordered priority list** (first match wins), most specific first, e.g. `vaccine` → `medication` → `vet_visit` → `grooming` → `bath` → `health_check` → `feeding` → `walk` → `litter_hygiene` → `play_training` → `other` Evidence: chatCategories.json priority order verified across adjacent category pairs in chatData.test.js.
 - [x] Inspect **`title` only** Evidence: classify(title) receives only the stored title.
-- [ ] Tag ambiguous keywords (e.g. Spa) with a `?` suffix so the LLM double-checks **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] Tag ambiguous keywords (e.g. Spa) with a `?` suffix so the LLM double-checks Evidence: classify('Spa') and classify('Spa day') return 'grooming?' in chatData.test.js.
 - [ ] Generic titles like "Take care of Buddy" → `other`; the chatbot **states the task name and asks the user to clarify** **Pending**: the local regression suite has no assertion covering this entire criterion.
 - [x] Keywords in a **config file** (easy updates without changing logic) Evidence: backend/src/config/chatCategories.json used at query time.
 - [x] Unit-test the classifier with a table of real-looking titles, including false-positive traps ("về nhà", "early walk", "vé tham quan") Evidence: Classifier table passed, including early walk and Vietnamese collision traps.
