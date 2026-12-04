@@ -16,8 +16,18 @@ function classify(title) {
     || rule.folded.some(word=>folded.includes(' '+word+' ')))?.category || 'other';
 }
 
-const { TASK_WINDOW_DAYS, rowLimits, noteCharacters } = require('../config/chatLimits');
+const { TASK_WINDOW_DAYS, QUERY_TIMEOUT_MS, rowLimits, noteCharacters } = require('../config/chatLimits');
 const dateAt = (offset, now = Date.now()) => new Date(now + (7 + 24 * offset) * 3600000).toISOString().slice(0, 10);
+const toolWindow = name => {
+  if (['get_tasks_by_date', 'get_recent_completions', 'summarize_activities'].includes(name)) {
+    return `last 7 days: ${dateAt(1 - TASK_WINDOW_DAYS)} to ${dateAt(0)}`;
+  }
+  if (name === 'get_vaccinations') return 'all vaccinations recorded in the app';
+  if (name === 'get_last_vet_visit') return 'most recent visit recorded in the app';
+  if (name === 'get_appointments') return 'upcoming confirmed paid appointments recorded in the app';
+  if (name === 'get_pet_profile') return 'current pet profile recorded in the app';
+  return `last 7 days: ${dateAt(1 - TASK_WINDOW_DAYS)} to ${dateAt(0)}`;
+};
 const todaySQL = "(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date";
 const taskWindow = date => date + ' BETWEEN ' + todaySQL + '-' + (TASK_WINDOW_DAYS-1) + ' AND ' + todaySQL;
 const active = 'p.user_id=$1 AND p.deleted_at IS NULL AND ($2::text IS NULL OR p.id::text=$2)';
@@ -35,7 +45,7 @@ async function live(tool, user, args, pool) {
       sql = 'SELECT p.id,count(*) OVER() AS total,' + profileFields + profileFrom + ' ORDER BY p.name,p.id LIMIT ' + rowLimits.roster;
       break;
     case 'get_pet_profile':
-      sql = 'SELECT ' + profileFields + ',p.weight_kg,ARRAY(SELECT allergen FROM pet_allergies WHERE pet_id=p.id ORDER BY allergen LIMIT 80) AS allergies' + profileFrom + ' LIMIT 1';
+      sql = 'SELECT ' + profileFields + ',p.weight_kg,ARRAY(SELECT allergen FROM pet_allergies WHERE pet_id=p.id ORDER BY allergen LIMIT ' + rowLimits.pet_allergies + ') AS allergies' + profileFrom + ' LIMIT ' + rowLimits.get_pet_profile;
       break;
     case 'get_tasks_by_date':
       params.push(args.date || dateAt(0));
@@ -81,13 +91,13 @@ async function live(tool, user, args, pool) {
       break;
     }
     case 'get_last_vet_visit': {
-      sql = 'SELECT max(m.visit_date)::text AS visit_date FROM medical_records m JOIN pets p ON p.id=m.pet_id WHERE '
-        + active + ' AND m.visit_date <= ' + todaySQL + ' HAVING max(m.visit_date) IS NOT NULL';
+      sql = 'SELECT max(m.visit_date)::text AS visit_date,(' + todaySQL + ' - max(m.visit_date))::int AS days_ago FROM medical_records m JOIN pets p ON p.id=m.pet_id WHERE '
+        + active + ' AND m.visit_date <= ' + todaySQL + ' HAVING max(m.visit_date) IS NOT NULL LIMIT ' + rowLimits.get_last_vet_visit;
       break;
     }
     default: throw Error('Unknown lookup');
   }
-  return (await pool.query(sql, params)).rows;
+  return (await pool.query({ text: sql, values: params, query_timeout: QUERY_TIMEOUT_MS })).rows;
 }
 
 
@@ -95,11 +105,15 @@ async function lookup(tool, user, args = {}, pool = require('../config/db')) {
   let petId = null;
   if (args.pet_name) {
     const target = args.pet_name.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/\u0111/g,'d');
-    const {rows} = await pool.query(`WITH names AS (
+    const { rows } = await pool.query({
+      text: `WITH names AS (
       SELECT p.id,p.name,translate(lower(regexp_replace(normalize(p.name,NFD),'[\u0300-\u036f]','','g')),'\u0111','d') AS normalized
       FROM pets p WHERE p.user_id=$1 AND p.deleted_at IS NULL
     ) SELECT id,name,normalized=$2 AS exact FROM names WHERE starts_with(normalized,$2)
-      ORDER BY (normalized=$2) DESC,name,id LIMIT 10`,[user,target]);
+      ORDER BY (normalized=$2) DESC,name,id LIMIT ${rowLimits.pet_lookup}`,
+      values: [user, target],
+      query_timeout: QUERY_TIMEOUT_MS,
+    });
     const matches = rows[0]?.exact ? rows.filter(row=>row.exact) : rows;
     if (matches.length !== 1) {
       return [{resolution: matches.length ? 'ambiguous' : 'no match', candidates: matches.map(row => row.name)}];
@@ -113,4 +127,4 @@ async function lookup(tool, user, args = {}, pool = require('../config/db')) {
   }
   return rows;
 }
-module.exports = { lookup, classify, dateAt, TASK_WINDOW_DAYS, categories: [...Object.keys(keywords), 'other'] };
+module.exports = { lookup, classify, dateAt, toolWindow, TASK_WINDOW_DAYS, categories: [...Object.keys(keywords), 'other'] };

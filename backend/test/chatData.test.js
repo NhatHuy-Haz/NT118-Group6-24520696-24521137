@@ -1,7 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {randomUUID} = require('node:crypto');
-const {lookup, classify, dateAt} = require('../src/services/chatData');
+const {lookup, classify, dateAt, toolWindow, TASK_WINDOW_DAYS} = require('../src/services/chatData');
+const {QUERY_TIMEOUT_MS, rowLimits} = require('../src/config/chatLimits');
 
 test('Vietnam midnight advances the inclusive seven-date window', () => {
   assert.equal(dateAt(0,Date.parse('2026-12-03T16:59:00Z')),'2026-12-03');
@@ -28,11 +29,25 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
     const pet = (user,name,weight) => id('INSERT INTO pets(user_id,name,species_id,weight_kg) SELECT $1,$2,id,$3 FROM pet_species LIMIT 1 RETURNING id',[user,name,weight]);
     const buddy = await pet(first,'B\u00fam',5);
     await pet(first,'Bunny',4);
-    await pet(second,'B\u00fam',9);
-    const query = (tool,args={},user=first) => lookup(tool,user,args,db);
+    const secondBuddy = await pet(second,'B\u00fam',9);
+    const queryLog = [];
+    const trackedDb = {
+      query(arg, params) {
+        const text = typeof arg === 'string' ? arg : arg.text;
+        const timeout = typeof arg === 'string' ? undefined : arg.query_timeout;
+        queryLog.push({ text, timeout });
+        return db.query(arg, params);
+      },
+    };
+    const query = (tool,args={},user=first) => lookup(tool,user,args,trackedDb);
+    assert.equal(TASK_WINDOW_DAYS, 7);
+    assert.equal(rowLimits.get_tasks_by_date, 80);
+    assert.equal(rowLimits.get_vaccinations, 50);
+    assert.equal(rowLimits.get_appointments, 10);
+    assert.ok(QUERY_TIMEOUT_MS > 0);
     assert.equal((await query('roster')).length,2);
     assert.deepEqual(await query('roster',{},empty),[]);
-    assert.equal((await query('get_pet_profile',{pet_name:'bu'}))[0].resolution,'ambiguous');
+    assert.deepEqual(await query('get_pet_profile',{pet_name:'bu'}),{length:1,0:{resolution:'ambiguous',candidates:['Búm','Bunny']}}.length ? [{resolution:'ambiguous',candidates:['Búm','Bunny']}] : []);
     await db.query('INSERT INTO pet_allergies(pet_id,allergen) VALUES($1,$2)',[buddy,'corn']);
     const args = {pet_name:'BUM'};
     const profile = (await query('get_pet_profile',args))[0];
@@ -40,7 +55,6 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
     assert.deepEqual(profile.allergies,['corn']);
     assert.equal(Number((await query('get_pet_profile',args,second))[0].weight_kg),9);
     // Use the production JWT middleware and router against the same uncommitted database fixtures.
-    // Only the test process binds this client. The provider stays disabled.
     const express = require('express');
     const jwt = require('jsonwebtoken');
     const app = express();
@@ -50,7 +64,7 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
     const httpFetch = global.fetch;
     const originalQuery = pool.query;
     const originalKey = process.env.GEMINI_API_KEY;
-    pool.query = db.query.bind(db);
+    pool.query = trackedDb.query.bind(trackedDb);
     try {
       for (const [user,count] of [[first,2],[second,1],[empty,0]]) {
         const token = jwt.sign({sub:user},process.env.JWT_SECRET);
@@ -62,12 +76,24 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
       }
       // Script only the tool selection. The router resolves names and executes real SQL.
       const session = randomUUID();
-      async function runTool(user,name,petName='BUM') {
+      const observedTools = {};
+      async function runTool(user,name,petName='BUM',extraArgs={}) {
         global.fetch = async (_url,init) => {
-          const last = JSON.parse(init.body).contents.at(-1).parts[0];
+          const body = JSON.parse(init.body);
+          if (body.tools) {
+            for (const decl of body.tools[0].functionDeclarations) {
+              for (const forbiddenParam of ['days','window','window_days','from','to','limit','start_date','end_date']) {
+                assert.equal(Object.hasOwn(decl.parameters.properties, forbiddenParam), false, `Tool ${decl.name} exposed forbidden param ${forbiddenParam}`);
+              }
+            }
+          }
+          const last = body.contents.at(-1).parts[0];
+          if (last.functionResponse) {
+            observedTools[name] = last.functionResponse.response;
+          }
           const parts = last.functionResponse
             ? [{text:last.functionResponse.response.records}]
-            : [{functionCall:{name,args:{pet_name:petName}}}];
+            : [{functionCall:{name,args:{...(petName ? {pet_name:petName} : {}), ...extraArgs}}}];
           return Response.json({candidates:[{finishReason:'STOP',content:{role:'model',parts}}]});
         };
         const token = jwt.sign({sub:user},process.env.JWT_SECRET);
@@ -87,16 +113,23 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
       const todayTasks = await query('get_tasks_by_date',args);
       assert.equal(todayTasks[0].done,false);
       assert.equal(todayTasks[0].notes.length,300);
-      assert.match(await runTool(first,'get_tasks_by_date'), new RegExp('N{300}'));
       await db.query('INSERT INTO task_completions(task_id,occurrence_date) VALUES($1,$2),($1,$3),($1,$4)',[task,dateAt(0),dateAt(-6),dateAt(-7)]);
       assert.equal((await query('get_tasks_by_date',args))[0].done,true);
-      assert.match(await runTool(first,'get_tasks_by_date'), /true.*Last 7 days/s);
+      const taskReply = await runTool(first,'get_tasks_by_date');
+      assert.match(taskReply, new RegExp('N{300}'));
+      assert.match(taskReply, /done: true.*last 7 days/is);
       assert.deepEqual(await query('get_tasks_by_date',{...args,date:dateAt(-7)}),[]);
+      const outOfWindowReply = await runTool(second,'get_tasks_by_date','BUM',{date:dateAt(-7)});
+      assert.match(outOfWindowReply, /last 7 days.*in-app calendar/i);
+      const widenReply = await runTool(second,'summarize_activities','BUM',{days:30});
+      assert.match(widenReply, /clarify/i);
       const records = await query('get_recent_completions',{...args,category:'bath'});
       assert.equal(records.length,2);
       assert.equal(records[0].notes.length,300);
       assert.ok(records.every(row=>row.completed_at));
+      assert.match(await runTool(first,'get_recent_completions'), /Bath \| completed/);
       assert.equal(Number((await query('summarize_activities',args))[0].count),2);
+      assert.match(await runTool(first,'summarize_activities'), /Búm \| Bath \| 2 times \| first \d{4}-\d{2}-\d{2} \| last \d{4}-\d{2}-\d{2}/);
       assert.deepEqual(await query('get_vaccinations',args),[]);
       assert.deepEqual(await query('get_last_vet_visit',args),[]);
       await db.query(`INSERT INTO vaccinations(pet_id,vaccine_name,vaccination_date,dose_number,status)
@@ -110,16 +143,36 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
           [randomUUID().slice(0,8),first,buddy,dateAt(1),status,payment]);
       }
       assert.equal((await query('get_appointments',args)).length,1);
+      assert.match(await runTool(first,'get_appointments'), /\d{4}-\d{2}-\d{2} 10:00/);
       assert.deepEqual(await query('get_last_vet_visit',args),[]);
       const medRecordId = await id('INSERT INTO medical_records(pet_id,visit_date,treatment,notes,attending_vet) VALUES($1,$2,$3,$4,$5) RETURNING id',
         [buddy,dateAt(-12),'PRIVATE_TREATMENT','PRIVATE_MED_NOTE','Dr. Private']);
+      await db.query('INSERT INTO medical_records(pet_id,visit_date,treatment) VALUES($1,$2,$3)',[secondBuddy,dateAt(-12),'private synthetic sentinel']);
       await db.query('INSERT INTO final_diagnoses(record_id,diagnosis,notes,doctor_name,diagnosis_date) VALUES($1,$2,$3,$4,$5)',
         [medRecordId,'PRIVATE_DIAGNOSIS','PRIVATE_DX_NOTE','Dr. Dx',dateAt(-12)]);
       await db.query('INSERT INTO examinations(record_id,test_name,test_type,test_date,result_summary) VALUES($1,$2,$3,$4,$5)',
         [medRecordId,'PRIVATE_TEST','blood',dateAt(-12),'PRIVATE_LAB']);
       await db.query('INSERT INTO medications(record_id,medication_name,dosage,frequency,duration_days,instructions) VALUES($1,$2,$3,$4,$5,$6)',
         [medRecordId,'PRIVATE_MED','99mg','daily',7,'PRIVATE_RX']);
-      assert.deepEqual(await query('get_last_vet_visit',args),[{visit_date:dateAt(-12)}]);
+      assert.deepEqual(await query('get_last_vet_visit',args),[{visit_date:dateAt(-12),days_ago:12}]);
+      assert.match(await runTool(second,'get_last_vet_visit'), /last visit \d{4}-\d{2}-\d{2} \(12 days ago\)/);
+      const expectedWindows = {
+        get_pet_profile: 'current pet profile recorded in the app',
+        get_tasks_by_date: `last 7 days: ${dateAt(1 - TASK_WINDOW_DAYS)} to ${dateAt(0)}`,
+        get_recent_completions: `last 7 days: ${dateAt(1 - TASK_WINDOW_DAYS)} to ${dateAt(0)}`,
+        summarize_activities: `last 7 days: ${dateAt(1 - TASK_WINDOW_DAYS)} to ${dateAt(0)}`,
+        get_appointments: 'upcoming confirmed paid appointments recorded in the app',
+        get_vaccinations: 'all vaccinations recorded in the app',
+        get_last_vet_visit: 'most recent visit recorded in the app',
+      };
+      for (const [toolName, expectedWindow] of Object.entries(expectedWindows)) {
+        assert.equal(observedTools[toolName]?.window, expectedWindow, `Missing/mismatched window on ${toolName}`);
+      }
+      assert.ok(queryLog.length >= 9);
+      for (const entry of queryLog) {
+        assert.equal(entry.timeout, QUERY_TIMEOUT_MS, `Missing query timeout on ${entry.text}`);
+        assert.match(entry.text, /\bLIMIT\s+\d+/i, `Missing LIMIT on ${entry.text}`);
+      }
       const forbidden = ['treatment','attending_vet','diagnosis','doctor_name','test_name','result_summary','medication_name','dosage','frequency','instructions'];
       const serialized = JSON.stringify([
         await query('get_pet_profile',args),
@@ -138,6 +191,7 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
       pool.query = originalQuery;
       delete process.env.GEMINI_API_KEY;
       if (originalKey !== undefined) process.env.GEMINI_API_KEY = originalKey;
+      server.closeAllConnections?.();
       await new Promise(resolve=>server.close(resolve));
     }
   } finally {
@@ -206,6 +260,7 @@ test('authenticated HTTP chat handles empty rosters, follow-ups, provider retrie
     global.fetch = httpFetch;
     delete process.env.GEMINI_API_KEY;
     if (originalKey !== undefined) process.env.GEMINI_API_KEY = originalKey;
+    server.closeAllConnections?.();
     await new Promise(resolve => server.close(resolve));
     if (!pool.ended) await pool.end();
   }

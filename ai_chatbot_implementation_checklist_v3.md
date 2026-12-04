@@ -62,8 +62,8 @@ General rules for **every** query:
 - [x] `user_id` is assigned by the backend, never passed from the LLM Evidence: JWT middleware verifies sub; three synthetic JWTs yielded independent counts.
 - [x] `pets.deleted_at IS NULL` Evidence: Source inspection of backend/src/services/chatData.js and the passing PostgreSQL fixture.
 - [x] Explicit **column whitelist** in each SQL query (no `SELECT *`). This is what physically prevents medical-record columns from leaking (`notes` is explicitly whitelisted in v3) Evidence: Source inspection of backend/src/services/chatData.js and the passing PostgreSQL fixture.
-- [ ] Query timeout and row limit on every query **Pending**: the local regression suite has no assertion covering this entire criterion.
-- [ ] Constants live in config: `TASK_WINDOW_DAYS = 7`, `LIMIT` values **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] Query timeout and row limit on every query Evidence: backend/src/config/chatLimits.js defines QUERY_TIMEOUT_MS=5000 and rowLimits; chatData.test.js verified every SQL query across all tools, roster, appointments, and pet lookup includes query_timeout and LIMIT.
+- [x] Constants live in config: `TASK_WINDOW_DAYS = 7`, `LIMIT` values Evidence: backend/src/config/chatLimits.js centralizes TASK_WINDOW_DAYS=7, QUERY_TIMEOUT_MS, and all rowLimits (tasks 80, vaccinations 50, appointments 10, roster 80, allergies 80, pet_lookup 10, get_pet_profile 1, get_last_vet_visit 1), asserted in chatData.test.js.
 
 Queries:
 - [x] **Tasks by date:** `title`, `notes` (capped 300), `done`, pet name, date restricted to the 7-day window Evidence: get_tasks_by_date and get_recent_completions select left(t.notes, 300); backend/test/chatData.test.js verified 350-char notes capped at 300 and 300-char notes forwarded in tool output.
@@ -138,13 +138,13 @@ All tools are **read-only**. `user_id` is never an LLM parameter. **No tool retu
 | `get_vaccinations` | `pet_name?` | Vaccine name, date given, dose/booster number and next-due date (if stored), newest first | "What vaccines has Mimi had?" |
 
 **Notes on the tools**
-- [ ] Every response includes a `window` field so the LLM cites the scope: **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] Every response includes a `window` field so the LLM cites the scope: Evidence: toolWindow() in chatData.js supplies scope strings; chatData.test.js asserted the exact window field on all 7 tools via intercepted HTTP /chat.
   - tasks: `"window": "last 7 days: 2026-11-27 to 2026-12-03"`
   - vaccinations: `"window": "all vaccinations recorded in the app"`
   - last visit: `"window": "most recent visit recorded in the app"`
 - [x] When `category` is used as a filter, the tool **also returns `other` rows** (a misclassified title must not cause a false "nothing found"); `title_contains` is a fallback filter Evidence: SQL category filter includes other and grooming?; title_contains uses a bound parameter.
 - [x] `first_in_window` / `last_in_window` are named that way on purpose: the LLM must never present them as "the first time ever" Evidence: Summary SQL aliases verified in chatData.js.
-- [ ] If a pet name is ambiguous, the tool returns an `ambiguous` result and the chatbot asks the user which pet **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] If a pet name is ambiguous, the tool returns an `ambiguous` result and the chatbot asks the user which pet Evidence: chatData.test.js verified lookup('get_pet_profile', {pet_name:'bu'}) returns resolution='ambiguous' with candidates and HTTP /chat replies 'Which pet do you mean?'.
 
 **Injected into the system prompt on every turn (no tool call needed):** the user's pet list (name, species, breed, age) and the current date/time in `Asia/Ho_Chi_Minh`.
 
@@ -203,7 +203,7 @@ All tools are **read-only**. `user_id` is never an LLM parameter. **No tool retu
 - [x] Task window fixed by backend constant; no expansion parameter for the LLM Evidence: TASK_WINDOW_DAYS with no tool parameter.
 - [x] Never send medical-record fields; send task `notes` only capped at 300 chars Evidence: backend/test/chatData.test.js verified 300-char task notes allowed while asserting absence of medical-record columns (treatment, attending_vet, diagnosis, doctor_name, test_name, result_summary, medication_name, dosage, frequency, instructions) and sentinel strings across all 7 tools.
 - [x] Aggregate recurring tasks into one line (`Walk | 18 times | last 2026-12-01`) Evidence: SQL count fixture returned 2 occurrences.
-- [ ] Compact line-based format instead of verbose JSON **Pending**: the local regression suite has no assertion covering this entire criterion.
+- [x] Compact line-based format instead of verbose JSON Evidence: formatRow/compactRecords in backend/src/routes/chatRoutes.js emits pipe-delimited lines (e.g. "Búm | Bath | 2 times | first ... | last ..."); asserted for tools in backend/test/chatData.test.js.
 - [x] Row `LIMIT`: 50–80 for tasks, 50 for vaccinations, 10 for appointments Evidence: Source inspection of backend/src/services/chatData.js and the passing PostgreSQL fixture.
 - [x] Read task data on every lookup so a completion changed mid-chat is visible immediately Evidence: backend/test/chatData.test.js ran against PostgreSQL with rollback.
 - [x] Conversation history: the **client sends only the last N turns** (server stays stateless, no DB changes); cap the history length Evidence: Android submits at most three successful message/reply pairs; route validates length.
