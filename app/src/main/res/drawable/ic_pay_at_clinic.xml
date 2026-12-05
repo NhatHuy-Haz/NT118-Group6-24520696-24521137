@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Clinic building -->
+    <path
+        android:fillColor="#4599C4"
+        android:pathData="M31,18 H69 C74.52,18 79,22.48 79,28 V86 H21 V28 C21,22.48 25.48,18 31,18 Z" />
+
+    <!-- Medical cross -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,31 H55 V43 H67 V53 H55 V65 H45 V53 H33 V43 H45 Z" />
+
+    <!-- Entrance door -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,86 V72 C42,67.03 45.58,63 50,63 C54.42,63 58,67.03 58,72 V86 H42 Z" />
+
+    <!-- Ground line -->
+    <path
+        android:fillColor="#BFE0EE"
+        android:pathData="M12,86 H88 C90.76,86 93,88.24 93,91 C93,93.76 90.76,96 88,96 H12 C9.24,96 7,93.76 7,91 C7,88.24 9.24,86 12,86 Z" />
+
+</vector>

@@ -1,10 +1,8 @@
 {
-  "BACKEND_ORIGIN": "http://192.168.1.91:3000",
-  "DEPLOYED_BACKEND_ORIGIN": "http://192.168.1.91:3000",
-  "PROFILE_IMAGE_ORIGIN": "http://10.0.127.112",
+  "BACKEND_ORIGIN": "http://localhost:3000",
+  "DEPLOYED_BACKEND_ORIGIN": "http://localhost:3000",
+  "PROFILE_IMAGE_ORIGIN": "http://localhost:3000",
   "PAYMENT_CALLBACK_ORIGIN": "https://pettie.app",
-  "MOMO_SANDBOX_ORIGIN": "https://test-payment.momo.vn",
-  "ZALOPAY_SANDBOX_ORIGIN": "https://sb-openapi.zalopay.vn",
   "LISTEN_HOST": "0.0.0.0",
   "LISTEN_PORT": 3000,
   "TEST_HOST": "127.0.0.1",

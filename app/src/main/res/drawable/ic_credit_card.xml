@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Card body -->
+    <path
+        android:fillColor="#4599C4"
+        android:pathData="M16,22 H84 C90.63,22 96,27.37 96,34 V66 C96,72.63 90.63,78 84,78 H16 C9.37,78 4,72.63 4,66 V34 C4,27.37 9.37,22 16,22 Z" />
+
+    <!-- Magnetic stripe -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.92"
+        android:pathData="M4,38 H96 V47 H4 Z" />
+
+    <!-- Chip -->
+    <path
+        android:fillColor="#F2C94C"
+        android:pathData="M15,55 H27 C28.66,55 30,56.34 30,58 V66 C30,67.66 28.66,69 27,69 H15 C13.34,69 12,67.66 12,66 V58 C12,56.34 13.34,55 15,55 Z" />
+
+    <!-- Card number lines -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M40,61 H64" />
+
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:pathData="M72,61 H86" />
+
+</vector>

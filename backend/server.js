@@ -26,6 +26,10 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors());
+
+// Stripe webhook cần raw body để xác thực chữ ký, phải đứng trước express.json().
+app.use('/v1/payments/stripe/webhook', express.raw({ type: 'application/json' }));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -36,14 +40,15 @@ app.get('/health', (req, res) => res.json({ success: true, data: { status: 'ok' 
 
 const v1 = express.Router();
 v1.use('/auth', authRoutes);
+v1.use('/payments', paymentRoutes); // Đưa lên trên cùng trước các router có requireAuth toàn cục
+v1.use('/users', userRoutes);
+v1.use('/health', healthRoutes);
 v1.use(clinicRoutes);
 v1.use(reviewRoutes);
-v1.use('/users', userRoutes);
 v1.use(healthAliasRoutes);
 v1.use(petRoutes);
 v1.use(taskRoutes);
 v1.use(appointmentRoutes);
-v1.use('/payments', paymentRoutes);
 v1.use(homeRoutes);
 v1.use(require('./src/routes/chatRoutes'));
 v1.use('/health', healthRoutes);

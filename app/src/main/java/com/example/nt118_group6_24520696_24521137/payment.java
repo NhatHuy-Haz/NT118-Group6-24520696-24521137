@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -35,12 +37,22 @@ import java.util.Locale;
 
 public class payment extends Fragment {
 
-    private MaterialCardView cardMomo, cardZaloPay;
-    private MaterialRadioButton radioMomo, radioZaloPay;
+    // Mã phương thức gửi lên backend. Backend chuẩn hóa STRIPE -> thẻ, PAY_AT_CLINIC -> tiền mặt.
+    private static final String METHOD_STRIPE = "STRIPE";
+    private static final String METHOD_PAY_AT_CLINIC = "PAY_AT_CLINIC";
+
+    private static final String LABEL_STRIPE = "Credit / Debit Card (Stripe)";
+    private static final String LABEL_PAY_AT_CLINIC = "Pay at Clinic";
+
+    private static final int MAX_STATUS_CHECKS = 4;
+    private static final long STATUS_CHECK_INTERVAL_MS = 2000L;
+
+    private MaterialCardView cardStripe, cardDirect;
+    private MaterialRadioButton radioStripe, radioDirect;
     private MaterialButton btnPayNow;
     private ProgressBar progressBar;
 
-    private String selectedPaymentMethod = null; // Mặc định ban đầu chưa chọn phương thức nào
+    private String selectedPaymentMethod = null; // Ban đầu chưa chọn phương thức nào
 
     private String petId;
     private String clinicId;
@@ -57,6 +69,8 @@ public class payment extends Fragment {
 
     private String pendingAppointmentId = null;
     private boolean isWaitingPayment = false;
+
+    private final Handler statusHandler = new Handler(Looper.getMainLooper());
 
     @Nullable
     @Override
@@ -140,10 +154,10 @@ public class payment extends Fragment {
         }
 
         // 4. Ánh xạ Phương thức thanh toán (Payment Method)
-        cardMomo = view.findViewById(R.id.card_payment_momo);
-        cardZaloPay = view.findViewById(R.id.card_payment_zalopay);
-        radioMomo = view.findViewById(R.id.radio_payment_momo);
-        radioZaloPay = view.findViewById(R.id.radio_payment_zalopay);
+        cardStripe = view.findViewById(R.id.card_payment_stripe);
+        cardDirect = view.findViewById(R.id.card_payment_direct);
+        radioStripe = view.findViewById(R.id.radio_stripe);
+        radioDirect = view.findViewById(R.id.radio_direct);
         btnPayNow = view.findViewById(R.id.btn_pay_now);
         progressBar = view.findViewById(R.id.progress_bar);
 
@@ -152,24 +166,26 @@ public class payment extends Fragment {
             cardBack.setOnClickListener(v -> Navigation.findNavController(view).navigateUp());
         }
 
-        // Cho phép bấm vào cả card hoặc layout hoặc radio button để chọn MoMo
-        View.OnClickListener selectMomoListener = v -> selectPayment("MoMo Wallet");
-        if (cardMomo != null) cardMomo.setOnClickListener(selectMomoListener);
-        View layoutMomo = view.findViewById(R.id.layout_payment_momo);
-        if (layoutMomo != null) layoutMomo.setOnClickListener(selectMomoListener);
-        if (radioMomo != null) radioMomo.setOnClickListener(selectMomoListener);
+        // Cho phép bấm vào card, layout hoặc radio để chọn thanh toán thẻ qua Stripe
+        View.OnClickListener selectStripeListener = v -> selectPayment(METHOD_STRIPE);
+        if (cardStripe != null) cardStripe.setOnClickListener(selectStripeListener);
+        View layoutStripe = view.findViewById(R.id.layout_payment_stripe);
+        if (layoutStripe != null) layoutStripe.setOnClickListener(selectStripeListener);
+        if (radioStripe != null) radioStripe.setOnClickListener(selectStripeListener);
 
-        // Cho phép bấm vào cả card hoặc layout hoặc radio button để chọn ZaloPay
-        View.OnClickListener selectZaloListener = v -> selectPayment("ZaloPay");
-        if (cardZaloPay != null) cardZaloPay.setOnClickListener(selectZaloListener);
-        View layoutZalo = view.findViewById(R.id.layout_payment_zalopay);
-        if (layoutZalo != null) layoutZalo.setOnClickListener(selectZaloListener);
-        if (radioZaloPay != null) radioZaloPay.setOnClickListener(selectZaloListener);
+        // Cho phép bấm vào card, layout hoặc radio để chọn thanh toán tại phòng khám
+        View.OnClickListener selectDirectListener = v -> selectPayment(METHOD_PAY_AT_CLINIC);
+        if (cardDirect != null) cardDirect.setOnClickListener(selectDirectListener);
+        View layoutDirect = view.findViewById(R.id.layout_payment_direct);
+        if (layoutDirect != null) layoutDirect.setOnClickListener(selectDirectListener);
+        if (radioDirect != null) radioDirect.setOnClickListener(selectDirectListener);
 
         // Trạng thái ban đầu: chưa chọn phương thức nào
         resetPaymentSelection();
 
-        btnPayNow.setOnClickListener(v -> handlePayment());
+        if (btnPayNow != null) {
+            btnPayNow.setOnClickListener(v -> handlePayment());
+        }
     }
 
     @Override
@@ -180,15 +196,25 @@ public class payment extends Fragment {
         }
     }
 
+    @Override
+    public void onDestroyView() {
+        statusHandler.removeCallbacksAndMessages(null);
+        super.onDestroyView();
+    }
+
     private void checkPaymentStatusAndNavigate(String apptId) {
-        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
-        if (btnPayNow != null) btnPayNow.setEnabled(false);
+        checkPaymentStatusAndNavigate(apptId, 0);
+    }
+
+    private void checkPaymentStatusAndNavigate(String apptId, int attempt) {
+        if (!isAdded()) return;
+
+        if (attempt == 0) {
+            showLoading(true);
+        }
 
         paymentRepository.getPaymentStatus(apptId, res -> {
             if (!isAdded()) return;
-
-            if (progressBar != null) progressBar.setVisibility(View.GONE);
-            if (btnPayNow != null) btnPayNow.setEnabled(true);
 
             if (res != null && res.isSuccess() && res.getData() != null) {
                 AppointmentDto appt = res.getData();
@@ -198,8 +224,23 @@ public class payment extends Fragment {
                 if ("PAID".equalsIgnoreCase(payStatus) || "CONFIRMED".equalsIgnoreCase(apptStatus)) {
                     isWaitingPayment = false;
                     pendingAppointmentId = null;
+                    showLoading(false);
                     navigateToConfirmation(appt);
+                    return;
                 }
+            }
+
+            if (attempt + 1 < MAX_STATUS_CHECKS) {
+                statusHandler.postDelayed(() -> {
+                    if (isAdded() && isWaitingPayment && pendingAppointmentId != null) {
+                        checkPaymentStatusAndNavigate(pendingAppointmentId, attempt + 1);
+                    }
+                }, STATUS_CHECK_INTERVAL_MS);
+            } else {
+                showLoading(false);
+                Toast.makeText(requireContext(),
+                        "Payment not completed yet. You can try again.",
+                        Toast.LENGTH_SHORT).show();
             }
         });
     }
@@ -209,40 +250,40 @@ public class payment extends Fragment {
         int strokeMuted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
         int strokeWidth1dp = dpToPx(1);
 
-        if (radioMomo != null) radioMomo.setChecked(false);
-        if (radioZaloPay != null) radioZaloPay.setChecked(false);
+        if (radioStripe != null) radioStripe.setChecked(false);
+        if (radioDirect != null) radioDirect.setChecked(false);
 
-        if (cardMomo != null) {
-            cardMomo.setStrokeColor(strokeMuted);
-            cardMomo.setStrokeWidth(strokeWidth1dp);
+        if (cardStripe != null) {
+            cardStripe.setStrokeColor(strokeMuted);
+            cardStripe.setStrokeWidth(strokeWidth1dp);
         }
 
-        if (cardZaloPay != null) {
-            cardZaloPay.setStrokeColor(strokeMuted);
-            cardZaloPay.setStrokeWidth(strokeWidth1dp);
+        if (cardDirect != null) {
+            cardDirect.setStrokeColor(strokeMuted);
+            cardDirect.setStrokeWidth(strokeWidth1dp);
         }
     }
 
     private void selectPayment(String method) {
         selectedPaymentMethod = method;
-        boolean isMomo = "MoMo Wallet".equals(method);
+        boolean isStripe = METHOD_STRIPE.equals(method);
 
         int brandPrimary = ContextCompat.getColor(requireContext(), R.color.brand_primary);
         int strokeMuted = ContextCompat.getColor(requireContext(), R.color.stroke_muted);
         int strokeWidthSelected = dpToPx(2);
         int strokeWidthNormal = dpToPx(1);
 
-        if (radioMomo != null) radioMomo.setChecked(isMomo);
-        if (radioZaloPay != null) radioZaloPay.setChecked(!isMomo);
+        if (radioStripe != null) radioStripe.setChecked(isStripe);
+        if (radioDirect != null) radioDirect.setChecked(!isStripe);
 
-        if (cardMomo != null) {
-            cardMomo.setStrokeColor(isMomo ? brandPrimary : strokeMuted);
-            cardMomo.setStrokeWidth(isMomo ? strokeWidthSelected : strokeWidthNormal);
+        if (cardStripe != null) {
+            cardStripe.setStrokeColor(isStripe ? brandPrimary : strokeMuted);
+            cardStripe.setStrokeWidth(isStripe ? strokeWidthSelected : strokeWidthNormal);
         }
 
-        if (cardZaloPay != null) {
-            cardZaloPay.setStrokeColor(!isMomo ? brandPrimary : strokeMuted);
-            cardZaloPay.setStrokeWidth(!isMomo ? strokeWidthSelected : strokeWidthNormal);
+        if (cardDirect != null) {
+            cardDirect.setStrokeColor(!isStripe ? brandPrimary : strokeMuted);
+            cardDirect.setStrokeWidth(!isStripe ? strokeWidthSelected : strokeWidthNormal);
         }
     }
 
@@ -252,6 +293,15 @@ public class payment extends Fragment {
                 dp,
                 getResources().getDisplayMetrics()
         );
+    }
+
+    private void showLoading(boolean show) {
+        if (progressBar != null) {
+            progressBar.setVisibility(show ? View.VISIBLE : View.GONE);
+        }
+        if (btnPayNow != null) {
+            btnPayNow.setEnabled(!show);
+        }
     }
 
     private void handlePayment() {
@@ -267,8 +317,7 @@ public class payment extends Fragment {
         }
 
         // Hiển thị loading, vô hiệu hóa nút nhưng giữ nguyên nhãn nút "Pay now"
-        if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
-        btnPayNow.setEnabled(false);
+        showLoading(true);
 
         CreatePaymentRequest req = new CreatePaymentRequest(
                 petId,
@@ -282,23 +331,40 @@ public class payment extends Fragment {
         paymentRepository.createPayment(req, res -> {
             if (!isAdded()) return;
 
-            if (progressBar != null) progressBar.setVisibility(View.GONE);
-            btnPayNow.setEnabled(true);
+            showLoading(false);
 
-            if (res != null && res.isSuccess() && res.getData() != null) {
-                PaymentResponseDto paymentRes = res.getData();
-                pendingAppointmentId = paymentRes.getAppointmentId();
-                isWaitingPayment = true;
-
-                String paymentUrl = paymentRes.getPaymentUrl();
-                if (paymentUrl != null && !paymentUrl.trim().isEmpty()) {
-                    openPaymentUrl(paymentUrl);
-                } else {
-                    Toast.makeText(requireContext(), "Unable to retrieve payment link", Toast.LENGTH_SHORT).show();
-                }
-            } else {
+            if (res == null || !res.isSuccess() || res.getData() == null) {
                 String msg = res != null && res.getMessage() != null ? res.getMessage() : "Failed to initialize payment";
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
+                return;
+            }
+
+            PaymentResponseDto paymentRes = res.getData();
+
+            if (METHOD_STRIPE.equals(selectedPaymentMethod)) {
+                String checkoutUrl = paymentRes.getCheckoutUrl();
+                if (checkoutUrl == null || checkoutUrl.trim().isEmpty()) {
+                    Toast.makeText(requireContext(), "Unable to retrieve payment link", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+
+                String apptId = paymentRes.getAppointmentId();
+                if ((apptId == null || apptId.trim().isEmpty()) && paymentRes.getAppointment() != null) {
+                    apptId = paymentRes.getAppointment().getId();
+                }
+                pendingAppointmentId = apptId;
+                isWaitingPayment = apptId != null && !apptId.trim().isEmpty();
+
+                openPaymentUrl(checkoutUrl);
+                return;
+            }
+
+            // Pay at Clinic: backend đã tạo/chốt lịch hẹn, chuyển thẳng tới xác nhận.
+            AppointmentDto appt = paymentRes.getAppointment();
+            if (appt != null) {
+                navigateToConfirmation(appt);
+            } else {
+                navigateToConfirmationLocal(paymentRes.getBookingCode());
             }
         });
     }
@@ -325,11 +391,20 @@ public class payment extends Fragment {
         }
     }
 
+    private String displayPaymentMethod() {
+        return METHOD_STRIPE.equals(selectedPaymentMethod) ? LABEL_STRIPE : LABEL_PAY_AT_CLINIC;
+    }
+
     private void navigateToConfirmation(AppointmentDto appt) {
         UserDto currentUser = sessionManager.getUser();
         Bundle bundle = new Bundle();
 
         if (appt != null) {
+            String method = appt.getPaymentMethod();
+            if (method == null || method.trim().isEmpty()) {
+                method = displayPaymentMethod();
+            }
+
             bundle.putString("bookingId", appt.getBookingCode() != null ? appt.getBookingCode() : appt.getId());
             bundle.putString("customerName", appt.getCustomerName() != null && !appt.getCustomerName().isEmpty() ? appt.getCustomerName() : (currentUser != null ? currentUser.getFullName() : ""));
             bundle.putString("customerEmail", appt.getCustomerEmail() != null && !appt.getCustomerEmail().isEmpty() ? appt.getCustomerEmail() : (currentUser != null ? currentUser.getEmail() : ""));
@@ -338,7 +413,12 @@ public class payment extends Fragment {
             bundle.putString("serviceName", appt.getServiceName() != null ? appt.getServiceName() : serviceName);
             bundle.putString("appointmentDate", appt.getAppointmentDate() != null ? appt.getAppointmentDate() : appointmentDate);
             bundle.putString("appointmentTime", appt.getAppointmentTime() != null ? appt.getAppointmentTime() : appointmentTime);
-            bundle.putString("paymentMethod", appt.getPaymentMethod() != null ? appt.getPaymentMethod() : selectedPaymentMethod);
+            bundle.putString("paymentMethod", method);
+
+            boolean payAtClinic = method.toLowerCase(Locale.US).contains("clinic");
+            Toast.makeText(requireContext(),
+                    payAtClinic ? "Appointment confirmed. Please pay at the clinic." : "Appointment & payment confirmed!",
+                    Toast.LENGTH_LONG).show();
         } else {
             bundle.putString("bookingId", "");
             bundle.putString("customerName", currentUser != null ? currentUser.getFullName() : "");
@@ -348,11 +428,31 @@ public class payment extends Fragment {
             bundle.putString("serviceName", serviceName);
             bundle.putString("appointmentDate", appointmentDate);
             bundle.putString("appointmentTime", appointmentTime);
-            bundle.putString("paymentMethod", selectedPaymentMethod);
+            bundle.putString("paymentMethod", displayPaymentMethod());
         }
 
-        Toast.makeText(requireContext(), "Booking & payment successful!", Toast.LENGTH_SHORT).show();
+        navigateWithBundle(bundle);
+    }
 
+    private void navigateToConfirmationLocal(String bookingCode) {
+        UserDto currentUser = sessionManager.getUser();
+        Bundle bundle = new Bundle();
+        bundle.putString("bookingId", bookingCode != null ? bookingCode : "");
+        bundle.putString("customerName", currentUser != null ? currentUser.getFullName() : "");
+        bundle.putString("customerEmail", currentUser != null ? currentUser.getEmail() : "");
+        bundle.putString("clinicName", clinicName);
+        bundle.putString("petName", petName);
+        bundle.putString("serviceName", serviceName);
+        bundle.putString("appointmentDate", appointmentDate);
+        bundle.putString("appointmentTime", appointmentTime);
+        bundle.putString("paymentMethod", displayPaymentMethod());
+
+        Toast.makeText(requireContext(), "Appointment confirmed. Please pay at the clinic.", Toast.LENGTH_LONG).show();
+
+        navigateWithBundle(bundle);
+    }
+
+    private void navigateWithBundle(Bundle bundle) {
         try {
             Navigation.findNavController(requireView()).navigate(R.id.action_payment_to_confirmation, bundle);
         } catch (Exception e) {
@@ -361,29 +461,36 @@ public class payment extends Fragment {
             } catch (Exception ex) {
                 try {
                     Navigation.findNavController(requireView()).navigate(R.id.upcoming_appointment);
-                } catch (Exception ignored) {}
+                } catch (Exception ignored) {
+                }
             }
         }
     }
 
     private String formatDateTime(String dateStr, String timeStr) {
         String dateFormatted = dateStr != null ? dateStr : "";
-        try {
-            String clean = dateStr.contains("T") ? dateStr.substring(0, dateStr.indexOf("T")) : dateStr;
-            Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(clean);
-            if (d != null) {
-                dateFormatted = new SimpleDateFormat("MMM d, yyyy", Locale.US).format(d);
+        if (dateStr != null) {
+            try {
+                String clean = dateStr.contains("T") ? dateStr.substring(0, dateStr.indexOf("T")) : dateStr;
+                Date d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(clean);
+                if (d != null) {
+                    dateFormatted = new SimpleDateFormat("MMM d, yyyy", Locale.US).format(d);
+                }
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {}
+        }
 
         String timeFormatted = timeStr != null ? timeStr : "";
-        try {
-            String clean = timeStr.length() > 5 ? timeStr.substring(0, 5) : timeStr;
-            Date t = new SimpleDateFormat("HH:mm", Locale.US).parse(clean);
-            if (t != null) {
-                timeFormatted = new SimpleDateFormat("hh:mm a", Locale.US).format(t);
+        if (timeStr != null) {
+            try {
+                String clean = timeStr.length() > 5 ? timeStr.substring(0, 5) : timeStr;
+                Date t = new SimpleDateFormat("HH:mm", Locale.US).parse(clean);
+                if (t != null) {
+                    timeFormatted = new SimpleDateFormat("hh:mm a", Locale.US).format(t);
+                }
+            } catch (Exception ignored) {
             }
-        } catch (Exception ignored) {}
+        }
 
         return (dateFormatted + (timeFormatted.isEmpty() ? "" : " • " + timeFormatted)).trim();
     }

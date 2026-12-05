@@ -386,7 +386,7 @@
                     android:textSize="15sp" />
 
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_payment_momo"
+                    android:id="@+id/card_payment_stripe"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -394,10 +394,10 @@
                     app:cardCornerRadius="16dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/stroke_muted"
-                    app:strokeWidth="2dp">
+                    app:strokeWidth="1dp">
 
                     <LinearLayout
-                        android:id="@+id/layout_payment_momo"
+                        android:id="@+id/layout_payment_stripe"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
@@ -405,37 +405,45 @@
                         android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:padding="12dp">
 
                         <com.google.android.material.card.MaterialCardView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            app:cardCornerRadius="8dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            app:cardBackgroundColor="@color/brand_tint"
+                            app:cardCornerRadius="10dp"
                             app:cardElevation="0dp">
 
                             <ImageView
-                                android:id="@+id/img_payment_momo"
+                                android:id="@+id/img_payment_stripe"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:contentDescription="@null"
+                                android:padding="8dp"
                                 android:scaleType="fitCenter"
-                                android:src="@drawable/ic_momo" />
+                                android:src="@drawable/ic_credit_card" />
                         </com.google.android.material.card.MaterialCardView>
 
-                        <TextView
-                            android:id="@+id/tv_payment_momo"
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
                             android:layout_weight="1"
-                            android:fontFamily="@font/figtree"
-                            android:text="MoMo"
-                            android:textColor="@color/txt_primary"
-                            android:textFontWeight="500"
-                            android:textSize="14sp" />
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_payment_stripe"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/figtree"
+                                android:text="Credit Card"
+                                android:textColor="@color/txt_primary"
+                                android:textFontWeight="600"
+                                android:textSize="14sp" />
+                        </LinearLayout>
 
                         <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/radio_payment_momo"
+                            android:id="@+id/radio_stripe"
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:layout_gravity="center_vertical"
@@ -447,7 +455,7 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/card_payment_zalopay"
+                    android:id="@+id/card_payment_direct"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -458,7 +466,7 @@
                     app:strokeWidth="1dp">
 
                     <LinearLayout
-                        android:id="@+id/layout_payment_zalopay"
+                        android:id="@+id/layout_payment_direct"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:background="?attr/selectableItemBackground"
@@ -466,37 +474,45 @@
                         android:focusable="true"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
-                        android:padding="10dp">
+                        android:padding="12dp">
 
                         <com.google.android.material.card.MaterialCardView
-                            android:layout_width="32dp"
-                            android:layout_height="32dp"
-                            app:cardCornerRadius="8dp"
+                            android:layout_width="40dp"
+                            android:layout_height="40dp"
+                            app:cardBackgroundColor="@color/brand_tint"
+                            app:cardCornerRadius="10dp"
                             app:cardElevation="0dp">
 
                             <ImageView
-                                android:id="@+id/img_payment_zalopay"
+                                android:id="@+id/img_payment_direct"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
                                 android:contentDescription="@null"
+                                android:padding="8dp"
                                 android:scaleType="fitCenter"
-                                android:src="@drawable/ic_zalopay" />
+                                android:src="@drawable/ic_pay_at_clinic" />
                         </com.google.android.material.card.MaterialCardView>
 
-                        <TextView
-                            android:id="@+id/tv_payment_zalopay"
+                        <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="12dp"
                             android:layout_weight="1"
-                            android:fontFamily="@font/figtree"
-                            android:text="ZaloPay"
-                            android:textColor="@color/txt_primary"
-                            android:textFontWeight="500"
-                            android:textSize="14sp" />
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tv_payment_direct"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="@font/figtree"
+                                android:text="Pay at Clinic"
+                                android:textColor="@color/txt_primary"
+                                android:textFontWeight="600"
+                                android:textSize="14sp" />
+                        </LinearLayout>
 
                         <com.google.android.material.radiobutton.MaterialRadioButton
-                            android:id="@+id/radio_payment_zalopay"
+                            android:id="@+id/radio_direct"
                             android:layout_width="48dp"
                             android:layout_height="48dp"
                             android:layout_gravity="center_vertical"
@@ -508,18 +524,6 @@
                 </com.google.android.material.card.MaterialCardView>
 
             </LinearLayout>
-
-            <ProgressBar
-        android:id="@+id/progress_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:indeterminateTint="@color/white"
-        android:elevation="4dp"
-        android:visibility="gone"
-        app:layout_constraintTop_toTopOf="@id/btn_pay_now"
-        app:layout_constraintBottom_toBottomOf="@id/btn_pay_now"
-        app:layout_constraintStart_toStartOf="@id/btn_pay_now"
-        app:layout_constraintEnd_toEndOf="@id/btn_pay_now" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
@@ -543,5 +547,17 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
+
+    <ProgressBar
+        android:id="@+id/progress_bar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:elevation="4dp"
+        android:indeterminateTint="@color/white"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/btn_pay_now"
+        app:layout_constraintEnd_toEndOf="@id/btn_pay_now"
+        app:layout_constraintStart_toStartOf="@id/btn_pay_now"
+        app:layout_constraintTop_toTopOf="@id/btn_pay_now" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

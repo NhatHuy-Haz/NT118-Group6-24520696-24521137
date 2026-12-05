@@ -60,7 +60,7 @@
                         android:layout_marginTop="24dp"
                         android:fontFamily="@font/figtree"
                         android:gravity="center"
-                        android:text="Your appointment are set!"
+                        android:text="Your appointment is set!"
                         android:textAlignment="center"
                         android:textColor="@color/txt_primary"
                         android:textFontWeight="800"
@@ -87,14 +87,14 @@
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
+                            android:gravity="top"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:maxLines="1"
                                 android:text="Booking ID"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
@@ -102,15 +102,17 @@
 
                             <TextView
                                 android:id="@+id/tv_summary_booking_id"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
                                 android:gravity="end"
                                 android:text="#PT-8832"
-                                android:textColor="@color/brand_primary"
+                                android:textAlignment="viewEnd"
+                                android:textColor="@color/txt_primary"
                                 android:textFontWeight="700"
-                                android:textSize="14sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
 
                         <!-- Owner -->
@@ -118,14 +120,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:gravity="center_vertical"
+                            android:gravity="top"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:maxLines="1"
                                 android:text="Owner"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
@@ -133,15 +135,17 @@
 
                             <TextView
                                 android:id="@+id/tv_summary_owner"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
                                 android:gravity="end"
                                 android:text="Phan Vũ Nhật Huy"
+                                android:textAlignment="viewEnd"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
-                                android:textSize="14sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
 
                         <!-- Email -->
@@ -149,14 +153,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:gravity="center_vertical"
+                            android:gravity="top"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:maxLines="1"
                                 android:text="Email"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
@@ -164,15 +168,17 @@
 
                             <TextView
                                 android:id="@+id/tv_summary_email"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
                                 android:gravity="end"
                                 android:text="user@example.com"
+                                android:textAlignment="viewEnd"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
-                                android:textSize="14sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
 
                         <!-- Clinic -->
@@ -180,14 +186,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:gravity="center_vertical"
+                            android:gravity="top"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:maxLines="1"
                                 android:text="Clinic"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
@@ -195,15 +201,17 @@
 
                             <TextView
                                 android:id="@+id/tv_summary_clinic"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
                                 android:gravity="end"
                                 android:text="Pet Hospital"
+                                android:textAlignment="viewEnd"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
-                                android:textSize="14sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
 
                         <!-- Pet Name -->
@@ -211,14 +219,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:gravity="center_vertical"
+                            android:gravity="top"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:maxLines="1"
                                 android:text="Pet Name"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
@@ -226,13 +234,17 @@
 
                             <TextView
                                 android:id="@+id/tv_summary_pet_name"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:gravity="end"
                                 android:text="Mochi"
+                                android:textAlignment="viewEnd"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
-                                android:textSize="14sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
 
                         <!-- Service -->
@@ -240,14 +252,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:gravity="center_vertical"
+                            android:gravity="top"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:maxLines="1"
                                 android:text="Service"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
@@ -255,13 +267,17 @@
 
                             <TextView
                                 android:id="@+id/tv_summary_service"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:gravity="end"
                                 android:text="Rabies Booster"
+                                android:textAlignment="viewEnd"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
-                                android:textSize="14sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
 
                         <!-- Date & Time -->
@@ -269,14 +285,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:gravity="center_vertical"
+                            android:gravity="top"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:maxLines="1"
                                 android:text="Date &amp; Time"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
@@ -284,13 +300,17 @@
 
                             <TextView
                                 android:id="@+id/tv_summary_datetime"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:gravity="end"
                                 android:text="Oct 12, 10:30 AM"
+                                android:textAlignment="viewEnd"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
-                                android:textSize="14sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
 
                         <!-- Payment Method -->
@@ -298,14 +318,14 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="12dp"
-                            android:gravity="center_vertical"
+                            android:gravity="top"
                             android:orientation="horizontal">
 
                             <TextView
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:maxLines="1"
                                 android:text="Payment Method"
                                 android:textColor="@color/txt_secondary"
                                 android:textFontWeight="400"
@@ -313,13 +333,17 @@
 
                             <TextView
                                 android:id="@+id/tv_summary_payment_method"
-                                android:layout_width="wrap_content"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
+                                android:layout_marginStart="16dp"
+                                android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
+                                android:gravity="end"
                                 android:text="MoMo Wallet"
+                                android:textAlignment="viewEnd"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"
-                                android:textSize="14sp" />
+                                android:textSize="13sp" />
                         </LinearLayout>
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

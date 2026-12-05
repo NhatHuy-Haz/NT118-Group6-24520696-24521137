@@ -78,6 +78,23 @@
             </intent-filter>
         </receiver>
 
+        <!-- Stripe Checkout deep link result -->
+        <activity
+            android:name=".PaymentResultActivity"
+            android:exported="true"
+            android:theme="@style/Theme.NT118Group62452069624521137">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="payment-result"
+                    android:scheme="pettie" />
+            </intent-filter>
+        </activity>
+
         <!-- Main Activity -->
         <activity
             android:name=".MainActivity"

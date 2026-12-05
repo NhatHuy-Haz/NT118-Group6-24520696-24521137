@@ -10,8 +10,20 @@ public class PaymentResponseDto {
     @SerializedName("paymentUrl")
     public String paymentUrl;
 
+    @SerializedName("checkoutUrl")
+    public String checkoutUrl;
+
     @SerializedName("payUrl")
     public String payUrl;
+
+    @SerializedName("sessionId")
+    public String sessionId;
+
+    @SerializedName("paymentStatus")
+    public String paymentStatus;
+
+    @SerializedName("appointment")
+    public AppointmentDto appointment;
 
     @SerializedName("qrCodeUrl")
     public String qrCodeUrl;
@@ -40,17 +52,31 @@ public class PaymentResponseDto {
     @SerializedName("amount")
     public Double amount;
 
+    public String getCheckoutUrl() {
+        if (checkoutUrl != null && !checkoutUrl.trim().isEmpty()) {
+            return checkoutUrl.trim();
+        }
+        return getPaymentUrl();
+    }
+
     public String getPaymentUrl() {
         if (paymentUrl != null && !paymentUrl.trim().isEmpty()) {
-            return paymentUrl;
+            return paymentUrl.trim();
+        }
+        if (checkoutUrl != null && !checkoutUrl.trim().isEmpty()) {
+            return checkoutUrl.trim();
         }
         if (payUrl != null && !payUrl.trim().isEmpty()) {
-            return payUrl;
+            return payUrl.trim();
         }
         if (orderUrl != null && !orderUrl.trim().isEmpty()) {
-            return orderUrl;
+            return orderUrl.trim();
         }
         return "";
+    }
+
+    public AppointmentDto getAppointment() {
+        return appointment;
     }
 
     public String getAppointmentId() {
