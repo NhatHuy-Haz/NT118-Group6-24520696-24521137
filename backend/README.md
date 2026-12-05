@@ -60,7 +60,7 @@ createdb -U postgres pettie_db
 psql -U postgres -d pettie_db -f ..\database\pettie_db.sql
 ```
 
-Change the database name/user as needed and make the matching changes in `.env`. The SQL file creates the user, OTP, pet, task, and task-completion schema. It is intended for a new, empty database and is not an idempotent migration; do not rerun it on an initialized database. No pet species are seeded, so populate `pet_species` before creating pets. Appointment data is currently generated from mock templates in the service and is not stored in PostgreSQL.
+Change the database name/user as needed and make the matching changes in `.env`. The SQL file creates the user, OTP, pet, task, and task-completion schema. It is intended for a new, empty database and is not an idempotent migration; do not rerun it on an initialized database. No pet species are seeded, so populate `pet_species` before creating pets. Chat and Home read appointments from PostgreSQL.
 
 ## Run
 
@@ -88,7 +88,7 @@ Local API base URL: `http://localhost:3000`; versioned API base path: `/v1`.
 - `/v1/users` — authenticated profile read/update and avatar deletion
 - `/v1/pet-species` and `/v1/pets` — authenticated species and pet profiles, allergies, and QR information
 - `/v1/tasks` — authenticated task CRUD, completion history, and completion state
-- `/v1/appointments` — authenticated appointment listing and detail (mock data)
+- `/v1/appointments` — authenticated appointment listing and detail
 - `/v1/home/summary` — authenticated dashboard summary
 
 Protected endpoints require a valid access credential in the `Authorization` header. Uploaded images are served under `/uploads`; the server accepts JPG/PNG avatars up to 2 MB and JPG/PNG/WEBP pet images up to 5 MB.
@@ -163,3 +163,10 @@ The PostgreSQL schema is in `../database/pettie_db.sql`, outside the backend dir
 
 Run `node --test test/otp.test.js` from `backend` for isolated configuration/provider checks.
 Set `OTP_TEST_DATABASE=1` to also exercise the HTTP routes and PostgreSQL using a uniquely named synthetic account that is removed afterward. This integration test simulates the email provider and never sends real mail. Registration currently signs users in directly; OTPs are used only for password reset.
+## Pawly Assistant
+
+The signed-in Android chat screen calls `POST /v1/chat`. Set `GEMINI_API_KEY` in the backend environment and restart the server after changing it. Optionally set `GEMINI_MODEL` to a model available to that key that supports Gemini function calling.
+
+Account lookups use PostgreSQL. Local roster questions can be answered without a model. Other questions use the configured Gemini API key (`GEMINI_API_KEY`) on the free tier with real account data, and return 503 if the key is missing. Verify the project's actual RPM, TPM, and RPD limits in AI Studio. Each message can make up to three model requests.
+
+Live lookups join active `pets` with `pet_species` and `pet_allergies`. Age comes from date of birth. Task dates use `tasks`, `task_pets`, and `task_completions` with once, daily, weekly, and same-day-of-month recurrence. The seven-date window includes today in Vietnam and the preceding six calendar dates. Appointment lookups join `appointments`, `clinic_services`, and `clinics`. Upcoming bookings require confirmed payment. Last visits come from medical_records.visit_date.

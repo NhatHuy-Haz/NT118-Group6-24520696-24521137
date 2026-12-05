@@ -1,3 +1,4 @@
+const { eligibleUpcoming } = require('../services/appointmentService');
 const pool = require('../config/db');
 const AppError = require('../utils/AppErorr');
 
@@ -420,10 +421,7 @@ exports.listAppointments = async (req, res) => {
   let orderClause = 'ORDER BY a.appointment_date DESC, a.appointment_time DESC';
 
   if (tab === 'upcoming') {
-    // Upcoming: CONFIRMED hoặc PENDING, và (ngày > hôm nay) HOẶC (ngày = hôm nay và giờ >= giờ hiện tại VN)
-    conditions.push(
-      `(a.status IN ('PENDING', 'CONFIRMED') AND (a.appointment_date > CURRENT_DATE OR (a.appointment_date = CURRENT_DATE AND a.appointment_time::time >= (NOW() AT TIME ZONE 'Asia/Ho_Chi_Minh')::time)))`
-    );
+    conditions.push(eligibleUpcoming, 'p.user_id=a.user_id AND p.deleted_at IS NULL');
     orderClause = 'ORDER BY a.appointment_date ASC, a.appointment_time ASC';
   } else if (tab === 'history') {
     // History: CHỈ COMPLETED hoặc CANCELLED (tuyệt đối không lấy CONFIRMED/PENDING)

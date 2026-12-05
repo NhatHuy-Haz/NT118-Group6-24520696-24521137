@@ -22,13 +22,19 @@ public class RetrofitClient {
             HttpLoggingInterceptor logging =
                     new HttpLoggingInterceptor();
             logging.setLevel(
-                    HttpLoggingInterceptor.Level.BODY
+                    HttpLoggingInterceptor.Level.NONE
             );
 
             OkHttpClient client = new OkHttpClient.Builder()
                     .addInterceptor(chain -> {
                         String path = chain.request().url().encodedPath();
                         // Auth bodies contain OTPs, passwords and reset/access tokens.
+                        if (path.equals("/v1/chat")) {
+                            return chain.withConnectTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+                                    .withReadTimeout(25, java.util.concurrent.TimeUnit.SECONDS)
+                                    .withWriteTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+                                    .proceed(chain.request());
+                        }
                         if (path.startsWith("/v1/auth/")) {
                             if (path.equals("/v1/auth/otp/send")) {
                                 return chain.withReadTimeout(60, java.util.concurrent.TimeUnit.SECONDS)

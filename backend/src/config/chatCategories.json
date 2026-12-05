@@ -1,0 +1,13 @@
+{
+  "vaccine": "vaccine vaccination booster rabies tiêm chích ngừa dại|vắc xin|tiêm phòng|mũi tiêm",
+  "medication": "medicine medication pill deworm flea tick thuốc supplement|tẩy giun|bọ chét|nhỏ gáy|bọ ve",
+  "vet_visit": "vet clinic khám surgery dental treatment|check up|thú y|phòng khám|tái khám|phẫu thuật|nha khoa|điều trị",
+  "grooming": "groom grooming brush trim trimming nail ear ears teeth|chải lông|cắt móng|cắt lông|đánh răng|rửa chân|vệ sinh tai",
+  "bath": "bath bathe bathed bathing shower wash tắm gội|tắm gội",
+  "health_check": "weigh weight temperature symptom cân|cân nặng|nhiệt độ|theo dõi sức khỏe",
+  "feeding": "feed feeding meal food treat hạt pate water ăn|cho ăn|bữa ăn|nước uống",
+  "walk": "walk walked walking run jog|đi dạo|dắt đi|chạy bộ",
+  "litter_hygiene": "litter potty poop toilet|cát vệ sinh|dọn phân|dọn chuồng",
+  "play_training": "play train training toy chơi dạy|huấn luyện|đồ chơi",
+  "grooming?": "spa"
+}

@@ -50,6 +50,8 @@ v1.use(petRoutes);
 v1.use(taskRoutes);
 v1.use(appointmentRoutes);
 v1.use(homeRoutes);
+v1.use(require('./src/routes/chatRoutes'));
+v1.use('/health', healthRoutes);
 app.use('/v1', v1);
 
 app.use(notFound);

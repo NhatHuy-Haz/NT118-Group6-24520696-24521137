@@ -59,4 +59,5 @@
     <string name="otp_verifying">Verifying...</string>
     <string name="otp_verify">Verify</string>
 >>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
+    <string name="pawly_chat_intro">Ask in English or Vietnamese. This chatbot is not a substitute for a veterinarian.</string>
 </resources>

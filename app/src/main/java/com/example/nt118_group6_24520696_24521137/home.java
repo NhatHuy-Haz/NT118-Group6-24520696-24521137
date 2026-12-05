@@ -26,7 +26,7 @@ import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Task.TaskDto;
-import com.example.nt118_group6_24520696_24521137.data.repository.MockAppointmentRepository;
+import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.TaskRepository;
 import com.google.android.material.card.MaterialCardView;
@@ -50,7 +50,7 @@ public class home extends Fragment {
     private TextView appointmentTitle, appointmentClinic, appointmentDate, appointmentTime, taskSummary;
     private PetRepository petRepository;
     private TaskRepository taskRepository;
-    private MockAppointmentRepository appointmentRepository;
+    private AppointmentRepository appointmentRepository;
     private List<PetDto> pets = new ArrayList<>();
     private List<TaskDto> tasks = new ArrayList<>();
     private List<TaskDto> overdueTasks = new ArrayList<>();
@@ -119,7 +119,7 @@ public class home extends Fragment {
 
         petRepository = new PetRepository(requireContext());
         taskRepository = new TaskRepository(requireContext());
-        appointmentRepository = new MockAppointmentRepository(requireContext());
+        appointmentRepository = new AppointmentRepository(requireContext());
 
         // Chuyển màn hình Schedule Care
         View viewAll = view.findViewById(R.id.tv_view_all_care);
@@ -214,16 +214,11 @@ public class home extends Fragment {
 
         loadOverdueTasks();
 
-        String selectedPetName = null;
-        if (selectedPetId != null) {
-            for (PetDto pet : pets) {
-                if (pet.id != null && pet.id.equals(selectedPetId)) {
-                    selectedPetName = pet.name;
-                    break;
-                }
-            }
-        }
-        renderAppointment(appointmentRepository.list(selectedPetName));
+        appointmentRepository.listAppointments("upcoming", selectedPetId, result -> {
+            if (getView() == null || generation != dataRequestGeneration) return;
+            if (result.getData() == null) appointmentTitle.setText("Unable to load appointments");
+            else renderAppointment(result.getData());
+        });
     }
 
     private void loadOverdueTasks() {
@@ -458,7 +453,7 @@ public class home extends Fragment {
         if (appointmentTime != null) appointmentTime.setVisibility(View.VISIBLE);
 
         AppointmentDto a = appointments.get(0);
-        appointmentTitle.setText(a.title == null ? "Appointment" : a.title);
+        appointmentTitle.setText(a.getServiceName());
         appointmentClinic.setText(a.clinic_name == null ? "" : a.clinic_name);
         appointmentDate.setText(formatDate(a.appointment_date));
         appointmentTime.setText(formatTime(a.appointment_time));

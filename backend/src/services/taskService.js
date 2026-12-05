@@ -1,3 +1,4 @@
+const { occursOn } = require('./taskRecurrence');
 const pool = require('../config/db');
 
 const toDateString = (value) =>
@@ -67,18 +68,7 @@ exports.listTasks = async ({ userId, from, to, petId = null, status = 'all' }) =
        WHERE t.user_id = $1
          AND t.start_date <= $3::date
          AND (t.repeat_until IS NULL OR t.repeat_until >= $2::date)
-         AND (
-           t.repeat_type = 'daily'
-           OR (t.repeat_type = 'once' AND generated.occurrence_date::date = t.start_date)
-           OR (
-             t.repeat_type = 'weekly'
-             AND (generated.occurrence_date::date - t.start_date) % 7 = 0
-           )
-           OR (
-             t.repeat_type::text = 'monthly'
-             AND EXTRACT(DAY FROM generated.occurrence_date) = EXTRACT(DAY FROM t.start_date)
-           )
-         )
+         AND ${occursOn('generated.occurrence_date::date')}
          AND EXISTS (
            SELECT 1
            FROM task_pets filter_tp

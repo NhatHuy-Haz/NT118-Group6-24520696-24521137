@@ -50,6 +50,7 @@ public class SessionManager {
         if (accountChanged) com.example.nt118_group6_24520696_24521137.Reminders.clear(context);
         SharedPreferences.Editor editor = preferences.edit();
 
+        if (signedIn) editor.putString("chat_identity", java.util.UUID.randomUUID().toString());
         editor.putString(KEY_TOKEN, token);
 
         if (user != null) {
@@ -66,6 +67,11 @@ public class SessionManager {
     }
 
     // Lấy thông tin người dùng
+    public String chatIdentity() {
+        UserDto user = getUser();
+        return isLoggedIn() && user != null ? preferences.getString("chat_identity", user.getId()) : "";
+    }
+
     public UserDto getUser() {
 
         String userJson = preferences.getString(KEY_USER, null);
@@ -90,6 +96,7 @@ public class SessionManager {
         com.example.nt118_group6_24520696_24521137.Reminders.clear(context);
         preferences.edit()
                 .remove(KEY_TOKEN)
+                .remove("chat_identity")
                 .remove(KEY_USER)
                 .apply();
     }

@@ -1,0 +1,6 @@
+{
+  "source": "ASPCA Poison Control, People Foods to Avoid Feeding Your Pets",
+  "url": "https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets",
+  "dog": ["chocolate", "onion", "garlic", "grapes", "raisins", "xylitol"],
+  "cat": ["chocolate", "onion", "garlic", "chives"]
+}
