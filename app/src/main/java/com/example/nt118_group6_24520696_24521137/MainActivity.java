@@ -1,9 +1,11 @@
 package com.example.nt118_group6_24520696_24521137;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -12,6 +14,9 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
+
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.repository.PaymentRepository;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -121,12 +126,94 @@ public class MainActivity extends AppCompatActivity {
             if (navItemClinic != null) navItemClinic.setOnClickListener(v -> navController.navigate(R.id.finding_clinic));
             if (navItemProfile != null) navItemProfile.setOnClickListener(v -> navController.navigate(R.id.profile_user));
         }
+
+        openPaymentResult();
     }
 
     @Override protected void onNewIntent(android.content.Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        openPaymentResult();
         openReminder();
+    }
+
+    /**
+     * Nhận kết quả từ pettie://payment-result?status=...&appointmentId=...&method=...
+     * (do backend redirect về sau khi Stripe Checkout hoàn tất) và đưa người dùng
+     * tới màn hình Confirmation với dữ liệu lịch hẹn mới nhất.
+     */
+    private void openPaymentResult() {
+        android.content.Intent intent = getIntent();
+        String status = intent.getStringExtra("payment_result_status");
+        String appointmentId = intent.getStringExtra("payment_result_appointment_id");
+        String method = intent.getStringExtra("payment_result_method");
+
+        Uri data = intent.getData();
+        if (status == null && data != null
+                && "pettie".equalsIgnoreCase(data.getScheme())
+                && "payment-result".equalsIgnoreCase(data.getHost())) {
+            status = data.getQueryParameter("status");
+            appointmentId = data.getQueryParameter("appointmentId");
+            method = data.getQueryParameter("method");
+        }
+        if (status == null) return;
+
+        intent.removeExtra("payment_result_status");
+        intent.removeExtra("payment_result_appointment_id");
+        intent.removeExtra("payment_result_method");
+        if (data != null) intent.setData(null);
+
+        NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.fragment_container);
+        NavController navController = host != null ? host.getNavController() : null;
+        if (navController == null) return;
+
+        Bundle args = new Bundle();
+        args.putString("bookingId", appointmentId);
+        args.putString("paymentMethod", method);
+
+        if (!"success".equalsIgnoreCase(status)) {
+            Toast.makeText(this, "Payment was cancelled or not completed", Toast.LENGTH_LONG).show();
+            try {
+                navController.navigate(R.id.upcoming_appointment);
+            } catch (Exception ignored) {
+            }
+            return;
+        }
+
+        if (appointmentId == null || appointmentId.trim().isEmpty()) {
+            try {
+                navController.navigate(R.id.confirmation, args);
+            } catch (Exception ignored) {
+            }
+            return;
+        }
+
+        final String finalMethod = method;
+        PaymentRepository.getInstance(this).getPaymentStatus(appointmentId, res -> {
+            if (res != null && res.isSuccess() && res.getData() != null) {
+                AppointmentDto appt = res.getData();
+                args.putString("bookingId", appt.getBookingCode() != null ? appt.getBookingCode() : appt.getId());
+                args.putString("customerName", appt.getCustomerName());
+                args.putString("customerEmail", appt.getCustomerEmail());
+                args.putString("clinicName", appt.getClinicName());
+                args.putString("petName", appt.getPetName());
+                args.putString("serviceName", appt.getServiceName());
+                args.putString("appointmentDate", appt.getAppointmentDate());
+                args.putString("appointmentTime", appt.getAppointmentTime());
+                String paymentMethod = appt.getPaymentMethod();
+                args.putString("paymentMethod",
+                        paymentMethod != null && !paymentMethod.trim().isEmpty() ? paymentMethod : finalMethod);
+            }
+            try {
+                navController.navigate(R.id.confirmation, args);
+            } catch (Exception e) {
+                try {
+                    navController.navigate(R.id.confirmation);
+                } catch (Exception ignored) {
+                }
+            }
+        });
     }
 
     private void openReminder() {

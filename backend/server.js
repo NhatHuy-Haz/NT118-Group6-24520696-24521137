@@ -26,6 +26,10 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(helmet());
 app.use(cors());
+
+// Stripe webhook cần raw body để xác thực chữ ký, phải đứng trước express.json().
+app.use('/v1/payments/stripe/webhook', express.raw({ type: 'application/json' }));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
