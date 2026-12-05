@@ -156,7 +156,9 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
         return (await response.json()).reply;
       }
       process.env.GEMINI_API_KEY = 'intercepted-test-only';
-      assert.match(await runTool(first,'get_pet_profile'),/corn/);
+      const profileReply = await runTool(first,'get_pet_profile');
+      assert.match(profileReply,/corn/);
+      assert.doesNotMatch(profileReply,/partial list/);
       assert.doesNotMatch(await runTool(second,'get_pet_profile'),/corn/);
       assert.match(await runTool(first,'get_pet_profile','bu'),/Which pet do you mean/);
       const longNotes = 'N'.repeat(350);
@@ -182,6 +184,12 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
       assert.match(await runTool(first,'get_recent_completions'), /<data>Bath<\/data> \| completed/);
       assert.equal(Number((await query('summarize_activities',args))[0].count),2);
       assert.match(await runTool(first,'summarize_activities'), /<data>Búm<\/data> \| <data>Bath<\/data> \| 2 times \| first \d{4}-\d{2}-\d{2} \| last \d{4}-\d{2}-\d{2}/);
+      const genericTask = await id("INSERT INTO tasks(user_id,title,start_date,task_time,repeat_type) VALUES($1,$2,$3,'10:00','once') RETURNING id",
+        [second,'Take care of Buddy',dateAt(0)]);
+      await db.query('INSERT INTO task_pets(task_id,pet_id) VALUES($1,$2)',[genericTask,secondBuddy]);
+      await db.query('INSERT INTO task_completions(task_id,occurrence_date) VALUES($1,$2)',[genericTask,dateAt(0)]);
+      const ambiguousTaskReply = await runTool(second,'get_recent_completions','BUM',{category:'bath'});
+      assert.match(ambiguousTaskReply,/last 7 days.*"Take care of Buddy".*What activity/s);
       assert.deepEqual(await query('get_vaccinations',args),[]);
       assert.deepEqual(await query('get_last_vet_visit',args),[]);
       await db.query(`INSERT INTO vaccinations(pet_id,vaccine_name,vaccination_date,dose_number,status)
@@ -207,7 +215,9 @@ test('account-scoped chat tools read PostgreSQL and reflect changes in the curre
       await db.query('INSERT INTO medications(record_id,medication_name,dosage,frequency,duration_days,instructions) VALUES($1,$2,$3,$4,$5,$6)',
         [medRecordId,'PRIVATE_MED','99mg','daily',7,'PRIVATE_RX']);
       assert.deepEqual(await query('get_last_vet_visit',args),[{visit_date:dateAt(-12),days_ago:12}]);
-      assert.match(await runTool(second,'get_last_vet_visit'), /last visit \d{4}-\d{2}-\d{2} \(12 days ago\)/);
+      const visitReply = await runTool(second,'get_last_vet_visit');
+      assert.match(visitReply, /last visit \d{4}-\d{2}-\d{2} \(12 days ago\)/);
+      assert.doesNotMatch(visitReply,/partial list/);
       const expectedWindows = {
         get_pet_profile: 'current pet profile recorded in the app',
         get_tasks_by_date: `last 7 days: ${dateAt(1 - TASK_WINDOW_DAYS)} to ${dateAt(0)}`,

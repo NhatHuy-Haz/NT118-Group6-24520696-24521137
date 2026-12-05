@@ -85,7 +85,7 @@
         android:clipToPadding="false"
         android:fillViewport="true"
         android:scrollbars="none"
-        app:layout_constraintBottom_toTopOf="@id/layout_composer"
+        app:layout_constraintBottom_toTopOf="@id/chat_status"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/view_header_divider">
@@ -105,7 +105,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:fontFamily="@font/figtree"
-                android:text="How can I help?"
+                android:text="@string/pawly_chat_intro"
                 android:textColor="#1E293B"
                 android:textFontWeight="800"
                 android:textSize="16sp" />
@@ -121,13 +121,32 @@
                 android:fontFamily="@font/figtree"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="10dp"
-                android:text="When is Mochi's next appointment?"
+                android:text="Which pets are on my account?"
                 android:textColor="#326F94"
                 android:textFontWeight="600"
                 android:textSize="14sp" />
 
         </LinearLayout>
     </ScrollView>
+
+    <TextView
+        android:id="@+id/chat_status"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginBottom="8dp"
+        android:background="#FEF3C7"
+        android:fontFamily="@font/figtree"
+        android:gravity="center"
+        android:padding="12dp"
+        android:textColor="#92400E"
+        android:textFontWeight="600"
+        android:textSize="14sp"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/layout_composer" />
 
     <!-- THANH COMPOSER NHẬP TIN NHẮN -->
     <LinearLayout
@@ -151,6 +170,7 @@
 
         <EditText
             android:id="@+id/et_chat_input"
+            android:saveEnabled="false"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -165,6 +185,7 @@
 
         <FrameLayout
             android:id="@+id/btn_send"
+            android:contentDescription="Send message"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginStart="8dp"

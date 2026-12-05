@@ -16,7 +16,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
-import com.example.nt118_group6_24520696_24521137.data.repository.MockAppointmentRepository;
+import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import com.google.android.material.card.MaterialCardView;
 import java.text.SimpleDateFormat;
@@ -35,7 +35,7 @@ public class schedule_meeting extends Fragment {
     private List<PetDto> pets = new ArrayList<>();
     private String selectedPetName, selectedPetId, selectedDate;
     private boolean dateFilterApplied;
-    private MockAppointmentRepository appointmentRepository;
+    private AppointmentRepository appointmentRepository;
 
     // Lưu width gốc của title/subtitle để khôi phục sau khi dùng làm empty state
     private int[] originalTitleWidths, originalSubtitleWidths;
@@ -49,7 +49,7 @@ public class schedule_meeting extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         super.onViewCreated(view, state);
-        appointmentRepository = new MockAppointmentRepository(requireContext());
+        appointmentRepository = new AppointmentRepository(requireContext());
         selectedDate = today();
         selectedPetId = getArguments() == null ? null : getArguments().getString("pet_id");
 
@@ -311,10 +311,21 @@ public class schedule_meeting extends Fragment {
         }
     }
 
+    private int appointmentGeneration;
+
     private void renderAppointments() {
+        final int generation = ++appointmentGeneration;
+        appointmentRepository.listAppointments("upcoming", selectedPetId, result -> {
+            if (getView() == null || generation != appointmentGeneration) return;
+            if (result.getData() == null) showEmptyState("Unable to load appointments");
+            else renderAppointments(result.getData());
+        });
+    }
+
+    private void renderAppointments(List<AppointmentDto> bookings) {
         List<AppointmentDto> appointments = new ArrayList<>();
 
-        for (AppointmentDto appointment : appointmentRepository.list(selectedPetName)) {
+        for (AppointmentDto appointment : bookings) {
             if (selectedDate != null && selectedDate.equals(appointment.appointment_date)) {
                 appointments.add(appointment);
             }
@@ -335,10 +346,10 @@ public class schedule_meeting extends Fragment {
             appointmentTimes[i].setText(formatTime(a.appointment_time));
 
             if (appointmentSubtitles[i] != null) {
-                appointmentTitles[i].setText(a.title);
+                appointmentTitles[i].setText(a.getServiceName());
                 appointmentSubtitles[i].setText(a.clinic_name);
             } else {
-                appointmentTitles[i].setText(a.title + "\n" + a.clinic_name);
+                appointmentTitles[i].setText(a.getServiceName() + "\n" + a.clinic_name);
             }
         }
     }
