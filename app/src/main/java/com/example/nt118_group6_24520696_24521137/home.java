@@ -275,7 +275,7 @@ public class home extends Fragment {
         if (total == 0) {
             taskSummary.setText("No tasks scheduled for today");
         } else if (remaining == 0) {
-            taskSummary.setText("All " + total + (total == 1 ? " task" : " tasks") + " completed today! 🎉");
+            taskSummary.setText("All " + total + (total == 1 ? " task" : " tasks") + " completed today!");
         } else {
             taskSummary.setText(remaining + " of " + total + (total == 1 ? " task" : " tasks") + " remaining today");
         }

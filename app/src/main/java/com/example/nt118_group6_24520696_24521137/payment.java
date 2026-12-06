@@ -25,6 +25,7 @@ import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.Authen.UserDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.CreatePaymentRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.PaymentResponseDto;
+import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PaymentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.ProfileRepository;
 import com.google.android.material.button.MaterialButton;
@@ -334,6 +335,12 @@ public class payment extends Fragment {
             showLoading(false);
 
             if (res == null || !res.isSuccess() || res.getData() == null) {
+                if (res != null && AppointmentRepository.SLOT_FULLY_BOOKED_CODE.equals(res.getErrorCode())) {
+                    Toast.makeText(requireContext(),
+                            AppointmentRepository.SLOT_FULLY_BOOKED_MESSAGE,
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
                 String msg = res != null && res.getMessage() != null ? res.getMessage() : "Failed to initialize payment";
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
                 return;

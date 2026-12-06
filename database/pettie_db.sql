@@ -280,9 +280,13 @@ CREATE TABLE IF NOT EXISTS clinics (
     review_count INT NOT NULL DEFAULT 0,
     latitude NUMERIC(10, 7) NOT NULL,
     longitude NUMERIC(10, 7) NOT NULL,
+    max_slots_per_hour INT NOT NULL DEFAULT 3,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Sức chứa tối đa mỗi khung giờ (giờ) cho từng phòng khám (idempotent cho DB cũ)
+ALTER TABLE clinics ADD COLUMN IF NOT EXISTS max_slots_per_hour INT NOT NULL DEFAULT 3;
 
 -- 3. Bảng clinic_opening_hours (Giờ mở cửa phòng khám)
 -- day_of_week: 0 = Sunday (Chủ nhật), 1 = Monday (Thứ hai), ..., 6 = Saturday (Thứ bảy)
@@ -358,6 +362,12 @@ ON CONFLICT (id) DO UPDATE SET
   review_count = EXCLUDED.review_count,
   latitude = EXCLUDED.latitude,
   longitude = EXCLUDED.longitude;
+
+-- Sức chứa mỗi giờ: 2 phòng khám lớn nhận nhiều lịch hơn, các phòng khám còn lại giữ mặc định 3
+UPDATE clinics SET max_slots_per_hour = 5
+  WHERE id = 'c1111111-1111-4111-8111-111111111111';
+UPDATE clinics SET max_slots_per_hour = 4
+  WHERE id = 'c5555555-5555-4555-8555-555555555555';
 
 -- Seed data: Clinic Opening Hours
 INSERT INTO clinic_opening_hours (id, clinic_id, day_of_week, open_time, close_time, break_start, break_end, is_closed) VALUES

@@ -1,6 +1,6 @@
 const pool = require('../config/db');
 const { DEPLOYED_BACKEND_ORIGIN } = require('../../network.json');
-const { formatAppointment } = require('./appointmentController');
+const { formatAppointment, ensureSlotAvailable } = require('./appointmentController');
 const AppError = require('../utils/AppErorr');
 const {
   getStripe,
@@ -206,6 +206,9 @@ exports.createPayment = async (req, res) => {
     const amount = Number(serviceRows[0].price);
     const bookingCode = await generateBookingCode();
     const isCash = paymentMode === 'cash';
+
+    // Chốt chặn sức chứa: không cho tạo lịch nếu khung giờ đã đầy
+    await ensureSlotAvailable(targetClinicId, targetDate, targetTime);
 
     const insertQuery = `
       INSERT INTO appointments (

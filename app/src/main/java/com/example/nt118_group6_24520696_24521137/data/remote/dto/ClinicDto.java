@@ -27,6 +27,12 @@ public class ClinicDto implements Serializable {
     @SerializedName("is_open")
     public Boolean isOpen;
 
+    @SerializedName("open_time")
+    public String openTime;
+
+    @SerializedName("close_time")
+    public String closeTime;
+
     @SerializedName("created_at")
     public String createdAt;
 
@@ -79,5 +85,13 @@ public class ClinicDto implements Serializable {
 
     public boolean isOpen() {
         return isOpen != null && isOpen;
+    }
+
+    public String getOpenTime() {
+        return openTime;
+    }
+
+    public String getCloseTime() {
+        return closeTime;
     }
 }
