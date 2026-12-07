@@ -47,7 +47,9 @@ public class home extends Fragment {
     private TextView tvHomeOverdueHeaderTitle;
     private TextView tvHomeOverdueToggle;
 
-    private TextView appointmentTitle, appointmentClinic, appointmentDate, appointmentTime, taskSummary;
+    private TextView taskSummary;
+    private LinearLayout appointmentRows;
+    private final AppointmentTimeline clock = new AppointmentTimeline();
     private PetRepository petRepository;
     private TaskRepository taskRepository;
     private AppointmentRepository appointmentRepository;
@@ -112,10 +114,7 @@ public class home extends Fragment {
         }
 
         taskSummary = view.findViewById(R.id.tv_wellbeing);
-        appointmentTitle = view.findViewById(R.id.tv_appointment_title);
-        appointmentClinic = view.findViewById(R.id.tv_appointment_clinic);
-        appointmentDate = view.findViewById(R.id.tv_appointment_date);
-        appointmentTime = view.findViewById(R.id.tv_appointment_time);
+        appointmentRows = view.findViewById(R.id.home_appointment_rows);
 
         petRepository = new PetRepository(requireContext());
         taskRepository = new TaskRepository(requireContext());
@@ -194,10 +193,8 @@ public class home extends Fragment {
     private void refreshPetData() {
         final int generation = ++dataRequestGeneration;
         if (taskSummary != null) taskSummary.setText("Loading tasks...");
-        if (appointmentTitle != null) appointmentTitle.setText("Loading appointments...");
-        if (appointmentClinic != null) appointmentClinic.setText("");
-        if (appointmentDate != null) appointmentDate.setText("");
-        if (appointmentTime != null) appointmentTime.setText("");
+        clock.clear();
+        appointmentRows.removeAllViews();
 
         String today = DateUtils.todayApi();
 
@@ -214,9 +211,9 @@ public class home extends Fragment {
 
         loadOverdueTasks();
 
-        appointmentRepository.listAppointments("upcoming", selectedPetId, result -> {
+        appointmentRepository.listAppointments("today", selectedPetId, result -> {
             if (getView() == null || generation != dataRequestGeneration) return;
-            if (result.getData() == null) appointmentTitle.setText("Unable to load appointments");
+            if (result.getData() == null) appointmentMessage("Unable to load appointments");
             else renderAppointment(result.getData());
         });
     }
@@ -408,55 +405,48 @@ public class home extends Fragment {
         layoutTodaysCareList.addView(emptyCard);
     }
 
+    private void appointmentMessage(String message) {
+        TextView label = new TextView(requireContext());
+        label.setText(message);
+        label.setGravity(Gravity.CENTER);
+        label.setPadding(0, dpToPx(12), 0, dpToPx(12));
+        appointmentRows.addView(label);
+    }
+
     private void renderAppointment(List<AppointmentDto> appointments) {
-        if (appointmentTitle == null) return;
-
-        if (appointments == null || appointments.isEmpty()) {
-            appointmentTitle.setText("No appointments scheduled");
-            appointmentTitle.setGravity(Gravity.CENTER);
-            appointmentTitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
-            appointmentTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
-
-            try {
-                android.graphics.Typeface font = androidx.core.content.res.ResourcesCompat.getFont(requireContext(), R.font.figtree);
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P && font != null) {
-                    appointmentTitle.setTypeface(android.graphics.Typeface.create(font, 500, false));
-                } else if (font != null) {
-                    appointmentTitle.setTypeface(font, android.graphics.Typeface.NORMAL);
-                }
-            } catch (Exception ignored) {}
-
-            ViewGroup.LayoutParams lp = appointmentTitle.getLayoutParams();
-            if (lp != null) {
-                lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
-                appointmentTitle.setLayoutParams(lp);
-            }
-
-            if (appointmentClinic != null) appointmentClinic.setVisibility(View.GONE);
-            if (appointmentDate != null) appointmentDate.setVisibility(View.GONE);
-            if (appointmentTime != null) appointmentTime.setVisibility(View.GONE);
-            return;
+        appointmentRows.removeAllViews();
+        long now = System.currentTimeMillis();
+        long midnight = AppointmentTimeline.nextMidnight(now);
+        String today = java.time.Instant.ofEpochMilli(now).atZone(AppointmentTimeline.ZONE).toLocalDate().toString();
+        for (AppointmentDto appointment : appointments) {
+            if (!today.equals(appointment.getAppointmentDate())) continue;
+            View row = getLayoutInflater().inflate(R.layout.item_home_appointment, appointmentRows, false);
+            ((TextView) row.findViewById(R.id.tv_appointment_title)).setText(getString(
+                    R.string.appointment_title_pet, appointment.getServiceName(), appointment.getPetName()));
+            ((TextView) row.findViewById(R.id.tv_appointment_clinic)).setText(appointment.getClinicName());
+            ((TextView) row.findViewById(R.id.tv_appointment_date)).setText(formatDate(appointment.getAppointmentDate()));
+            ((TextView) row.findViewById(R.id.tv_appointment_time)).setText(formatTime(appointment.getAppointmentTime()));
+            TextView badge = row.findViewById(R.id.appointment_badge);
+            boolean upcoming = appointment.starts_at_ms > now;
+            badge.setText(upcoming ? R.string.appointment_upcoming : "COMPLETED".equals(appointment.status)
+                    ? R.string.visit_completed : R.string.past_appointment);
+            badge.setTextColor(requireContext().getColor(upcoming ? R.color.blue_txt : R.color.txt_secondary));
+            badge.setBackgroundResource(upcoming ? R.drawable.bg_status_blue : R.drawable.bg_status_neutral);
+            appointmentRows.addView(row);
         }
+        if (appointmentRows.getChildCount() == 0) appointmentMessage(getString(R.string.no_appointments_today));
+        long next = AppointmentTimeline.nextStart(appointments, now);
+        clock.at(Math.min(next, midnight), () -> {
+            if (System.currentTimeMillis() >= midnight) refreshPetData();
+            else renderAppointment(appointments);
+        });
+    }
 
-        appointmentTitle.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        appointmentTitle.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        appointmentTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-
-        ViewGroup.LayoutParams lp = appointmentTitle.getLayoutParams();
-        if (lp != null) {
-            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
-            appointmentTitle.setLayoutParams(lp);
-        }
-
-        if (appointmentClinic != null) appointmentClinic.setVisibility(View.VISIBLE);
-        if (appointmentDate != null) appointmentDate.setVisibility(View.VISIBLE);
-        if (appointmentTime != null) appointmentTime.setVisibility(View.VISIBLE);
-
-        AppointmentDto a = appointments.get(0);
-        appointmentTitle.setText(a.getServiceName());
-        appointmentClinic.setText(a.clinic_name == null ? "" : a.clinic_name);
-        appointmentDate.setText(formatDate(a.appointment_date));
-        appointmentTime.setText(formatTime(a.appointment_time));
+    @Override public void onDestroyView() {
+        clock.clear();
+        dataRequestGeneration++;
+        petListGeneration++;
+        super.onDestroyView();
     }
 
     private String formatDate(String value) {

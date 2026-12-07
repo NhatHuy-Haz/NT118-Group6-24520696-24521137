@@ -1,4 +1,5 @@
-const { eligibleUpcoming } = require('../services/appointmentService');
+const { paidBooking, calendarBooking, localStart, localNow } = require('../services/appointmentService');
+const historical = "a.status IN ('COMPLETED', 'CANCELLED')";
 const pool = require('../config/db');
 const AppError = require('../utils/AppErorr');
 
@@ -183,9 +184,14 @@ function calculateRefund(appointmentDate, appointmentTime, totalPrice) {
  */
 function formatAppointment(row) {
   const timeFormatted = row.appointment_time ? row.appointment_time.slice(0, 5) : '';
-  const dateFormatted = row.appointment_date instanceof Date
-    ? row.appointment_date.toISOString().slice(0, 10)
-    : String(row.appointment_date).slice(0, 10);
+  const date = row.appointment_date;
+  const dateFormatted = date instanceof Date
+    ? [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
+    : String(date).slice(0, 10);
+  const storedTime = row.appointment_time || '';
+  const startsAt = row.starts_at_ms == null
+    ? Date.parse(`${dateFormatted}T${storedTime}+07:00`)
+    : Number(row.starts_at_ms);
 
   const customerName = row.customer_name || row.user_name || '';
   const customerEmail = row.customer_email || row.user_email || '';
@@ -242,6 +248,7 @@ function formatAppointment(row) {
     service_duration_minutes: row.service_duration_minutes,
     serviceDurationMinutes: row.service_duration_minutes,
 
+    starts_at_ms: startsAt,
     appointment_date: dateFormatted,
     appointmentDate: dateFormatted,
     appointment_time: timeFormatted,
@@ -337,7 +344,7 @@ exports.createAppointment = async (req, res) => {
   // 6. Sinh mã đặt hẹn
   const bookingCode = await generateBookingCode();
 
-  // 7. Lưu vào database với payment_status = 'PAID'
+// Payment confirmation is handled by the verified payment callback.
   const insertQuery = `
     INSERT INTO appointments (
       booking_code,
@@ -353,7 +360,7 @@ exports.createAppointment = async (req, res) => {
       payment_status,
       refund_amount,
       refund_method
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'CONFIRMED', $8, $9, 'PAID', 0, NULL)
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'PENDING', $8, $9, 'PENDING', 0, NULL)
     RETURNING id
   `;
   const insertRes = await pool.query(insertQuery, [
@@ -418,15 +425,21 @@ exports.listAppointments = async (req, res) => {
     conditions.push(`a.pet_id = $${values.length}`);
   }
 
-  let orderClause = 'ORDER BY a.appointment_date DESC, a.appointment_time DESC';
-
-  if (tab === 'upcoming') {
-    conditions.push(eligibleUpcoming, 'p.user_id=a.user_id AND p.deleted_at IS NULL');
-    orderClause = 'ORDER BY a.appointment_date ASC, a.appointment_time ASC';
-  } else if (tab === 'history') {
-    // History: CHỈ COMPLETED hoặc CANCELLED (tuyệt đối không lấy CONFIRMED/PENDING)
-    conditions.push("a.status IN ('COMPLETED', 'CANCELLED')");
-    orderClause = 'ORDER BY a.appointment_date DESC, a.appointment_time DESC';
+  let orderClause = `ORDER BY ${localStart} DESC, a.id`;
+  if (tab) {
+    conditions.push('p.user_id=a.user_id AND p.deleted_at IS NULL');
+    if (tab === 'upcoming') conditions.push(paidBooking, `${localStart} > ${localNow}`);
+    if (tab === 'history') conditions.push(`(${historical} OR (${paidBooking} AND ${localStart} <= ${localNow}))`);
+    if (tab === 'timeline') conditions.push(`(${historical} OR (${paidBooking}))`);
+    if (tab === 'schedule') {
+      values.push(req.query.date);
+      conditions.push(calendarBooking, `a.appointment_date = $${values.length}::date`);
+    }
+    if (tab === 'today') {
+      conditions.push(calendarBooking,
+        `a.appointment_date = ${localNow}::date`);
+    }
+    if (tab !== 'history') orderClause = `ORDER BY ${localStart} ASC, a.id`;
   }
 
   const query = `
@@ -449,7 +462,8 @@ exports.listAppointments = async (req, res) => {
       a.service_id,
       cs.name AS service_name,
       cs.duration_minutes AS service_duration_minutes,
-      a.appointment_date,
+      a.appointment_date::text,
+      extract(epoch from ((${localStart}) AT TIME ZONE 'Asia/Ho_Chi_Minh')) * 1000 AS starts_at_ms,
       a.appointment_time,
       a.status,
       a.total_price::float AS total_price,

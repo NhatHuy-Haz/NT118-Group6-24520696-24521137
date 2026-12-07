@@ -151,10 +151,11 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
                     });
                 }
 
-            } else if ("CANCELLED".equals(status)) {
-                tvBadgeStatus.setText("CANCELLED");
-                tvBadgeStatus.setBackgroundResource(R.drawable.bg_status_red);
-                tvBadgeStatus.setTextColor(Color.parseColor("#991B1B"));
+            } else if ("CANCELLED".equals(status) || appt.starts_at_ms > 0 && appt.starts_at_ms <= System.currentTimeMillis()) {
+                boolean cancelled = "CANCELLED".equals(status);
+                tvBadgeStatus.setText(cancelled ? "CANCELLED" : context.getString(R.string.past_appointment));
+                tvBadgeStatus.setBackgroundResource(cancelled ? R.drawable.bg_status_red : R.drawable.bg_status_neutral);
+                tvBadgeStatus.setTextColor(cancelled ? Color.parseColor("#991B1B") : ContextCompat.getColor(context, R.color.txt_secondary));
 
                 btnActionPrimary.setVisibility(View.VISIBLE);
                 btnActionPrimary.setEnabled(true);

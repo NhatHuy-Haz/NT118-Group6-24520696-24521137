@@ -29,7 +29,8 @@ public interface AppointmentApi {
     Call<ApiResponse<List<AppointmentDto>>> listAppointments(
             @Header("Authorization") String token,
             @Query("tab") String tab,
-            @Query("petId") String petId
+            @Query("petId") String petId,
+            @Query("date") String date
     );
 
     @GET("appointments/{appointmentId}")

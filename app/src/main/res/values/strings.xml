@@ -43,7 +43,6 @@
     <string name="task_load_failed">Unable to load task details. Try again.</string>
     <string name="task_saved">Task saved successfully</string>
     <string name="task_save_failed">Unable to save task</string>
-    <string name="task_edit_series">Editing a recurring task changes the entire series.</string>
     <string name="task_delete">Delete Task</string>
     <string name="task_deleting">Deleting...</string>
     <string name="task_delete_confirmation">Delete “%1$s”?</string>
@@ -58,10 +57,18 @@
     <string name="otp_sending">Sending code...</string>
     <string name="otp_verifying">Verifying...</string>
     <string name="otp_verify">Verify</string>
->>>>>>> 3ede55d53cf14f84dc5dad9cebeaad76e4820da7
     <string name="pawly_chat_intro">Ask in English or Vietnamese. This chatbot is not a substitute for a veterinarian.</string>
     <string name="appointment_select_pet">Select a pet to see appointments.</string>
     <string name="schedule_no_appointments">No appointments scheduled for this day.</string>
     <string name="schedule_appointment_load_error">Unable to load appointments.</string>
     <string name="schedule_pet_load_error">Unable to load pets.</string>
+    <string name="todays_appointments">Today\'s Appointments</string>
+    <string name="past_appointment">Past appointment</string>
+    <string name="appointment_upcoming">Upcoming</string>
+    <string name="visit_completed">Visit completed</string>
+    <string name="appointment_soon">Your appointment starts soon</string>
+    <string name="appointment_reminders">Appointment reminders</string>
+    <string name="no_appointments_today">No appointments today</string>
+    <string name="appointment_title_pet">%1$s &#183; %2$s</string>
+    <string name="task_edit_series">Edit series</string>
 </resources>

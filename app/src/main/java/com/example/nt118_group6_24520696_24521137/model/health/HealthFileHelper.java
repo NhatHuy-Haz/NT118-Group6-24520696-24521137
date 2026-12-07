@@ -181,11 +181,8 @@ public final class HealthFileHelper {
             }
         };
         IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            app.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
-        } else {
-            app.registerReceiver(receiver, filter);
-        }
+        androidx.core.content.ContextCompat.registerReceiver(app, receiver, filter,
+                androidx.core.content.ContextCompat.RECEIVER_EXPORTED);
     }
 
     private static void downloadToFile(String url, File file) throws Exception {

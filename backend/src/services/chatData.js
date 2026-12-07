@@ -92,15 +92,17 @@ async function live(tool, user, args, pool) {
         + completed + ' GROUP BY p.id,p.name,t.title ORDER BY max(c.occurrence_date) DESC,t.title LIMIT ' + rowLimits.summarize_activities;
       break;
     case 'get_appointments':
-      return require('./appointmentService').upcoming(user,args.petId,pool);
+      return require('./appointmentService').appointments(user,args.petId,args.date,pool);
     case 'get_vaccinations': {
       sql = 'SELECT p.name,v.vaccine_name,v.vaccination_date::text,v.next_due_date::text,v.dose_number FROM vaccinations v JOIN pets p ON p.id=v.pet_id WHERE '
         + active + ' ORDER BY v.vaccination_date DESC NULLS LAST,v.id LIMIT ' + rowLimits.get_vaccinations;
       break;
     }
     case 'get_last_vet_visit': {
-      sql = 'SELECT max(m.visit_date)::text AS visit_date,(' + todaySQL + ' - max(m.visit_date))::int AS days_ago FROM medical_records m JOIN pets p ON p.id=m.pet_id WHERE '
-        + active + ' AND m.visit_date <= ' + todaySQL + ' HAVING max(m.visit_date) IS NOT NULL LIMIT ' + rowLimits.get_last_vet_visit;
+      const { visitDate } = require('./petVisit');
+      sql = `SELECT visit::text AS visit_date, (${todaySQL} - visit) AS days_ago
+        FROM (SELECT ${visitDate} AS visit FROM pets WHERE user_id=$1 AND deleted_at IS NULL
+          AND id=$2::uuid) dates WHERE visit IS NOT NULL LIMIT 1`;
       break;
     }
     default: throw Error('Unknown lookup');

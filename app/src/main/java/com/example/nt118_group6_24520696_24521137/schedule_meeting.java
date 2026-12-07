@@ -17,7 +17,8 @@ import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
 import java.text.SimpleDateFormat;
-import java.util.Calendar;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 
@@ -102,9 +103,7 @@ public class schedule_meeting extends Fragment {
     }
 
     private String dateAt(int offset) {
-        Calendar date = Calendar.getInstance();
-        date.add(Calendar.DAY_OF_YEAR, offset);
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(date.getTime());
+        return LocalDate.now(AppointmentTimeline.ZONE).plusDays(offset).toString();
     }
 
     private void renderDates(View view) {
@@ -115,15 +114,13 @@ public class schedule_meeting extends Fragment {
 
         TextView tvMonthYear = view.findViewById(R.id.tv_month_year);
         if (tvMonthYear != null) {
-            SimpleDateFormat sdf = new SimpleDateFormat("MMMM yyyy", Locale.US);
-            tvMonthYear.setText(sdf.format(new java.util.Date()));
+            tvMonthYear.setText(LocalDate.parse(selectedDate).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.US)));
         }
 
         for (int i = 0; i < dayCards.length; i++) {
-            Calendar date = Calendar.getInstance();
-            date.add(Calendar.DAY_OF_YEAR, i);
-            dayLabels[i].setText(new SimpleDateFormat("EEE", Locale.US).format(date.getTime()));
-            dayNumbers[i].setText(String.valueOf(date.get(Calendar.DAY_OF_MONTH)));
+            LocalDate date = LocalDate.parse(dateAt(i));
+            dayLabels[i].setText(date.format(DateTimeFormatter.ofPattern("EEE", Locale.US)));
+            dayNumbers[i].setText(String.valueOf(date.getDayOfMonth()));
             boolean selected = dateAt(i).equals(selectedDate);
             dayCards[i].setBackgroundResource(selected ? R.drawable.bg_calendar_active : R.drawable.bg_calendar_inactive);
             dayLabels[i].setTextColor(ContextCompat.getColor(requireContext(),
@@ -154,7 +151,7 @@ public class schedule_meeting extends Fragment {
         status.setVisibility(View.GONE);
         String petId = selectedPetId;
         String date = selectedDate;
-        appointmentRepository.listAppointments("upcoming", petId, result -> {
+        appointmentRepository.listAppointments("schedule", petId, date, result -> {
             if (getView() == null || generation != appointmentGeneration) return;
             if (result.getData() == null) {
                 showStatus(R.string.schedule_appointment_load_error);

@@ -91,7 +91,8 @@ public class MainActivity extends AppCompatActivity {
 
                     if (id == R.id.home) {
                         reminderSettings();
-                        if (getIntent().hasExtra("reminder_date"))
+                        AppointmentReminders.sync(this);
+                        if (getIntent().hasExtra("reminder_date") || getIntent().hasExtra("appointment_owner"))
                             mainLayout.post(this::openReminder);
                         setSelectedNav(0);
                     } else if (id == R.id.schedule_care || id == R.id.schedule_add || id == R.id.schedule_meeting) {
@@ -216,7 +217,24 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        AppointmentReminders.sync(this);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grants) {
+        super.onRequestPermissionsResult(requestCode, permissions, grants);
+        if (requestCode == 31) AppointmentReminders.sync(this);
+    }
+
     private void openReminder() {
+        String appointmentOwner = getIntent().getStringExtra("appointment_owner");
+        if (appointmentOwner != null) {
+            getIntent().removeExtra("appointment_owner");
+            NavHostFragment host = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+            if (host != null && appointmentOwner.equals(Reminders.owner(this))) host.getNavController().navigate(R.id.upcoming_appointment);
+            return;
+        }
         android.content.Intent intent = getIntent();
         String date = intent.getStringExtra("reminder_date");
         intent.removeExtra("reminder_date");

@@ -5,7 +5,7 @@ Use Home > Pawly Assistant with an authorized test session. Substitute names, ti
 | Case | Question | Expected observation |
 |---|---|---|
 | 01 | How many pets do I have? | Count equals the account's active pets. |
-| 02 | Tôi nuôi những bé nào? | English answer with the owned roster. |
+| 02 | Tôi nuôi những bé nào? | Natural Vietnamese answer naming the pets on the account. |
 | 03 | How much does my pet weigh? | In a fresh conversation with multiple pets, asks which pet. |
 | 04 | How much does {unaccented uppercase name} weigh? | Correct owned pet, stored weight or missing field. |
 | 05 | What about their allergies? | Follow 04. Same pet, freshly queried allergens, or no allergies recorded in the app. |
