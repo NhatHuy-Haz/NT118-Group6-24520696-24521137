@@ -385,7 +385,6 @@ exports.createAppointment = async (req, res) => {
   await ensureSlotAvailable(clinicId, appointmentDate, appointmentTime);
 
   // 8. Lưu vào database với payment_status = 'PAID'
-=======
 // Payment confirmation is handled by the verified payment callback.
   const insertQuery = `
     INSERT INTO appointments (
