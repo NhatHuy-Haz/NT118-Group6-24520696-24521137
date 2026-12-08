@@ -19,6 +19,8 @@ const toPublicUser = (user) => ({
   avatar_url: user.avatar_url,
   auth_provider: user.auth_provider,
   email_verified_at: user.email_verified_at,
+  role: user.role || 'user',
+  clinic_id: user.clinic_id || null,
 });
 
 const normalizeEmail = (email) => email.trim().toLowerCase();
@@ -81,6 +83,90 @@ async function login({ email, password }) {
 
   console.log(`[AUTH] User login successful. userId=${user.id}`);
   return { token: signAccessToken(user.id), user: toPublicUser(user) };
+}
+
+// POST /auth/clinic/register
+async function registerClinicAdmin({ clinicName, email, password }) {
+  email = normalizeEmail(email);
+  if (await findUserByEmail(email)) {
+    console.warn('[AUTH] Clinic admin registration failed: Email already in use.');
+    throw new AppError(409, 'Email has been used', 'EMAIL_EXISTS');
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const clinicRes = await client.query(
+      `INSERT INTO clinics (name, address, phone_number, email, latitude, longitude)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, name`,
+      [clinicName.trim(), 'Updating', null, email, 10.776889, 106.700806]
+    );
+    const clinic = clinicRes.rows[0];
+
+    const userRes = await client.query(
+      `INSERT INTO users (full_name, email, password_hash, auth_provider, role, clinic_id, email_verified_at)
+       VALUES ($1, $2, $3, 'email', 'clinic_admin', $4, NOW())
+       RETURNING *`,
+      [clinicName.trim(), email, passwordHash, clinic.id]
+    );
+
+    await client.query('COMMIT');
+    const user = userRes.rows[0];
+    console.log(`[AUTH] Clinic admin registered. userId=${user.id} clinicId=${clinic.id}`);
+    return {
+      token: signAccessToken(user.id),
+      user: toPublicUser(user),
+      clinic: { id: clinic.id, name: clinic.name },
+    };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+// POST /auth/clinic/login
+async function loginClinicAdmin({ email, password }) {
+  const user = await findUserByEmail(email);
+  const generic = new AppError(401, 'Email or password is incorrect', 'INVALID_CREDENTIALS');
+
+  if (!user || user.auth_provider !== 'email' || !user.password_hash) {
+    console.warn('[AUTH] Clinic admin login failed: Invalid credentials.');
+    throw generic;
+  }
+  if (!(await bcrypt.compare(password, user.password_hash))) {
+    console.warn('[AUTH] Clinic admin login failed: Incorrect password.');
+    throw generic;
+  }
+  if (user.role !== 'clinic_admin') {
+    console.warn(`[AUTH] Clinic admin login rejected: role=${user.role || 'user'} userId=${user.id}`);
+    throw new AppError(403, 'This account is not a clinic admin account. Please use the Pettie mobile app.', 'CLINIC_ADMIN_REQUIRED');
+  }
+
+  const clinicRes = await pool.query(
+    'SELECT id, name FROM clinics WHERE id = $1',
+    [user.clinic_id]
+  );
+  const clinic = clinicRes.rows[0] || null;
+  if (!user.clinic_id || !clinic) {
+    throw new AppError(403, 'Clinic admin account is not linked to a clinic. Please contact support.', 'CLINIC_NOT_LINKED');
+  }
+
+  console.log(`[AUTH] Clinic admin login successful. userId=${user.id} clinicId=${clinic.id}`);
+  return {
+    token: signAccessToken(user.id),
+    user: toPublicUser(user),
+    clinic: { id: clinic.id, name: clinic.name },
+    // convenient flat fields for web admin
+    userId: user.id,
+    role: user.role,
+    clinicId: clinic.id,
+    clinicName: clinic.name,
+  };
 }
 
 // POST /auth/otp/send (quên mật khẩu)
@@ -219,4 +305,13 @@ async function loginWithFirebase({ id_token }) {
   return { token: signAccessToken(user.id), user: toPublicUser(user) };
 }
 
-module.exports = { register, login, sendOtp, verifyOtpCode, resetPassword, loginWithFirebase };
+module.exports = {
+  register,
+  login,
+  registerClinicAdmin,
+  loginClinicAdmin,
+  sendOtp,
+  verifyOtpCode,
+  resetPassword,
+  loginWithFirebase,
+};

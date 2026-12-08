@@ -78,6 +78,12 @@ public class PaymentRepository {
                     com.example.nt118_group6_24520696_24521137.AppointmentReminders.sync(context);
                     callback.onResult(Resource.success(response.body().getData(), response.body().getMessage()));
                 } else {
+                    if (response.code() == 409) {
+                        callback.onResult(Resource.error(
+                                AppointmentRepository.SLOT_FULLY_BOOKED_MESSAGE,
+                                AppointmentRepository.SLOT_FULLY_BOOKED_CODE));
+                        return;
+                    }
                     String msg = extractError(response.errorBody(), "Không thể khởi tạo thanh toán");
                     callback.onResult(Resource.error(msg, null));
                 }

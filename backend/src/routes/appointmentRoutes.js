@@ -24,6 +24,9 @@ router.post('/appointments', validate(schemas.createAppointment), controller.cre
 // Lấy danh sách lịch hẹn (tab=upcoming | history)
 router.get('/appointments', validateQuery(schemas.listAppointmentsQuery), controller.listAppointments);
 
+// Lấy các khung giờ đã kín lịch trong ngày (phải đứng TRƯỚC các route có :appointmentId)
+router.get('/appointments/booked-slots', controller.getBookedSlots);
+
 // Xem trước hoàn tiền khi hủy lịch
 router.get('/appointments/:appointmentId/cancel-preview', controller.getCancelPreview);
 router.get('/appointments/:appointmentId/refund-preview', controller.getCancelPreview);

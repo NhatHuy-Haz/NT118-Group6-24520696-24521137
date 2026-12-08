@@ -27,13 +27,42 @@ import okhttp3.RequestBody;
 public final class ImageUtils {
 
     // Host của server, KHÔNG có /v1 và KHÔNG có dấu / ở cuối.
-    private static final String HOST = BuildConfig.BACKEND_ORIGIN;
+    private static final String HOST = normalizeHost(BuildConfig.BACKEND_ORIGIN);
+
+    private static String normalizeHost(String origin) {
+        if (origin == null) return "";
+        String h = origin.trim();
+        while (h.endsWith("/")) h = h.substring(0, h.length() - 1);
+        if (h.endsWith("/v1")) h = h.substring(0, h.length() - 3);
+        while (h.endsWith("/")) h = h.substring(0, h.length() - 1);
+        return h;
+    }
 
     private ImageUtils() {}
 
     public static String fullUrl(String u) {
-        if (u == null || u.isEmpty() || u.startsWith("http")) return u;
-        return HOST + (u.startsWith("/") ? u : "/" + u);
+        if (u == null || u.trim().isEmpty()) return u;
+        String trimmed = u.trim();
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            try {
+                java.net.URL url = new java.net.URL(trimmed);
+                String host = url.getHost();
+                if ("localhost".equals(host) || "127.0.0.1".equals(host) || "10.0.2.2".equals(host)) {
+                    // Backend dev-host URL -> rewrite onto the configured backend origin
+                    // (BACKEND_ORIGIN already excludes "/v1"; uploads live at the root).
+                    String path = url.getPath();
+                    if (path != null && path.startsWith("/v1/uploads/")) path = path.substring(3);
+                    StringBuilder sb = new StringBuilder(HOST);
+                    if (path != null && !path.isEmpty()) sb.append(path);
+                    if (url.getQuery() != null) sb.append('?').append(url.getQuery());
+                    return sb.toString();
+                }
+            } catch (Exception ignored) {
+                // fall through and return the original value
+            }
+            return trimmed;
+        }
+        return HOST + (trimmed.startsWith("/") ? trimmed : "/" + trimmed);
     }
 
     // Dùng ảnh mặc định của người dùng

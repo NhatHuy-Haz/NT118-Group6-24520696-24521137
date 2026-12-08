@@ -78,6 +78,7 @@ exports.listMedicalHistory = async (req, res) => {
             mr.treatment,
             mr.notes,
             mr.attending_vet,
+            mr.test_notes,
             c.name AS clinic_name,
             c.address AS clinic_address
      FROM medical_records mr
@@ -104,6 +105,8 @@ exports.listMedicalHistory = async (req, res) => {
     notes: row.notes,
     attending_vet: row.attending_vet,
     attendingVet: row.attending_vet,
+    test_notes: row.test_notes || null,
+    testNotes: row.test_notes || null,
   }));
 
   res.json({
@@ -206,6 +209,7 @@ exports.getRecordDetail = async (req, res) => {
             mr.treatment,
             mr.notes,
             mr.attending_vet,
+            mr.test_notes,
             p.id AS pet_id,
             p.name AS pet_name,
             c.name AS clinic_name,
@@ -318,6 +322,8 @@ exports.getRecordDetail = async (req, res) => {
       notes: record.notes,
       attending_vet: record.attending_vet,
       attendingVet: record.attending_vet,
+      test_notes: record.test_notes || null,
+      testNotes: record.test_notes || null,
       examinations,
       final_diagnosis: finalDiagnosis,
       finalDiagnosis,
@@ -374,6 +380,7 @@ exports.getHealthSummary = async (req, res) => {
             mr.treatment,
             mr.notes,
             mr.attending_vet,
+            mr.test_notes,
             c.name AS clinic_name,
             c.address AS clinic_address
      FROM medical_records mr
@@ -401,6 +408,8 @@ exports.getHealthSummary = async (req, res) => {
     notes: row.notes,
     attending_vet: row.attending_vet,
     attendingVet: row.attending_vet,
+    test_notes: row.test_notes || null,
+    testNotes: row.test_notes || null,
   }));
 
   const vaccinationResult = await pool.query(
@@ -498,6 +507,7 @@ exports.getMedicalRecordDetail = async (req, res) => {
             mr.treatment,
             mr.notes,
             mr.attending_vet,
+            mr.test_notes,
             p.id AS pet_id,
             p.name AS pet_name,
             c.name AS clinic_name,
@@ -633,6 +643,8 @@ exports.getMedicalRecordDetail = async (req, res) => {
       notes: record.notes,
       attending_vet: record.attending_vet,
       attendingVet: record.attending_vet,
+      test_notes: record.test_notes || null,
+      testNotes: record.test_notes || null,
       examinations,
       final_diagnosis: finalDiagnosis,
       finalDiagnosis,

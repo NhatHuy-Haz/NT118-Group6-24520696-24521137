@@ -35,6 +35,8 @@ CREATE TABLE IF NOT EXISTS users (
     date_of_birth DATE,
     avatar_url TEXT,
     email_verified_at TIMESTAMPTZ,
+    role VARCHAR(20) NOT NULL DEFAULT 'user',
+    clinic_id UUID,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -42,6 +44,7 @@ CREATE TABLE IF NOT EXISTS users (
 -- 3. Tạo các chỉ mục (Indexes)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_users_email ON users (lower(email));
 CREATE UNIQUE INDEX IF NOT EXISTS uq_users_provider ON users (auth_provider, provider_user_id);
+CREATE INDEX IF NOT EXISTS idx_users_clinic_id ON users (clinic_id);
 
 CREATE TABLE IF NOT EXISTS otps (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -280,9 +283,27 @@ CREATE TABLE IF NOT EXISTS clinics (
     review_count INT NOT NULL DEFAULT 0,
     latitude NUMERIC(10, 7) NOT NULL,
     longitude NUMERIC(10, 7) NOT NULL,
+    max_slots_per_hour INT NOT NULL DEFAULT 3,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Sức chứa tối đa mỗi khung giờ (giờ) cho từng phòng khám (idempotent cho DB cũ)
+ALTER TABLE clinics ADD COLUMN IF NOT EXISTS max_slots_per_hour INT NOT NULL DEFAULT 3;
+
+-- Clinic Admin auth: role + clinic link for web admin portal (idempotent for existing DBs)
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(20) NOT NULL DEFAULT 'user';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS clinic_id UUID;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'fk_users_clinic_id'
+  ) THEN
+    ALTER TABLE users ADD CONSTRAINT fk_users_clinic_id
+      FOREIGN KEY (clinic_id) REFERENCES clinics(id) ON DELETE SET NULL;
+  END IF;
+END $$;
+CREATE INDEX IF NOT EXISTS idx_users_clinic_id ON users (clinic_id);
 
 -- 3. Bảng clinic_opening_hours (Giờ mở cửa phòng khám)
 -- day_of_week: 0 = Sunday (Chủ nhật), 1 = Monday (Thứ hai), ..., 6 = Saturday (Thứ bảy)
@@ -311,9 +332,13 @@ CREATE TABLE IF NOT EXISTS clinic_services (
     description TEXT,
     price NUMERIC(12, 2) NOT NULL DEFAULT 0,
     duration_minutes INT NOT NULL DEFAULT 30,
+    status VARCHAR(20) NOT NULL DEFAULT 'Active',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Trạng thái dịch vụ cho Web Admin (idempotent cho DB cũ đã tạo bảng)
+ALTER TABLE clinic_services ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'Active';
 
 -- Indexes tối ưu truy vấn
 CREATE INDEX IF NOT EXISTS idx_clinics_name_lower ON clinics (lower(name));
@@ -358,6 +383,12 @@ ON CONFLICT (id) DO UPDATE SET
   review_count = EXCLUDED.review_count,
   latitude = EXCLUDED.latitude,
   longitude = EXCLUDED.longitude;
+
+-- Sức chứa mỗi giờ: 2 phòng khám lớn nhận nhiều lịch hơn, các phòng khám còn lại giữ mặc định 3
+UPDATE clinics SET max_slots_per_hour = 5
+  WHERE id = 'c1111111-1111-4111-8111-111111111111';
+UPDATE clinics SET max_slots_per_hour = 4
+  WHERE id = 'c5555555-5555-4555-8555-555555555555';
 
 -- Seed data: Clinic Opening Hours
 INSERT INTO clinic_opening_hours (id, clinic_id, day_of_week, open_time, close_time, break_start, break_end, is_closed) VALUES
@@ -817,9 +848,17 @@ CREATE TABLE IF NOT EXISTS medical_records (
     treatment TEXT NOT NULL,
     notes TEXT,
     attending_vet VARCHAR(100),
+    diagnosis VARCHAR(255) NULL,
+    condition_status VARCHAR(50) NULL,
+    test_notes TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+-- Web Admin columns (idempotent for databases created before this change)
+ALTER TABLE medical_records ADD COLUMN IF NOT EXISTS diagnosis VARCHAR(255) NULL;
+ALTER TABLE medical_records ADD COLUMN IF NOT EXISTS condition_status VARCHAR(50) NULL;
+ALTER TABLE medical_records ADD COLUMN IF NOT EXISTS test_notes TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_medical_records_pet_date ON medical_records (pet_id, visit_date DESC);
 CREATE INDEX IF NOT EXISTS idx_medical_records_clinic ON medical_records (clinic_id);

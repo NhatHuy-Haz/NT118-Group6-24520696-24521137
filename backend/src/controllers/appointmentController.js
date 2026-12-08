@@ -2,6 +2,10 @@ const { paidBooking, calendarBooking, localStart, localNow } = require('../servi
 const historical = "a.status IN ('COMPLETED', 'CANCELLED')";
 const pool = require('../config/db');
 const AppError = require('../utils/AppErorr');
+const { sendBookingConfirmationEmail } = require('../services/Mail/mailService');
+
+const SLOT_FULLY_BOOKED_MESSAGE = 'This time slot is fully booked. Please select another time.';
+const DEFAULT_MAX_SLOTS_PER_HOUR = 3;
 
 /**
  * Chuyển chuỗi thời gian HH:mm(:ss) sang số phút trong ngày
@@ -95,6 +99,39 @@ async function validateClinicHours(clinicId, dateStr, timeStr) {
       );
     }
   }
+}
+
+/**
+ * Đảm bảo khung giờ (theo giờ) còn chỗ trống theo sức chứa tối đa của phòng khám.
+ * Ném AppError 409 nếu khung giờ đã đầy.
+ */
+async function ensureSlotAvailable(clinicId, appointmentDate, appointmentTime) {
+  const clinicRes = await pool.query(
+    'SELECT max_slots_per_hour FROM clinics WHERE id = $1',
+    [clinicId]
+  );
+  if (clinicRes.rows.length === 0) {
+    throw new AppError(404, 'Clinic not found', 'CLINIC_NOT_FOUND');
+  }
+
+  const maxSlots = Number(clinicRes.rows[0].max_slots_per_hour) || DEFAULT_MAX_SLOTS_PER_HOUR;
+
+  const countRes = await pool.query(
+    `SELECT COUNT(*)::int AS booked
+     FROM appointments
+     WHERE clinic_id = $1
+       AND appointment_date = $2::date
+       AND EXTRACT(HOUR FROM appointment_time::time) = EXTRACT(HOUR FROM $3::time)
+       AND UPPER(status) <> 'CANCELLED'`,
+    [clinicId, appointmentDate, appointmentTime]
+  );
+
+  const booked = Number(countRes.rows[0].booked) || 0;
+  if (booked >= maxSlots) {
+    throw new AppError(409, SLOT_FULLY_BOOKED_MESSAGE, 'SLOT_FULLY_BOOKED');
+  }
+
+  return maxSlots;
 }
 
 /**
@@ -344,6 +381,11 @@ exports.createAppointment = async (req, res) => {
   // 6. Sinh mã đặt hẹn
   const bookingCode = await generateBookingCode();
 
+  // 7. Chốt chặn sức chứa: không cho đặt nếu khung giờ đã đầy
+  await ensureSlotAvailable(clinicId, appointmentDate, appointmentTime);
+
+  // 8. Lưu vào database với payment_status = 'PAID'
+=======
 // Payment confirmation is handled by the verified payment callback.
   const insertQuery = `
     INSERT INTO appointments (
@@ -401,6 +443,14 @@ exports.createAppointment = async (req, res) => {
   `;
   const detailRes = await pool.query(detailQuery, [newId]);
 
+  // Email xác nhận đặt lịch: fire-and-forget (không await) để không làm chậm
+  // response trả về app. Lịch hẹn ở luồng này đã ở trạng thái CONFIRMED ngay khi
+  // tạo nên gửi 1 lần tại đây; các lần gọi /payments/create sau đó trên cùng
+  // lịch hẹn (đã PAID) sẽ không gửi lại.
+  sendBookingConfirmationEmail(newId).catch((error) => {
+    console.error('[BOOKING_MAIL] Failed to send booking confirmation:', error.message || error);
+  });
+
   res.status(201).json({
     success: true,
     message: 'Appointment booked successfully',
@@ -409,7 +459,61 @@ exports.createAppointment = async (req, res) => {
 };
 
 /**
- * 2. GET /v1/appointments
+ * 2. GET /v1/appointments/booked-slots
+ * Trả về các khung giờ (theo giờ) đã kín lịch trong ngày của một phòng khám.
+ * Query: clinicId, date (YYYY-MM-DD)
+ */
+exports.getBookedSlots = async (req, res) => {
+  const clinicId = req.query.clinicId || req.query.clinic_id;
+  const date = req.query.date;
+
+  if (!clinicId || !date) {
+    throw new AppError(400, 'clinicId and date are required', 'MISSING_QUERY_PARAMS');
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
+    throw new AppError(400, 'Date must be in YYYY-MM-DD format', 'INVALID_DATE_FORMAT');
+  }
+  const uuidRegex = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
+  if (!uuidRegex.test(String(clinicId))) {
+    throw new AppError(400, 'Invalid clinic ID', 'INVALID_CLINIC_ID');
+  }
+
+  const clinicRes = await pool.query(
+    'SELECT id, max_slots_per_hour FROM clinics WHERE id = $1',
+    [clinicId]
+  );
+  if (clinicRes.rows.length === 0) {
+    throw new AppError(404, 'Clinic not found', 'CLINIC_NOT_FOUND');
+  }
+
+  const maxSlotsPerHour =
+    Number(clinicRes.rows[0].max_slots_per_hour) || DEFAULT_MAX_SLOTS_PER_HOUR;
+
+  const { rows } = await pool.query(
+    `SELECT EXTRACT(HOUR FROM appointment_time::time)::int AS hour, COUNT(*)::int AS booked
+     FROM appointments
+     WHERE clinic_id = $1
+       AND appointment_date = $2::date
+       AND UPPER(status) <> 'CANCELLED'
+     GROUP BY EXTRACT(HOUR FROM appointment_time::time)
+     HAVING COUNT(*) >= $3
+     ORDER BY hour ASC`,
+    [clinicId, date, maxSlotsPerHour]
+  );
+
+  const fullHours = rows.map((row) => Number(row.hour));
+
+  res.json({
+    success: true,
+    data: {
+      maxSlotsPerHour,
+      fullHours,
+    },
+  });
+};
+
+/**
+ * 3. GET /v1/appointments
  * Danh sách lịch hẹn (tab=upcoming hoặc tab=history)
  */
 exports.listAppointments = async (req, res) => {
@@ -495,7 +599,7 @@ exports.listAppointments = async (req, res) => {
 };
 
 /**
- * 3. GET /v1/appointments/:appointmentId
+ * 4. GET /v1/appointments/:appointmentId
  * Chi tiết lịch hẹn
  */
 exports.getAppointment = async (req, res) => {
@@ -540,7 +644,7 @@ exports.getAppointment = async (req, res) => {
 };
 
 /**
- * 4. GET /v1/appointments/:appointmentId/cancel-preview
+ * 5. GET /v1/appointments/:appointmentId/cancel-preview
  * Xem trước số tiền hoàn lại và thông báo chính sách hủy lịch trước khi xác nhận
  */
 exports.getCancelPreview = async (req, res) => {
@@ -617,7 +721,7 @@ exports.getCancelPreview = async (req, res) => {
 };
 
 /**
- * 5. PATCH /v1/appointments/:appointmentId/reschedule
+ * 6. PATCH /v1/appointments/:appointmentId/reschedule
  * Dời lịch hẹn
  */
 exports.rescheduleAppointment = async (req, res) => {
@@ -724,7 +828,7 @@ exports.rescheduleAppointment = async (req, res) => {
 };
 
 /**
- * 6. PATCH /v1/appointments/:appointmentId/cancel
+ * 7. PATCH /v1/appointments/:appointmentId/cancel
  * Hủy lịch hẹn và tính toán hoàn tiền theo chính sách 3 mốc thời gian
  */
 exports.cancelAppointment = async (req, res) => {
@@ -816,4 +920,6 @@ exports.cancelAppointment = async (req, res) => {
 
 exports.formatAppointment = formatAppointment;
 exports.calculateRefund = calculateRefund;
+exports.ensureSlotAvailable = ensureSlotAvailable;
+exports.SLOT_FULLY_BOOKED_MESSAGE = SLOT_FULLY_BOOKED_MESSAGE;
 

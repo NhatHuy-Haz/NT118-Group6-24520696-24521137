@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicDto;
 
 import java.util.ArrayList;
@@ -76,7 +77,7 @@ public class ClinicAdapter extends RecyclerView.Adapter<ClinicAdapter.ClinicView
 
         if (clinic.getAvatarUrl() != null && !clinic.getAvatarUrl().trim().isEmpty()) {
             Glide.with(context)
-                    .load(clinic.getAvatarUrl().trim())
+                    .load(ImageUtils.fullUrl(clinic.getAvatarUrl().trim()))
                     .centerCrop()
                     .into(holder.imgClinic);
         } else {

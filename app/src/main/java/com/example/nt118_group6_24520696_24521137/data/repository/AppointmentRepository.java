@@ -9,6 +9,7 @@ import com.example.nt118_group6_24520696_24521137.data.remote.api.RetrofitClient
 import com.example.nt118_group6_24520696_24521137.data.remote.api.ReviewApi;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ApiResponse;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.BookedSlotsDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.CancelAppointmentRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.CreateAppointmentRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.CreateReviewRequest;
@@ -24,6 +25,10 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class AppointmentRepository {
+
+    public static final String SLOT_FULLY_BOOKED_CODE = "SLOT_FULLY_BOOKED";
+    public static final String SLOT_FULLY_BOOKED_MESSAGE =
+            "This time slot is fully booked. Please select another time.";
 
     public interface AppointmentCallback<T> {
         void onResult(Resource<T> result);
@@ -85,6 +90,10 @@ public class AppointmentRepository {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                     callback.onResult(Resource.success(response.body().getData()));
                 } else {
+                    if (response.code() == 409) {
+                        callback.onResult(Resource.error(SLOT_FULLY_BOOKED_MESSAGE, SLOT_FULLY_BOOKED_CODE));
+                        return;
+                    }
                     String msg = extractError(response.errorBody(), "Không thể đặt lịch hẹn");
                     callback.onResult(Resource.error(msg, null));
                 }
@@ -92,6 +101,25 @@ public class AppointmentRepository {
 
             @Override
             public void onFailure(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Throwable t) {
+                callback.onResult(Resource.error(t.getMessage() != null ? t.getMessage() : "Lỗi kết nối máy chủ", null));
+            }
+        });
+    }
+
+    public void getBookedSlots(String clinicId, String date, AppointmentCallback<BookedSlotsDto> callback) {
+        appointmentApi.getBookedSlots(getAuthHeader(), clinicId, date).enqueue(new Callback<ApiResponse<BookedSlotsDto>>() {
+            @Override
+            public void onResponse(@NonNull Call<ApiResponse<BookedSlotsDto>> call, @NonNull Response<ApiResponse<BookedSlotsDto>> response) {
+                if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    callback.onResult(Resource.success(response.body().getData()));
+                } else {
+                    String msg = extractError(response.errorBody(), "Unable to load booked slots");
+                    callback.onResult(Resource.error(msg, null));
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<ApiResponse<BookedSlotsDto>> call, @NonNull Throwable t) {
                 callback.onResult(Resource.error(t.getMessage() != null ? t.getMessage() : "Lỗi kết nối máy chủ", null));
             }
         });

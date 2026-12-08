@@ -27,7 +27,14 @@ public class ExaminationAdapter extends RecyclerView.Adapter<ExaminationAdapter.
         this.attachmentActions = attachmentActions;
     }
 
+    private String testNotes;
+
     public void submit(List<HealthModels.Examination> items) {
+        submit(items, null);
+    }
+
+    public void submit(List<HealthModels.Examination> items, String testNotes) {
+        this.testNotes = testNotes;
         examinations.clear();
         if (items != null) examinations.addAll(items);
         notifyDataSetChanged();
@@ -45,9 +52,10 @@ public class ExaminationAdapter extends RecyclerView.Adapter<ExaminationAdapter.
     public void onBindViewHolder(@NonNull ExaminationViewHolder holder, int position) {
         HealthModels.Examination examination = examinations.get(position);
         holder.date.setText(HealthDateHelper.format(examination.testDate));
-        String condition = TextUtils.isEmpty(examination.resultSummary)
-                ? examination.testName : examination.resultSummary;
-        holder.condition.setText(TextUtils.isEmpty(condition) ? "-" : condition);
+        // TEST SUMMARY (record-level test_notes) with the specified fallback.
+        holder.condition.setText(TextUtils.isEmpty(testNotes)
+                ? holder.itemView.getContext().getString(R.string.health_no_test_notes)
+                : testNotes);
 
         AttachmentAdapter adapter = new AttachmentAdapter(attachmentActions);
         adapter.submit(examination.attachments);

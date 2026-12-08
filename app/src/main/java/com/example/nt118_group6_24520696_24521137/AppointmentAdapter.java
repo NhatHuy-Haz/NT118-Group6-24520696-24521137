@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
 import com.google.android.material.button.MaterialButton;
 
@@ -102,7 +103,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
             String avatarUrl = appt.getClinicAvatarUrl();
             if (avatarUrl != null && !avatarUrl.trim().isEmpty()) {
                 Glide.with(context)
-                        .load(avatarUrl)
+                        .load(ImageUtils.fullUrl(avatarUrl))
                         .centerCrop()
                         .placeholder(R.drawable.bg_track_schedule)
                         .into(imgClinicThumb);

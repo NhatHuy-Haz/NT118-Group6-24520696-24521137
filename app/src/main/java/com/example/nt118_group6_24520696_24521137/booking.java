@@ -55,6 +55,8 @@ public class booking extends Fragment {
 
     private List<OpeningHourDto> openingHours = new ArrayList<>();
     private final List<ClinicServiceDto> topServices = new ArrayList<>();
+    // Các giờ (0-23) đã kín lịch trong ngày đang chọn
+    private final List<Integer> fullHours = new ArrayList<>();
 
     private PetRepository petRepository;
     private ClinicRepository clinicRepository;
@@ -318,6 +320,9 @@ public class booking extends Fragment {
             return;
         }
 
+        // Nếu đã có ngày (màn Reschedule prefill), tải ngay các khung giờ đã kín
+        refreshBookedSlots();
+
         // Tải giờ mở cửa phòng khám
         clinicRepository.getClinic(clinicId, res -> {
             if (res != null && res.isSuccess() && res.getData() != null) {
@@ -357,6 +362,32 @@ public class booking extends Fragment {
                 // Chỉ highlight nếu có selectedServiceId sẵn (Rebook/Reschedule)
                 // Không tự gán selectedServiceId khi MODE_NEW
                 highlightServiceSelection();
+            }
+        });
+    }
+
+    /**
+     * Tải các khung giờ đã kín lịch của phòng khám trong ngày đang chọn.
+     * Chỉ áp dụng kết quả nếu ngày hiện tại vẫn trùng với ngày đã gửi request.
+     */
+    private void refreshBookedSlots() {
+        if (clinicId == null || clinicId.isEmpty()
+                || selectedDateStandard == null || selectedDateStandard.isEmpty()) {
+            return;
+        }
+
+        final String requestedDate = selectedDateStandard;
+        fullHours.clear();
+
+        appointmentRepository.getBookedSlots(clinicId, requestedDate, res -> {
+            if (!isAdded()) return;
+            if (!requestedDate.equals(selectedDateStandard)) return; // Ngày đã đổi, bỏ qua kết quả cũ
+            if (res != null && res.isSuccess() && res.getData() != null) {
+                fullHours.clear();
+                List<Integer> hours = res.getData().getFullHours();
+                if (hours != null) {
+                    fullHours.addAll(hours);
+                }
             }
         });
     }
@@ -401,6 +432,7 @@ public class booking extends Fragment {
                     selectedDateStandard = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
                     formatAndDisplayDate(selectedDateStandard);
                     updateReceptionHoursNote();
+                    refreshBookedSlots();
                 },
                 calendar.get(Calendar.YEAR),
                 calendar.get(Calendar.MONTH),
@@ -625,6 +657,12 @@ public class booking extends Fragment {
                             Navigation.findNavController(requireView()).navigateUp();
                         }
                     } else {
+                        if (res != null && AppointmentRepository.SLOT_FULLY_BOOKED_CODE.equals(res.getErrorCode())) {
+                            Toast.makeText(requireContext(),
+                                    AppointmentRepository.SLOT_FULLY_BOOKED_MESSAGE,
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
                         String msg = res != null && res.getMessage() != null ? res.getMessage() : "Failed to book appointment";
                         Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show();
                     }
@@ -692,6 +730,15 @@ public class booking extends Fragment {
                         }
                     }
                 }
+            }
+
+            // Khung giờ đã kín lịch (theo sức chứa của phòng khám)
+            int selectedHour = parseMinutes(selectedTimeStandard) / 60;
+            if (fullHours.contains(selectedHour)) {
+                Toast.makeText(requireContext(),
+                        AppointmentRepository.SLOT_FULLY_BOOKED_MESSAGE,
+                        Toast.LENGTH_SHORT).show();
+                return false;
             }
         } catch (Exception e) {
             Toast.makeText(requireContext(), "Invalid date or time selected.", Toast.LENGTH_SHORT).show();

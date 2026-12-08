@@ -16,6 +16,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
 import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicDetailDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicServiceDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.OpeningHourDto;
@@ -167,7 +168,7 @@ public class clinic_detail extends Fragment {
 
         if (imgClinicPhoto != null && detail.getAvatarUrl() != null && !detail.getAvatarUrl().isEmpty()) {
             Glide.with(this)
-                    .load(detail.getAvatarUrl().trim())
+                    .load(ImageUtils.fullUrl(detail.getAvatarUrl().trim()))
                     .centerCrop()
                     .into(imgClinicPhoto);
         }

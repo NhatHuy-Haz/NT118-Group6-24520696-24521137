@@ -20,12 +20,36 @@ const reviewRoutes = require('./src/routes/reviewRoutes');
 const homeRoutes = require('./src/routes/homeRoutes');
 const healthRoutes = require('./src/routes/healthRoutes');
 const healthAliasRoutes = require('./src/routes/healthAliasRoutes');
+const clinicAdminRoutes = require('./src/routes/clinicAdminRoutes');
 const { errorHandler, notFound } = require('./src/middlewares/errorHandler');
 
 const app = express();
 app.set('trust proxy', 1);
-app.use(helmet());
-app.use(cors());
+// Cho phép inline script của trang web admin (startbootstrap demo) chạy được.
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      ...(helmet.contentSecurityPolicy && helmet.contentSecurityPolicy.directives) || {},
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdnjs.cloudflare.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      mediaSrc: ["'self'", 'blob:', 'mediastream:'],
+      connectSrc: ["'self'", 'https:', 'blob:'],
+      workerSrc: ["'self'", 'blob:'],
+    },
+  },
+}));
+app.use(cors({
+  origin(origin, callback) {
+    // Allow requests with no Origin (curl/server-to-server) and file:// pages (Origin: "null")
+    if (!origin || origin === 'null') return callback(null, true);
+    // Allow localhost / 127.0.0.1 on any port (web admin dev)
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return callback(null, true);
+    // Allow other origins (mobile/web clients) in this project
+    return callback(null, true);
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
 
 // Stripe webhook cần raw body để xác thực chữ ký, phải đứng trước express.json().
 app.use('/v1/payments/stripe/webhook', express.raw({ type: 'application/json' }));
@@ -35,6 +59,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Static phải đứng TRƯỚC notFound
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+app.use('/admin', express.static(path.join(__dirname, '..', 'web_admin', 'startbootstrap-sb-admin-2-gh-pages')));
 
 app.get('/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
 
@@ -42,6 +67,7 @@ const v1 = express.Router();
 v1.use('/auth', authRoutes);
 v1.use('/payments', paymentRoutes); // Đưa lên trên cùng trước các router có requireAuth toàn cục
 v1.use('/users', userRoutes);
+v1.use('/clinic-admin', clinicAdminRoutes);
 v1.use('/health', healthRoutes);
 v1.use(clinicRoutes);
 v1.use(reviewRoutes);
