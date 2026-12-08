@@ -14,18 +14,27 @@ const loginPassword = z
 const code = z.string().regex(/^\d{6}$/, 'OTP code must be 6 digits');
 
 module.exports = {
-register: z.object({
-  full_name: z.string().trim().min(1, 'Please enter your name').max(100),
-  email,
-  password,
-  phone_number: z
-    .string()
-    .trim()
-    .regex(/^\+?\d{8,15}$/, 'Invalid phone number')
-    .optional(),
-  gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
-  date_of_birth: z.string().optional(),
-}),
+  register: z.object({
+    full_name: z.string().trim().min(1, 'Please enter your name').max(100),
+    email,
+    password,
+    phone_number: z
+      .string()
+      .trim()
+      .regex(/^\+?\d{8,15}$/, 'Invalid phone number')
+      .optional(),
+    gender: z.enum(['MALE', 'FEMALE', 'OTHER']).optional(),
+    date_of_birth: z.string().optional(),
+  }),
+  clinicRegister: z.object({
+    clinicName: z.string().trim().min(1, 'Please enter the clinic name').max(255),
+    email,
+    password,
+  }),
+  clinicLogin: z.object({
+    email,
+    password: loginPassword,
+  }),
   otpSend: z.object({ email }),
   otpVerify: z.object({ email, code }),
   login: z.object({ email, password: loginPassword }),

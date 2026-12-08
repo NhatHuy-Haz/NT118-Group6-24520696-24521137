@@ -349,7 +349,7 @@ exports.listClinicServices = async (req, res) => {
       cs.updated_at
     FROM clinic_services cs
     LEFT JOIN service_categories sc ON cs.category_id = sc.id
-    WHERE cs.clinic_id = $1
+    WHERE cs.clinic_id = $1 AND cs.status = 'Active'
     ORDER BY cs.category_id ASC, cs.price ASC
   `;
 

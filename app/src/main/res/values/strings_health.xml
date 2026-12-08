@@ -28,6 +28,8 @@
     <string name="health_examinations">Examinations</string>
     <string name="health_no_examinations">No examination records yet</string>
     <string name="health_diagnosis_condition">DIAGNOSIS / CONDITION</string>
+    <string name="health_test_summary">TEST SUMMARY</string>
+    <string name="health_no_test_notes">No test notes provided</string>
     <string name="health_test_result">TEST RESULT</string>
     <string name="health_diagnosis_summary">Diagnosis Summary</string>
     <string name="health_no_diagnosis">No diagnosis available</string>

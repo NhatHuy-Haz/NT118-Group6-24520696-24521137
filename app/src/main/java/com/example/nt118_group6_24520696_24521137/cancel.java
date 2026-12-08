@@ -17,6 +17,7 @@ import androidx.annotation.Nullable;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.CancelAppointmentRequest;
 import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
@@ -153,7 +154,7 @@ public class cancel extends BottomSheetDialogFragment {
 
         if (imgClinicThumb != null && clinicAvatarUrl != null && !clinicAvatarUrl.trim().isEmpty()) {
             Glide.with(this)
-                    .load(clinicAvatarUrl)
+                    .load(ImageUtils.fullUrl(clinicAvatarUrl))
                     .centerCrop()
                     .placeholder(R.drawable.bg_track_schedule)
                     .into(imgClinicThumb);

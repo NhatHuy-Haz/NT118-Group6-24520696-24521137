@@ -21,6 +21,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
 import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.ClinicRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.Resource;
@@ -29,6 +30,7 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.mapbox.geojson.LineString;
 import com.mapbox.geojson.Point;
 import com.mapbox.maps.CameraOptions;
+import com.mapbox.maps.EdgeInsets;
 import com.mapbox.maps.MapView;
 import com.mapbox.maps.Style;
 import com.mapbox.maps.plugin.animation.CameraAnimationsUtils;
@@ -90,6 +92,7 @@ public class ClinicMapFragment extends Fragment {
     private double targetLat = Double.NaN;
     private double targetLng = Double.NaN;
     private boolean autoDirections = false;
+    private String searchQuery = null;
 
     // Vá»‹ trÃ­ ngÆ°á»i dÃ¹ng hiá»‡n táº¡i
     private double userLat = HCM_LAT;
@@ -116,6 +119,7 @@ public class ClinicMapFragment extends Fragment {
                 targetLng = getArguments().getDouble("targetLng", Double.NaN);
             }
             autoDirections = getArguments().getBoolean("autoDirections", false);
+            searchQuery = getArguments().getString("search_query");
         }
 
         // ÄÄƒng kÃ½ launcher xin quyá»n vá»‹ trÃ­
@@ -205,10 +209,28 @@ public class ClinicMapFragment extends Fragment {
     // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     private void fetchAndPlaceClinics() {
+        Bundle args = getArguments();
+
+        // Ưu tiên danh sách đã tìm kiếm/lọc từ màn hình danh sách
+        if (args != null && args.containsKey("clinic_list")) {
+            List<ClinicDto> passedClinics = new ArrayList<>();
+            Object raw = args.getSerializable("clinic_list");
+            if (raw instanceof List) {
+                for (Object item : (List<?>) raw) {
+                    if (item instanceof ClinicDto) {
+                        passedClinics.add((ClinicDto) item);
+                    }
+                }
+            }
+            placeClinicMarkers(passedClinics);
+            return;
+        }
+
+        // Mở trực tiếp Map (vd: từ clinic_detail) -> gọi API
         Double lat = hasUserLocation ? userLat : null;
         Double lng = hasUserLocation ? userLng : null;
 
-        clinicRepository.listClinics(null, null, lat, lng, null, result -> {
+        clinicRepository.listClinics(searchQuery, null, lat, lng, null, result -> {
             if (!isAdded()) return;
             if (result.getStatus() == Resource.Status.SUCCESS && result.getData() != null) {
                 placeClinicMarkers(result.getData());
@@ -223,20 +245,32 @@ public class ClinicMapFragment extends Fragment {
         pointAnnotationManager.deleteAll();
         annotationClinicMap.clear();
 
+        if (clinics == null || clinics.isEmpty()) {
+            Toast.makeText(requireContext(), "No clinics to display on the map", Toast.LENGTH_SHORT).show();
+            if (!hasUserLocation) {
+                flyTo(HCM_LAT, HCM_LNG, DEFAULT_ZOOM);
+            }
+            return;
+        }
+
+        List<Point> markerPoints = new ArrayList<>();
+
         // Láº¥y bitmap icon marker tá»« vector drawable ic_map_pin
         android.graphics.Bitmap markerBitmap = vectorToBitmap(R.drawable.ic_map_pin, 56, 56);
 
         for (ClinicDto clinic : clinics) {
             if (clinic.getLatitude() == null || clinic.getLongitude() == null) continue;
 
+            Point point = Point.fromLngLat(clinic.getLongitude(), clinic.getLatitude());
             PointAnnotationOptions opts = new PointAnnotationOptions()
-                    .withPoint(Point.fromLngLat(clinic.getLongitude(), clinic.getLatitude()))
+                    .withPoint(point)
                     .withTextField(clinic.getName());
 
             if (markerBitmap != null) {
                 opts.withIconImage(markerBitmap);
             }
 
+            markerPoints.add(point);
             PointAnnotation annotation = pointAnnotationManager.create(opts);
             annotationClinicMap.put(annotation.getId(), clinic);
         }
@@ -261,8 +295,47 @@ public class ClinicMapFragment extends Fragment {
             }
         } else if (!Double.isNaN(targetLat) && !Double.isNaN(targetLng)) {
             flyTo(targetLat, targetLng, 15.0);
-        } else if (!hasUserLocation && !clinics.isEmpty()) {
-            flyTo(HCM_LAT, HCM_LNG, DEFAULT_ZOOM);
+        } else {
+            fitMarkersInView(markerPoints);
+        }
+    }
+
+    /**
+     * Căn camera vừa khít tất cả marker đang hiển thị.
+     * Mapbox tương đương LatLngBounds + animateCamera của Google Maps.
+     */
+    private void fitMarkersInView(List<Point> points) {
+        if (mapView == null || points == null || points.isEmpty()) {
+            if (!hasUserLocation) {
+                flyTo(HCM_LAT, HCM_LNG, DEFAULT_ZOOM);
+            }
+            return;
+        }
+
+        // Chỉ có 1 marker thì zoom cố định, tránh cameraForCoordinates zoom quá sát
+        if (points.size() == 1) {
+            Point only = points.get(0);
+            flyTo(only.latitude(), only.longitude(), 15.0);
+            return;
+        }
+
+        try {
+            EdgeInsets padding = new EdgeInsets(140.0, 80.0, 140.0, 80.0);
+            CameraOptions camera = mapView.getMapboxMap()
+                    .cameraForCoordinates(points, padding, null, null);
+
+            if (camera != null) {
+                MapAnimationOptions animOptions = new MapAnimationOptions.Builder()
+                        .duration(800L)
+                        .build();
+                CameraAnimationsUtils.easeTo(mapView.getMapboxMap(), camera, animOptions);
+            } else if (!hasUserLocation) {
+                flyTo(HCM_LAT, HCM_LNG, DEFAULT_ZOOM);
+            }
+        } catch (Exception ignored) {
+            if (!hasUserLocation) {
+                flyTo(HCM_LAT, HCM_LNG, DEFAULT_ZOOM);
+            }
         }
     }
 
@@ -287,7 +360,7 @@ public class ClinicMapFragment extends Fragment {
         // Load áº£nh thumbnail báº±ng Glide
         if (clinic.getAvatarUrl() != null && !clinic.getAvatarUrl().isEmpty()) {
             Glide.with(this)
-                    .load(clinic.getAvatarUrl())
+                    .load(ImageUtils.fullUrl(clinic.getAvatarUrl()))
                     .placeholder(R.drawable.bg_avatar_initials)
                     .error(R.drawable.bg_avatar_initials)
                     .centerCrop()

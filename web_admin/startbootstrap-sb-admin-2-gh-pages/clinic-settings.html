@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Pettie Admin Clinic Settings">
+    <meta name="author" content="Pettie Team">
+
+    <title>Pettie Admin - Clinic Settings</title>
+
+    <!-- Custom fonts for this template-->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template-->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+
+    <style>
+        .settings-image-preview {
+            width: 100%;
+            max-width: 220px;
+            height: 120px;
+            object-fit: contain;
+            padding: 6px;
+            border-radius: 0.5rem;
+            border: 1px solid #e3e6f0;
+            background-color: #f8f9fc;
+        }
+
+        /* Card title (matches index.html) */
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #2e3744;
+        }
+
+        /* Sub-section title, e.g. Change Password */
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: #2e3744;
+        }
+
+        /* Main field labels */
+        .settings-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #5a5c69;
+        }
+
+        /* Sub-labels and helper text */
+        .settings-sublabel {
+            font-size: 0.8125rem;
+            color: #858796;
+        }
+
+        /* Input and file-label text */
+        #clinicInfoForm .form-control,
+        #scheduleForm .form-control,
+        #clinicInfoForm .custom-file-label {
+            font-size: 0.875rem;
+        }
+
+        /* Submit buttons */
+        .settings-submit {
+            font-size: 0.875rem;
+        }
+
+        /* Working day toggles */
+        .working-day-toggle .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.8125rem;
+            padding: 0.35rem 0.75rem;
+        }
+
+        .working-day-toggle .btn input[type="checkbox"] {
+            margin: 0;
+            vertical-align: middle;
+        }
+
+        .working-day-toggle .btn:not(.active) {
+            color: #858796;
+        }
+    </style>
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center py-3" href="index.html">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="sidebar-brand-text mx-2">PETTIE ADMIN</div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link" href="index.html">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Appointments -->
+            <li class="nav-item">
+                <a class="nav-link" href="appointments.html">
+                    <i class="fas fa-fw fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Service Management -->
+            <li class="nav-item">
+                <a class="nav-link" href="services.html">
+                    <i class="fas fa-fw fa-concierge-bell"></i>
+                    <span>Service Management</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Medical Records -->
+            <li class="nav-item">
+                <a class="nav-link" href="medical-records.html">
+                    <i class="fas fa-fw fa-notes-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Clinic Settings (active) -->
+            <li class="nav-item active">
+                <a class="nav-link" href="clinic-settings.html">
+                    <i class="fas fa-fw fa-cog"></i>
+                    <span>Clinic Settings</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-800 font-weight-bold small" id="topbarClinicName">Clinic Admin</span>
+                                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Page Heading -->
+                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h3 mb-0 text-gray-800">Clinic Settings</h1>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Card: Clinic Information -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title mb-2">Clinic Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="clinicInfoForm" novalidate>
+                                        <div class="form-group">
+                                            <label class="settings-label" for="clinicName">Clinic Name</label>
+                                            <input type="text" class="form-control" id="clinicName"
+                                                placeholder="Paws &amp; Claws Animal Hospital" value="Paws &amp; Claws Animal Hospital">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="settings-label" for="clinicPhone">Phone Number</label>
+                                            <input type="tel" class="form-control" id="clinicPhone"
+                                                placeholder="0901 234 567" value="0901 234 567">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="settings-label" for="clinicAddress">Address</label>
+                                            <input type="text" class="form-control" id="clinicAddress"
+                                                placeholder="123 Nguyen Trai, District 1, Ho Chi Minh City"
+                                                value="123 Nguyen Trai, District 1, Ho Chi Minh City">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="settings-label" for="clinicImageFile">Clinic Image</label>
+                                            <div class="custom-file mb-2">
+                                                <input type="file" class="custom-file-input" id="clinicImageFile" accept="image/*">
+                                                <label class="custom-file-label" for="clinicImageFile">Choose image...</label>
+                                            </div>
+                                            <img id="clinicImagePreview" class="settings-image-preview"
+                                                src="img/pettie-logo.png" alt="Clinic image preview">
+                                        </div>
+
+                                        <hr class="my-4">
+
+                                        <h6 class="m-0 font-weight-bold section-title mb-3">Change Password</h6>
+                                        <div class="form-group">
+                                            <label class="settings-label" for="currentPassword">Current Password</label>
+                                            <input type="password" class="form-control" id="currentPassword">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="settings-label" for="newPassword">New Password</label>
+                                            <input type="password" class="form-control" id="newPassword">
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="settings-label" for="confirmNewPassword">Confirm New Password</label>
+                                            <input type="password" class="form-control" id="confirmNewPassword">
+                                        </div>
+
+                                        <div id="clinicInfoFeedback" class="alert d-none py-2 px-3 mb-3" role="alert"></div>
+                                        <button type="submit" class="btn btn-primary settings-submit">Save Changes</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card: Schedule & Slot Capacity -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card shadow">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title mb-2">Schedule &amp; Slot Capacity</h6>
+                                </div>
+                                <div class="card-body">
+                                    <form id="scheduleForm" novalidate>
+                                        <div class="form-group">
+                                            <label class="settings-label d-block">Operating Hours</label>
+                                            <div class="form-row">
+                                                <div class="col-6">
+                                                    <label class="settings-sublabel" for="openTime">Open Time</label>
+                                                    <input type="time" class="form-control" id="openTime" value="08:00">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="settings-sublabel" for="closeTime">Close Time</label>
+                                                    <input type="time" class="form-control" id="closeTime" value="18:00">
+                                                </div>
+                                            </div>
+                                            <div class="form-row mt-2">
+                                                <div class="col-6">
+                                                    <label class="settings-sublabel" for="breakStartInput">Break Start (Optional)</label>
+                                                    <input type="time" class="form-control" id="breakStartInput">
+                                                </div>
+                                                <div class="col-6">
+                                                    <label class="settings-sublabel" for="breakEndInput">Break End (Optional)</label>
+                                                    <input type="time" class="form-control" id="breakEndInput">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="settings-label d-block">Working Days</label>
+                                            <div class="d-flex flex-wrap working-day-toggle" data-toggle="buttons">
+                                                <label class="btn btn-outline-primary mr-1 mb-1 active">
+                                                    <input type="checkbox" checked autocomplete="off" data-day="1"> Mon
+                                                </label>
+                                                <label class="btn btn-outline-primary mr-1 mb-1 active">
+                                                    <input type="checkbox" checked autocomplete="off" data-day="2"> Tue
+                                                </label>
+                                                <label class="btn btn-outline-primary mr-1 mb-1 active">
+                                                    <input type="checkbox" checked autocomplete="off" data-day="3"> Wed
+                                                </label>
+                                                <label class="btn btn-outline-primary mr-1 mb-1 active">
+                                                    <input type="checkbox" checked autocomplete="off" data-day="4"> Thu
+                                                </label>
+                                                <label class="btn btn-outline-primary mr-1 mb-1 active">
+                                                    <input type="checkbox" checked autocomplete="off" data-day="5"> Fri
+                                                </label>
+                                                <label class="btn btn-outline-primary mr-1 mb-1">
+                                                    <input type="checkbox" autocomplete="off" data-day="6"> Sat
+                                                </label>
+                                                <label class="btn btn-outline-primary mb-1">
+                                                    <input type="checkbox" autocomplete="off" data-day="0"> Sun
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="settings-label" for="maxAppointmentsPerHour">Max Appointments per Hour</label>
+                                            <input type="number" class="form-control" id="maxAppointmentsPerHour"
+                                                min="1" max="20" value="4">
+                                        </div>
+
+                                        <div id="scheduleFeedback" class="alert d-none py-2 px-3 mb-3" role="alert"></div>
+                                        <button type="submit" class="btn btn-primary settings-submit">Update Schedule</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Pettie Pet Care App 2026</span>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="login.html">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="js/sb-admin-2.min.js"></script>
+    <script src="js/admin-auth.js"></script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var fileInput = document.getElementById('clinicImageFile');
+            var preview = document.getElementById('clinicImagePreview');
+            var infoForm = document.getElementById('clinicInfoForm');
+            var scheduleForm = document.getElementById('scheduleForm');
+            var infoFeedback = document.getElementById('clinicInfoFeedback');
+            var scheduleFeedback = document.getElementById('scheduleFeedback');
+
+            function showFeedback(el, type, message) {
+                if (!el) { window.alert(message); return; }
+                el.className = 'alert py-2 px-3 mb-3 alert-' + type;
+                el.textContent = message;
+                el.classList.remove('d-none');
+            }
+            function hideFeedback(el) {
+                if (!el) return;
+                el.className = 'alert d-none py-2 px-3 mb-3';
+                el.textContent = '';
+            }
+
+            function backendOrigin() {
+                var base = (window.PettieAdminApi && window.PettieAdminApi.API_BASE) || 'http://localhost:3000/v1';
+                return String(base).replace(/\/v1\/?$/, '');
+            }
+            function fileHref(fileUrl) {
+                if (!fileUrl) return '';
+                var u = String(fileUrl);
+                if (/^https?:\/\//i.test(u)) return u;
+                return backendOrigin() + (u.charAt(0) === '/' ? u : '/' + u);
+            }
+
+            function getDayCheckboxes() {
+                return Array.prototype.slice.call(document.querySelectorAll('.working-day-toggle input[type="checkbox"][data-day]'));
+            }
+
+            function setDayCheckbox(day, checked) {
+                var cb = document.querySelector('.working-day-toggle input[type="checkbox"][data-day="' + day + '"]');
+                if (!cb) return;
+                cb.checked = !!checked;
+                var label = cb.closest('label');
+                if (label) {
+                    label.classList.toggle('active', !!checked);
+                }
+            }
+
+            function getCheckedDays() {
+                var days = [];
+                getDayCheckboxes().forEach(function (cb) {
+                    if (cb.checked) days.push(Number(cb.getAttribute('data-day')));
+                });
+                return days;
+            }
+
+            // Image preview
+            if (fileInput) {
+                fileInput.addEventListener('change', function () {
+                    var file = fileInput.files && fileInput.files[0];
+                    var label = fileInput.nextElementSibling;
+                    if (label) label.textContent = file ? file.name : 'Choose image...';
+                    if (!file) return;
+                    var reader = new FileReader();
+                    reader.onload = function (e) { if (preview) preview.src = e.target.result; };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            async function loadClinic() {
+                try {
+                    var res = await window.PettieAdminApi.apiFetch('/clinic-admin/clinic');
+                    var c = (res && res.data) || null;
+                    if (!c) return;
+
+                    var nameEl = document.getElementById('clinicName');
+                    var phoneEl = document.getElementById('clinicPhone');
+                    var addrEl = document.getElementById('clinicAddress');
+                    if (nameEl) nameEl.value = c.name || '';
+                    if (phoneEl) phoneEl.value = c.phone_number || c.phoneNumber || '';
+                    if (addrEl) addrEl.value = c.address || '';
+
+                    var avatar = c.avatar_url || c.avatarUrl || '';
+                    if (preview && avatar) preview.src = fileHref(avatar);
+
+                    var maxEl = document.getElementById('maxAppointmentsPerHour');
+                    if (maxEl) maxEl.value = (c.max_slots_per_hour || c.maxSlotsPerHour || 4);
+
+                    var hours = c.opening_hours || c.openingHours || [];
+                    // default: all closed until loaded
+                    for (var d = 0; d <= 6; d++) setDayCheckbox(String(d), false);
+
+                    var firstOpen = null;
+                    hours.forEach(function (h) {
+                        var day = String(h.day_of_week !== undefined ? h.day_of_week : h.dayOfWeek);
+                        var isClosed = !!(h.is_closed !== undefined ? h.is_closed : h.isClosed);
+                        setDayCheckbox(day, !isClosed);
+                        if (!isClosed && !firstOpen) firstOpen = h;
+                    });
+
+                    var openTimeEl = document.getElementById('openTime');
+                    var closeTimeEl = document.getElementById('closeTime');
+                    var breakStartEl = document.getElementById('breakStartInput');
+                    var breakEndEl = document.getElementById('breakEndInput');
+
+                    function applyHourRow(h) {
+                        if (!h) return;
+                        if (openTimeEl && (h.open_time || h.openTime)) openTimeEl.value = String(h.open_time || h.openTime).slice(0, 5);
+                        if (closeTimeEl && (h.close_time || h.closeTime)) closeTimeEl.value = String(h.close_time || h.closeTime).slice(0, 5);
+                        var bs = h.break_start || h.breakStart || '';
+                        var be = h.break_end || h.breakEnd || '';
+                        if (breakStartEl) breakStartEl.value = bs ? String(bs).slice(0, 5) : '';
+                        if (breakEndEl) breakEndEl.value = be ? String(be).slice(0, 5) : '';
+                    }
+
+                    if (firstOpen) {
+                        applyHourRow(firstOpen);
+                    } else if (hours.length) {
+                        // all closed; still show first row's times
+                        applyHourRow(hours[0]);
+                    } else {
+                        if (breakStartEl) breakStartEl.value = '';
+                        if (breakEndEl) breakEndEl.value = '';
+                    }
+                } catch (err) {
+                    console.error('[CLINIC-SETTINGS] Failed to load clinic:', err);
+                    showFeedback(infoFeedback, 'danger', (err && err.message) || 'Failed to load clinic settings.');
+                }
+            }
+
+            // Save clinic info + optional avatar + optional password change
+            if (infoForm) {
+                infoForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    hideFeedback(infoFeedback);
+
+                    var name = (document.getElementById('clinicName').value || '').trim();
+                    var phone = (document.getElementById('clinicPhone').value || '').trim();
+                    var address = (document.getElementById('clinicAddress').value || '').trim();
+                    var currentPassword = document.getElementById('currentPassword').value || '';
+                    var newPassword = document.getElementById('newPassword').value || '';
+                    var confirmNewPassword = document.getElementById('confirmNewPassword').value || '';
+                    var wantsPasswordChange = !!(currentPassword || newPassword || confirmNewPassword);
+
+                    if (!name) { showFeedback(infoFeedback, 'danger', 'Clinic name is required.'); return; }
+                    if (!address) { showFeedback(infoFeedback, 'danger', 'Address is required.'); return; }
+
+                    if (wantsPasswordChange) {
+                        if (!currentPassword || !newPassword || !confirmNewPassword) {
+                            showFeedback(infoFeedback, 'danger', 'Please fill in current password, new password, and confirm new password.');
+                            return;
+                        }
+                        if (newPassword.length < 8) {
+                            showFeedback(infoFeedback, 'danger', 'New password must be at least 8 characters.');
+                            return;
+                        }
+                        if (newPassword !== confirmNewPassword) {
+                            showFeedback(infoFeedback, 'danger', 'New Password and Confirm New Password do not match.');
+                            return;
+                        }
+                    }
+
+                    var submitBtn = infoForm.querySelector('button[type="submit"]');
+                    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
+
+                    try {
+                        // 1) Update clinic basic info
+                        await window.PettieAdminApi.apiFetch('/clinic-admin/clinic', {
+                            method: 'PATCH',
+                            body: { name: name, phone_number: phone, address: address }
+                        });
+
+                        // 2) Upload avatar if selected
+                        var avatarFile = fileInput && fileInput.files && fileInput.files[0];
+                        if (avatarFile) {
+                            var fd = new FormData();
+                            fd.append('avatar', avatarFile);
+                            var avatarRes = await window.PettieAdminApi.apiFetch('/clinic-admin/clinic/avatar', {
+                                method: 'POST',
+                                body: fd
+                            });
+                            var avatarData = (avatarRes && avatarRes.data) || {};
+                            var newUrl = avatarData.avatar_url || avatarData.avatarUrl;
+                            if (newUrl && preview) preview.src = fileHref(newUrl);
+                            // reset file input
+                            fileInput.value = '';
+                            var label = fileInput.nextElementSibling;
+                            if (label) label.textContent = 'Choose image...';
+                        }
+
+                        // 3) Change password if requested
+                        if (wantsPasswordChange) {
+                            await window.PettieAdminApi.apiFetch('/clinic-admin/password', {
+                                method: 'PATCH',
+                                body: { current_password: currentPassword, new_password: newPassword }
+                            });
+                            document.getElementById('currentPassword').value = '';
+                            document.getElementById('newPassword').value = '';
+                            document.getElementById('confirmNewPassword').value = '';
+                        }
+
+                        showFeedback(infoFeedback, 'success', wantsPasswordChange ? 'Clinic information and password updated successfully.' : 'Clinic information saved successfully.');
+                    } catch (err) {
+                        console.error('[CLINIC-SETTINGS] Save failed:', err);
+                        showFeedback(infoFeedback, 'danger', (err && err.message) || 'Failed to save clinic settings.');
+                    } finally {
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Save Changes'; }
+                    }
+                });
+            }
+
+            // Update schedule
+            if (scheduleForm) {
+                scheduleForm.addEventListener('submit', async function (e) {
+                    e.preventDefault();
+                    hideFeedback(scheduleFeedback);
+
+                    var openTime = (document.getElementById('openTime').value || '').trim();
+                    var closeTime = (document.getElementById('closeTime').value || '').trim();
+                    var breakStart = (document.getElementById('breakStartInput').value || '').trim();
+                    var breakEnd = (document.getElementById('breakEndInput').value || '').trim();
+                    var maxSlots = parseInt(document.getElementById('maxAppointmentsPerHour').value, 10);
+
+                    if (!openTime || !closeTime) {
+                        showFeedback(scheduleFeedback, 'danger', 'Please provide both open and close time.');
+                        return;
+                    }
+                    if ((breakStart && !breakEnd) || (!breakStart && breakEnd)) {
+                        showFeedback(scheduleFeedback, 'danger', 'Please provide both break start and break end, or leave both empty.');
+                        return;
+                    }
+                    if (breakStart && breakEnd && breakStart >= breakEnd) {
+                        showFeedback(scheduleFeedback, 'danger', 'Break start must be earlier than break end.');
+                        return;
+                    }
+                    if (!Number.isFinite(maxSlots) || maxSlots < 1) {
+                        showFeedback(scheduleFeedback, 'danger', 'Max appointments per hour must be at least 1.');
+                        return;
+                    }
+
+                    var openingHours = [];
+                    for (var day = 0; day <= 6; day++) {
+                        var cb = document.querySelector('.working-day-toggle input[type="checkbox"][data-day="' + day + '"]');
+                        var isOpen = !!(cb && cb.checked);
+                        openingHours.push({
+                            day_of_week: day,
+                            open_time: openTime,
+                            close_time: closeTime,
+                            break_start: breakStart || null,
+                            break_end: breakEnd || null,
+                            is_closed: !isOpen
+                        });
+                    }
+
+                    var submitBtn = scheduleForm.querySelector('button[type="submit"]');
+                    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Updating...'; }
+
+                    try {
+                        await window.PettieAdminApi.apiFetch('/clinic-admin/clinic', {
+                            method: 'PATCH',
+                            body: {
+                                max_slots_per_hour: maxSlots,
+                                openingHours: openingHours
+                            }
+                        });
+                        showFeedback(scheduleFeedback, 'success', 'Schedule updated successfully.');
+                    } catch (err) {
+                        console.error('[CLINIC-SETTINGS] Schedule update failed:', err);
+                        showFeedback(scheduleFeedback, 'danger', (err && err.message) || 'Failed to update schedule.');
+                    } finally {
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Update Schedule'; }
+                    }
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', loadClinic);
+        })();
+    </script>
+
+</body>
+
+</html>

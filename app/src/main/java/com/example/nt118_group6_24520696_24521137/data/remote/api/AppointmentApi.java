@@ -2,6 +2,7 @@ package com.example.nt118_group6_24520696_24521137.data.remote.api;
 
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ApiResponse;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.BookedSlotsDto;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.CancelAppointmentRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.CreateAppointmentRequest;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.RescheduleAppointmentRequest;
@@ -37,6 +38,13 @@ public interface AppointmentApi {
     Call<ApiResponse<AppointmentDto>> getAppointment(
             @Header("Authorization") String token,
             @Path("appointmentId") String appointmentId
+    );
+
+    @GET("appointments/booked-slots")
+    Call<ApiResponse<BookedSlotsDto>> getBookedSlots(
+            @Header("Authorization") String token,
+            @Query("clinicId") String clinicId,
+            @Query("date") String date
     );
 
     @PATCH("appointments/{appointmentId}/reschedule")

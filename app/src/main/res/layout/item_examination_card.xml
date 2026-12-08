@@ -31,7 +31,7 @@
             android:layout_marginTop="12dp"
             android:fontFamily="@font/figtree"
             android:letterSpacing="0.05"
-            android:text="@string/health_diagnosis_condition"
+            android:text="@string/health_test_summary"
             android:textAllCaps="true"
             android:textColor="@color/txt_secondary"
             android:textFontWeight="600"
