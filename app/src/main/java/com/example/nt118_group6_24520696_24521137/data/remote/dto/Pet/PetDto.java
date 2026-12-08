@@ -10,6 +10,7 @@ public class PetDto {
     public String date_of_birth;
     public String avatar_url;
     public String last_vet_visit_date;
+    public String effective_last_vet_visit_date;
 
     @SerializedName("species_id")
     public int speciesId;

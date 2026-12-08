@@ -65,10 +65,11 @@ const cancelAppointment = z.object({
 });
 
 const listAppointmentsQuery = z.object({
-  tab: z.enum(['upcoming', 'history']).optional(),
+  date: z.iso.date().optional(),
+  tab: z.enum(['upcoming', 'history', 'timeline', 'today', 'schedule']).optional(),
   petId: z.string().regex(uuidRegex, 'Invalid pet UUID format').optional(),
   pet_id: z.string().regex(uuidRegex, 'Invalid pet UUID format').optional(),
-});
+}).refine(q => q.tab !== 'schedule' || q.date, {message: 'Schedule date is required', path: ['date']});
 
 module.exports = {
   appointmentId,

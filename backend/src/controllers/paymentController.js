@@ -131,7 +131,8 @@ async function markAppointmentPaid(appointmentId, transactionId) {
          transaction_id = COALESCE($2, transaction_id),
          updated_at = NOW()
      WHERE id = $1
-       AND payment_status IS DISTINCT FROM 'PAID'
+       AND status IN ('PENDING', 'CONFIRMED')
+       AND payment_status = 'PENDING'
      RETURNING id`,
     [appointmentId, transactionId ? String(transactionId) : null]
   );
@@ -471,8 +472,7 @@ exports.getPaymentStatus = async (req, res) => {
       const session = await getStripe().checkout.sessions.retrieve(row.transaction_id);
       if (session && session.payment_status === 'paid') {
         await markAppointmentPaid(row.id, session.payment_intent || session.id);
-        row.payment_status = 'PAID';
-        row.status = 'CONFIRMED';
+        Object.assign(row, await findUserAppointment(row.id, userId));
       }
     } catch (error) {
       console.error('[STRIPE] Status check failed:', error.message);

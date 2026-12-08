@@ -4,6 +4,10 @@ const { toAvatarUrl, removeAvatarByUrl } = require('../middlewares/petUpdateAva'
 const petColumns = `id, species_id, name, breed, gender, date_of_birth, weight_kg,
                     avatar_url, health_id, last_vet_visit_date, created_at, updated_at`;
 
+// DATE columns retain calendar precision. Re-read current records after edits/deletions.
+const { visitDate } = require('../services/petVisit');
+const effectiveVisit = `${visitDate}::text AS effective_last_vet_visit_date`;
+
 const toPetResponse = (pet) => ({
   ...pet,
   gender: pet.gender ? pet.gender.toUpperCase() : null,
@@ -35,7 +39,7 @@ exports.listSpecies = async (req, res) => {
 
 exports.listPets = async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT ${petColumns}
+    `SELECT ${petColumns}, ${effectiveVisit}
      FROM pets
      WHERE user_id = $1 AND deleted_at IS NULL
      ORDER BY created_at DESC`,
@@ -67,7 +71,7 @@ const { rows } = await pool.query(
   `INSERT INTO pets
      (user_id, species_id, name, breed, gender, date_of_birth, weight_kg, avatar_url, last_vet_visit_date)
    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-   RETURNING ${petColumns}`,
+   RETURNING ${petColumns}, ${effectiveVisit}`,
   [
     req.userId, species_id, name, breed,
     normalizedGender,                  // bỏ toLowerCase vì enum trong DB là chữ hoa
@@ -86,7 +90,7 @@ const { rows } = await pool.query(
 
 exports.getPet = async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT ${petColumns}
+    `SELECT ${petColumns}, ${effectiveVisit}
      FROM pets
      WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`,
     [req.params.petId, req.userId]
@@ -128,7 +132,7 @@ exports.updatePet = async (req, res) => {
        SET ${assignments.join(', ')}
        WHERE id = $${values.length - 1} AND user_id = $${values.length}
          AND deleted_at IS NULL
-       RETURNING ${petColumns}`,
+       RETURNING ${petColumns}, ${effectiveVisit}`,
       values
     );
     if (!rows[0]) throw new AppError(404, 'Pet not found', 'PET_NOT_FOUND');

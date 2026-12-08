@@ -19,6 +19,8 @@ import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRep
 
 public class upcoming_appointment extends Fragment implements AppointmentAdapter.OnAppointmentActionListener {
 
+    private final AppointmentTimeline clock = new AppointmentTimeline();
+    private int generation;
     private RecyclerView rvAppointments;
     private AppointmentAdapter adapter;
     private ProgressBar progressBar;
@@ -78,7 +80,6 @@ public class upcoming_appointment extends Fragment implements AppointmentAdapter
         });
 
         // Tải danh sách
-        loadUpcomingAppointments();
     }
 
     @Override
@@ -91,23 +92,33 @@ public class upcoming_appointment extends Fragment implements AppointmentAdapter
         if (progressBar != null) progressBar.setVisibility(View.VISIBLE);
         if (tvEmpty != null) tvEmpty.setVisibility(View.GONE);
 
-        appointmentRepository.listAppointments("upcoming", null, res -> {
+        int request = ++generation;
+        appointmentRepository.listAppointments("timeline", null, res -> {
+            if (getView() == null || request != generation) return;
             if (progressBar != null) progressBar.setVisibility(View.GONE);
 
             if (res != null && res.isSuccess() && res.getData() != null) {
-                if (res.getData().isEmpty()) {
-                    if (tvEmpty != null) tvEmpty.setVisibility(View.VISIBLE);
-                    adapter.setAppointments(null);
-                } else {
-                    if (tvEmpty != null) tvEmpty.setVisibility(View.GONE);
-                    adapter.setAppointments(res.getData());
-                }
+                render(res.getData());
             } else {
                 String msg = res != null && res.getMessage() != null ? res.getMessage() : "Unable to load upcoming appointments";
                 Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show();
                 if (tvEmpty != null) tvEmpty.setVisibility(View.VISIBLE);
             }
         });
+    }
+
+    private void render(java.util.List<AppointmentDto> rows) {
+        long now = System.currentTimeMillis();
+        java.util.List<AppointmentDto> visible = AppointmentTimeline.forTab(rows, now, false);
+        adapter.setAppointments(visible);
+        tvEmpty.setVisibility(visible.isEmpty() ? View.VISIBLE : View.GONE);
+        clock.at(AppointmentTimeline.nextStart(rows, now), () -> render(rows));
+    }
+
+    @Override public void onPause() {
+        generation++;
+        clock.clear();
+        super.onPause();
     }
 
     @Override

@@ -43,86 +43,6 @@ public class profile_pet_edit extends Fragment {
                 ? null
                 : getArguments().getString("pet_id");
 
-        TextView n = view.findViewById(R.id.tv_pet_name);
-        TextView s = view.findViewById(R.id.tv_pet_subtitle);
-        TextView w = view.findViewById(R.id.tv_metric_weight_value);
-        TextView age = view.findViewById(R.id.tv_metric_age_value);
-        TextView visit = view.findViewById(R.id.tv_last_visit_value);
-        TextView allergies = view.findViewById(R.id.tv_allergies_value);
-
-        ImageView a = view.findViewById(R.id.img_pet_avatar);
-
-        allergies.setText("Loading...");
-
-        if (petId != null) {
-            new PetRepository(requireContext()).get(petId, x -> {
-                if (!isAdded() || !x.isSuccess() || x.getData() == null) {
-                    if (isAdded()) {
-                        Toast.makeText(
-                                requireContext(),
-                                x.getMessage() == null
-                                        ? "Unable to load pet"
-                                        : x.getMessage(),
-                                Toast.LENGTH_LONG
-                        ).show();
-                    }
-                    return;
-                }
-
-                PetDto p = x.getData();
-
-                n.setText(p.getName());
-
-                s.setText(
-                        (p.getBreed() == null ? "" : p.getBreed() + " - ")
-                                + (p.getGender() == null ? "" : p.getGender())
-                );
-
-                w.setText(
-                        p.weight_kg == null
-                                ? "Not set"
-                                : p.weight_kg + " kg"
-                );
-
-                age.setText(DateUtils.age(p.date_of_birth));
-                visit.setText(DateUtils.display(p.last_vet_visit_date));
-
-                ImageUtils.loadAvatar(this, a, p.avatar_url);
-
-                new PetRepository(requireContext()).allergies(petId, ar -> {
-                    if (!isAdded()) return;
-
-                    if (ar.isSuccess()
-                            && ar.getData() != null
-                            && !ar.getData().isEmpty()) {
-
-                        StringBuilder b = new StringBuilder();
-
-                        for (AllergyDto allergy : ar.getData()) {
-                            if (b.length() > 0) {
-                                b.append(", ");
-                            }
-
-                            b.append(allergy.allergen);
-                        }
-
-                        allergies.setText(b.toString());
-
-                    } else {
-                        allergies.setText("None");
-
-                        if (ar.isError()) {
-                            Toast.makeText(
-                                    requireContext(),
-                                    ar.getMessage(),
-                                    Toast.LENGTH_LONG
-                            ).show();
-                        }
-                    }
-                });
-            });
-        }
-
         MaterialCardView cardBack = view.findViewById(R.id.card_back);
         MaterialButton btnEdit = view.findViewById(R.id.btn_edit);
         MaterialButton btnDeletePet = view.findViewById(R.id.btn_delete_pet);
@@ -181,5 +101,91 @@ public class profile_pet_edit extends Fragment {
         });
 
         return view;
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        View view = requireView();
+        String petId = getArguments() == null ? null : getArguments().getString("pet_id");
+        TextView n = view.findViewById(R.id.tv_pet_name);
+        TextView s = view.findViewById(R.id.tv_pet_subtitle);
+        TextView w = view.findViewById(R.id.tv_metric_weight_value);
+        TextView age = view.findViewById(R.id.tv_metric_age_value);
+        TextView visit = view.findViewById(R.id.tv_last_visit_value);
+        TextView allergies = view.findViewById(R.id.tv_allergies_value);
+
+        ImageView a = view.findViewById(R.id.img_pet_avatar);
+
+        allergies.setText("Loading...");
+
+        if (petId != null) {
+            new PetRepository(requireContext()).get(petId, x -> {
+                if (getView() != view || !x.isSuccess() || x.getData() == null) {
+                    if (getView() == view) {
+                        Toast.makeText(
+                                requireContext(),
+                                x.getMessage() == null
+                                        ? "Unable to load pet"
+                                        : x.getMessage(),
+                                Toast.LENGTH_LONG
+                        ).show();
+                    }
+                    return;
+                }
+
+                PetDto p = x.getData();
+
+                n.setText(p.getName());
+
+                s.setText(
+                        (p.getBreed() == null ? "" : p.getBreed() + " - ")
+                                + (p.getGender() == null ? "" : p.getGender())
+                );
+
+                w.setText(
+                        p.weight_kg == null
+                                ? "Not set"
+                                : p.weight_kg + " kg"
+                );
+
+                age.setText(DateUtils.age(p.date_of_birth));
+                visit.setText(DateUtils.display(p.effective_last_vet_visit_date));
+
+                ImageUtils.loadAvatar(this, a, p.avatar_url);
+
+                new PetRepository(requireContext()).allergies(petId, ar -> {
+                    if (getView() != view) return;
+
+                    if (ar.isSuccess()
+                            && ar.getData() != null
+                            && !ar.getData().isEmpty()) {
+
+                        StringBuilder b = new StringBuilder();
+
+                        for (AllergyDto allergy : ar.getData()) {
+                            if (b.length() > 0) {
+                                b.append(", ");
+                            }
+
+                            b.append(allergy.allergen);
+                        }
+
+                        allergies.setText(b.toString());
+
+                    } else {
+                        allergies.setText("None");
+
+                        if (ar.isError()) {
+                            Toast.makeText(
+                                    requireContext(),
+                                    ar.getMessage(),
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+                });
+            });
+        }
+
     }
 }

@@ -101,6 +101,7 @@ public class AppointmentDto implements Serializable {
     @SerializedName("appointmentTime")
     public String appointmentTime;
 
+    public long starts_at_ms;
     public String status;
 
     @SerializedName("total_price")

@@ -419,7 +419,7 @@
                         android:cursorVisible="false"
                         android:focusable="false"
                         android:fontFamily="@font/figtree"
-                        android:hint="DD/MM/YYYY (Leave empty for no end)"
+                        android:hint="DD/MM/YYYY"
                         android:paddingHorizontal="16dp"
                         android:paddingVertical="12dp"
                         android:textColor="@color/txt_primary"

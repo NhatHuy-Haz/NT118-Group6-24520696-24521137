@@ -25,11 +25,13 @@ public class PaymentRepository {
 
     private static volatile PaymentRepository instance;
     private final PaymentApi paymentApi;
+    private final Context context;
     private final SessionManager sessionManager;
     private final Gson gson = new Gson();
 
     public PaymentRepository(Context context) {
         this.paymentApi = RetrofitClient.getInstance().create(PaymentApi.class);
+        this.context = context.getApplicationContext();
         this.sessionManager = new SessionManager(context.getApplicationContext());
     }
 
@@ -73,6 +75,7 @@ public class PaymentRepository {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<PaymentResponseDto>> call, @NonNull Response<ApiResponse<PaymentResponseDto>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    com.example.nt118_group6_24520696_24521137.AppointmentReminders.sync(context);
                     callback.onResult(Resource.success(response.body().getData(), response.body().getMessage()));
                 } else {
                     if (response.code() == 409) {
@@ -98,6 +101,7 @@ public class PaymentRepository {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    com.example.nt118_group6_24520696_24521137.AppointmentReminders.sync(context);
                     callback.onResult(Resource.success(response.body().getData(), response.body().getMessage()));
                 } else {
                     String msg = extractError(response.errorBody(), "Không thể kiểm tra trạng thái thanh toán");

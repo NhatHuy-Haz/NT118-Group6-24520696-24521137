@@ -93,6 +93,10 @@ public class HealthFragment extends Fragment {
             Navigation.findNavController(v).navigate(R.id.action_health_to_health_qr, args);
         });
 
+    }
+
+    @Override public void onResume() {
+        super.onResume();
         loadPets();
     }
 
@@ -160,12 +164,14 @@ public class HealthFragment extends Fragment {
                 HealthModels.HealthSummary summary =
                         HealthApiClient.getHealthSummary(appContext, petId);
                 post(() -> {
+                    if (!petId.equals(selectedPetId)) return;
                     setLoading(false);
                     showRecords(summary.medicalRecords);
                     showVaccinations(summary.vaccinations);
                 });
             } catch (Exception exception) {
                 post(() -> {
+                    if (!petId.equals(selectedPetId)) return;
                     setLoading(false);
                     showRecords(new ArrayList<>());
                     showVaccinations(new ArrayList<>());

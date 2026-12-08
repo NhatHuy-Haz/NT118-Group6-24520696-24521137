@@ -37,12 +37,14 @@ public class AppointmentRepository {
     private static volatile AppointmentRepository instance;
     private final AppointmentApi appointmentApi;
     private final ReviewApi reviewApi;
+    private final Context context;
     private final SessionManager sessionManager;
     private final Gson gson = new Gson();
 
     public AppointmentRepository(Context context) {
         this.appointmentApi = RetrofitClient.getInstance().create(AppointmentApi.class);
         this.reviewApi = RetrofitClient.getInstance().create(ReviewApi.class);
+        this.context = context.getApplicationContext();
         this.sessionManager = new SessionManager(context.getApplicationContext());
     }
 
@@ -124,7 +126,11 @@ public class AppointmentRepository {
     }
 
     public void listAppointments(String tab, String petId, AppointmentCallback<List<AppointmentDto>> callback) {
-        appointmentApi.listAppointments(getAuthHeader(), tab, petId).enqueue(new Callback<ApiResponse<List<AppointmentDto>>>() {
+        listAppointments(tab, petId, null, callback);
+    }
+
+    public void listAppointments(String tab, String petId, String date, AppointmentCallback<List<AppointmentDto>> callback) {
+        appointmentApi.listAppointments(getAuthHeader(), tab, petId, date).enqueue(new Callback<ApiResponse<List<AppointmentDto>>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<List<AppointmentDto>>> call, @NonNull Response<ApiResponse<List<AppointmentDto>>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
@@ -162,10 +168,12 @@ public class AppointmentRepository {
     }
 
     public void rescheduleAppointment(String appointmentId, RescheduleAppointmentRequest request, AppointmentCallback<AppointmentDto> callback) {
+        String owner = sessionManager.getUser() == null ? null : sessionManager.getUser().getId();
         appointmentApi.rescheduleAppointment(getAuthHeader(), appointmentId, request).enqueue(new Callback<ApiResponse<AppointmentDto>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    com.example.nt118_group6_24520696_24521137.AppointmentReminders.bookingChanged(context, owner, appointmentId, response.body().getData());
                     callback.onResult(Resource.success(response.body().getData()));
                 } else {
                     String msg = extractError(response.errorBody(), "Không thể dời lịch hẹn");
@@ -181,10 +189,12 @@ public class AppointmentRepository {
     }
 
     public void cancelAppointment(String appointmentId, CancelAppointmentRequest request, AppointmentCallback<AppointmentDto> callback) {
+        String owner = sessionManager.getUser() == null ? null : sessionManager.getUser().getId();
         appointmentApi.cancelAppointment(getAuthHeader(), appointmentId, request).enqueue(new Callback<ApiResponse<AppointmentDto>>() {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
+                    com.example.nt118_group6_24520696_24521137.AppointmentReminders.bookingChanged(context, owner, appointmentId, null);
                     callback.onResult(Resource.success(response.body().getData()));
                 } else {
                     String msg = extractError(response.errorBody(), "Không thể hủy lịch hẹn");
