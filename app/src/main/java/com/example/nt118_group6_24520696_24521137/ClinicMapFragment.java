@@ -21,6 +21,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
 
 import com.bumptech.glide.Glide;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
 import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicDto;
 import com.example.nt118_group6_24520696_24521137.data.repository.ClinicRepository;
 import com.example.nt118_group6_24520696_24521137.data.repository.Resource;
@@ -359,7 +360,7 @@ public class ClinicMapFragment extends Fragment {
         // Load áº£nh thumbnail báº±ng Glide
         if (clinic.getAvatarUrl() != null && !clinic.getAvatarUrl().isEmpty()) {
             Glide.with(this)
-                    .load(clinic.getAvatarUrl())
+                    .load(ImageUtils.fullUrl(clinic.getAvatarUrl()))
                     .placeholder(R.drawable.bg_avatar_initials)
                     .error(R.drawable.bg_avatar_initials)
                     .centerCrop()

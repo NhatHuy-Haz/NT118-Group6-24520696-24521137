@@ -11,6 +11,16 @@ exports.register = async (req, res) => {
   });
 };
 exports.login = async (req, res) => ok(res, 'Login successful', await auth.login(req.body));
+
+exports.clinicRegister = async (req, res) => {
+  res.status(201).json({
+    success: true,
+    message: 'Clinic registration successful',
+    data: await auth.registerClinicAdmin(req.body),
+  });
+};
+exports.clinicLogin = async (req, res) =>
+  ok(res, 'Login successful', await auth.loginClinicAdmin(req.body));
 exports.firebase = async (req, res) => ok(res, 'Login successful', await auth.loginWithFirebase(req.body));
 exports.otpSend = async (req, res) => {
   console.log('[OTP] Send request received: purpose=password_reset');

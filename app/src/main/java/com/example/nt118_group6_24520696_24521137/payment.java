@@ -42,7 +42,7 @@ public class payment extends Fragment {
     private static final String METHOD_STRIPE = "STRIPE";
     private static final String METHOD_PAY_AT_CLINIC = "PAY_AT_CLINIC";
 
-    private static final String LABEL_STRIPE = "Credit / Debit Card (Stripe)";
+    private static final String LABEL_STRIPE = "Credit Card";
     private static final String LABEL_PAY_AT_CLINIC = "Pay at Clinic";
 
     private static final int MAX_STATUS_CHECKS = 4;

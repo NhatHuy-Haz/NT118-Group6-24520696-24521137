@@ -17,6 +17,8 @@ router.use(
 
 router.post('/register', validate(s.register), c.register);
 router.post('/login', validate(s.login), c.login);
+router.post('/clinic/register', validate(s.clinicRegister), c.clinicRegister);
+router.post('/clinic/login', validate(s.clinicLogin), c.clinicLogin);
 router.post('/firebase', validate(s.firebase), c.firebase);
 router.post('/otp/send', validate(s.otpSend), c.otpSend);
 router.post('/otp/verify', validate(s.otpVerify), c.otpVerify);

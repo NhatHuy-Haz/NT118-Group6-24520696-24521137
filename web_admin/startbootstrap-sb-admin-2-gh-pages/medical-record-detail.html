@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Pettie Admin Medical Record Detail">
+    <meta name="author" content="Pettie Team">
+
+    <title>Pettie Admin - Medical Record Detail</title>
+
+    <!-- Custom fonts for this template -->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template -->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+
+    <!-- Typography scale + record detail styles (synced with index/appointments/services/medical-records) -->
+    <style>
+        /* Typography scale (same 4 tiers as Dashboard) */
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #2e3744;
+        }
+
+        .record-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2e3744;
+        }
+
+        .text-data-strong {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .text-data-normal {
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+
+        .text-data-medium {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .text-meta {
+            font-size: 0.8125rem;
+        }
+
+        /* Back link */
+        .record-back-link {
+            font-size: 0.8125rem;
+            color: #858796;
+        }
+
+        .record-back-link:hover,
+        .record-back-link:focus {
+            color: #4e73df;
+            text-decoration: none;
+        }
+
+        /* Primary action button */
+        #editRecordBtn {
+            height: 36px;
+            padding: 0 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 50rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Attached file cards */
+        .file-card {
+            border: 1px solid #e3e6f0;
+            border-radius: 12px;
+            background-color: #f8f9fc;
+            padding: 0.75rem 1rem;
+        }
+
+        .file-card + .file-card {
+            margin-top: 0.5rem;
+        }
+
+        .file-icon {
+            font-size: 1.125rem;
+            color: #e74a3b;
+            width: 1.25rem;
+            text-align: center;
+        }
+
+        .file-icon.file-icon-image {
+            color: #4e73df;
+        }
+
+        /* Compact file action buttons */
+        .btn-file {
+            padding: 4px 12px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            border-radius: 50rem;
+            background-color: #fff;
+            color: #4e73df;
+            border: 1px solid #4e73df;
+        }
+
+        .btn-file:hover,
+        .btn-file:focus {
+            color: #224abe;
+            background-color: #eaecfb;
+            border-color: #4e73df;
+            box-shadow: none;
+        }
+
+        /* Record information rows */
+        .info-item {
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #e3e6f0;
+        }
+
+        .info-item:first-child {
+            padding-top: 0;
+        }
+
+        .info-item:last-child {
+            padding-bottom: 0;
+            border-bottom: 0;
+        }
+    </style>
+
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar (synced with index.html / appointments.html / services.html / medical-records.html) -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center py-3" href="index.html">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="sidebar-brand-text mx-2">PETTIE ADMIN</div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link" href="index.html">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Appointments -->
+            <li class="nav-item">
+                <a class="nav-link" href="appointments.html">
+                    <i class="fas fa-fw fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Service Management -->
+            <li class="nav-item">
+                <a class="nav-link" href="services.html">
+                    <i class="fas fa-fw fa-concierge-bell"></i>
+                    <span>Service Management</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Medical Records (Active) -->
+            <li class="nav-item active">
+                <a class="nav-link" href="medical-records.html">
+                    <i class="fas fa-fw fa-notes-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Clinic Settings -->
+            <li class="nav-item">
+                <a class="nav-link" href="clinic-settings.html">
+                    <i class="fas fa-fw fa-cog"></i>
+                    <span>Clinic Settings</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-800 font-weight-bold text-meta" id="topbarClinicName">Clinic Admin</span>
+                                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Back link -->
+                    <a class="record-back-link d-inline-block mb-2" href="medical-records.html">
+                        <i class="fas fa-arrow-left mr-1"></i>Back to Medical Records
+                    </a>
+
+                    <!-- Record header -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+                        <div class="d-flex align-items-center flex-wrap">
+                            <h1 class="record-title m-0" id="recordTitle">Medical Record &middot; #MR-1284</h1>
+                        </div>
+                        <a class="btn btn-primary" id="editRecordBtn" href="medical-record-edit.html?mode=new">
+                            <i class="fas fa-pen mr-1"></i>Edit Record
+                        </a>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Left column: clinical content (matches the 2 app tabs) -->
+                        <div class="col-lg-8">
+
+                            <!-- Tab 1: Diagnosis & Tests -->
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title">Diagnosis &amp; Test Results</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-4">
+                                        <div class="text-meta text-gray-600 mb-1">Diagnosis / Condition</div>
+                                        <div class="text-data-strong text-gray-800" id="detailDiagnosis">-</div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <div class="text-meta text-gray-600 mb-1">Test Summary</div>
+                                        <div class="text-data-normal text-gray-800" id="detailTestNotes">-</div>
+                                    </div>
+
+                                    <div class="text-meta text-gray-600 mb-2">Test Results</div>
+                                    <div id="detailTestResults">
+                                        <div class="text-meta text-muted">No test results attached.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 2: Medication & Final Diagnosis -->
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title">Final Diagnosis &amp; Prescription</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-4">
+                                        <div class="text-meta text-gray-600 mb-1">Clinical Conclusion</div>
+                                        <div class="text-data-normal text-gray-800" id="detailConclusion">-</div>
+                                    </div>
+
+                                    <div class="text-meta text-gray-600 mb-2">Prescription Medicine</div>
+                                    <div id="detailPrescriptions">
+                                        <div class="text-meta text-muted">No prescription file attached.</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right column: administrative information -->
+                        <div class="col-lg-4">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title">Record Information</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="info-item d-flex justify-content-between align-items-start">
+                                        <span class="text-meta text-gray-600">Record ID</span>
+                                        <span class="text-data-strong text-gray-800 text-right" id="infoRecordId">-</span>
+                                    </div>
+                                    <div class="info-item d-flex justify-content-between align-items-start">
+                                        <span class="text-meta text-gray-600">Owner</span>
+                                        <span class="text-right">
+                                            <span class="text-data-strong text-gray-800 d-block" id="infoOwnerName">-</span>
+                                            <a class="text-meta text-gray-600" id="infoOwnerEmail" href="#">-</a>
+                                        </span>
+                                    </div>
+                                    <div class="info-item d-flex justify-content-between align-items-start">
+                                        <span class="text-meta text-gray-600">Pet</span>
+                                        <span class="text-data-strong text-gray-800 text-right" id="infoPet">-</span>
+                                    </div>
+                                    <div class="info-item d-flex justify-content-between align-items-start">
+                                        <span class="text-meta text-gray-600">Visit Date</span>
+                                        <span class="text-data-normal text-gray-800 text-right" id="infoVisitDate">-</span>
+                                    </div>
+                                    <div class="info-item d-flex justify-content-between align-items-start">
+                                        <span class="text-meta text-gray-600">Veterinarian</span>
+                                        <span class="text-data-normal text-gray-800 text-right" id="infoVet">-</span>
+                                    </div>
+                                    <div class="info-item d-flex justify-content-between align-items-start">
+                                        <span class="text-meta text-gray-600">Last Updated</span>
+                                        <span class="text-data-normal text-gray-800 text-right" id="infoUpdatedAt">-</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Pettie Pet Care App 2026</span>
+                    </div>
+                </div>
+            </footer>
+            <!-- End of Footer -->
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="login.html">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="js/sb-admin-2.min.js"></script>
+    <script src="js/admin-auth.js"></script>
+
+    <!-- Medical record detail: real data (API /v1/clinic-admin/medical-records/:id) -->
+    <script>
+        (function () {
+            'use strict';
+
+            function getRecordId() {
+                var params = new URLSearchParams(window.location.search || '');
+                return (params.get('id') || '').trim();
+            }
+
+            function shortCode(id) {
+                if (!id) return '#MR-UNKNOWN';
+                return '#MR-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
+            }
+
+            function fmtDate(value) {
+                if (!value) return '-';
+                var d = new Date(String(value).slice(0, 10) + 'T00:00:00');
+                if (isNaN(d.getTime())) return String(value).slice(0, 10);
+                var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                return months[d.getMonth()] + ' ' + ('0' + d.getDate()).slice(-2) + ', ' + d.getFullYear();
+            }
+
+            function fmtDateTime(value) {
+                if (!value) return '-';
+                var d = new Date(value);
+                if (isNaN(d.getTime())) return fmtDate(value);
+                var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                var h = d.getHours();
+                var m = ('0' + d.getMinutes()).slice(-2);
+                var ampm = h >= 12 ? 'PM' : 'AM';
+                var h12 = h % 12; if (h12 === 0) h12 = 12;
+                return months[d.getMonth()] + ' ' + ('0' + d.getDate()).slice(-2) + ', ' + d.getFullYear() + ' at ' + h12 + ':' + m + ' ' + ampm;
+            }
+
+            function fmtVisitDateTime(dateValue, timeValue) {
+                var datePart = fmtDate(dateValue);
+                if (datePart === '-') return '-';
+                if (!timeValue) return datePart;
+                var t = String(timeValue).slice(0, 5);
+                // Convert 24h to 12h
+                var parts = t.split(':');
+                if (parts.length < 2) return datePart + ' \u00b7 ' + t;
+                var h = parseInt(parts[0], 10);
+                var m = parts[1];
+                if (isNaN(h)) return datePart + ' \u00b7 ' + t;
+                var ampm = h >= 12 ? 'PM' : 'AM';
+                var h12 = h % 12; if (h12 === 0) h12 = 12;
+                return datePart + ' \u00b7 ' + h12 + ':' + m + ' ' + ampm;
+            }
+
+            function backendOrigin() {
+                var base = (window.PettieAdminApi && window.PettieAdminApi.API_BASE) || 'http://localhost:3000/v1';
+                return String(base).replace(/\/v1\/?$/, '');
+            }
+
+            function fileHref(fileUrl) {
+                if (!fileUrl) return '#';
+                var u = String(fileUrl);
+                if (/^https?:\/\//i.test(u)) return u;
+                return backendOrigin() + (u.charAt(0) === '/' ? u : '/' + u);
+            }
+
+            function fileIconClass(name, mimeType) {
+                var n = String(name || '').toLowerCase();
+                var m = String(mimeType || '').toLowerCase();
+                if (m.indexOf('pdf') !== -1 || n.endsWith('.pdf')) return 'fas fa-file-pdf file-icon mr-2';
+                if (m.indexOf('image') !== -1 || /\.(png|jpg|jpeg|gif|webp)$/.test(n)) return 'fas fa-file-image file-icon file-icon-image mr-2';
+                return 'fas fa-file-alt file-icon mr-2';
+            }
+
+            function fileCardHtml(file) {
+                var name = file.file_name || file.fileName || 'Attachment';
+                var url = fileHref(file.file_url || file.fileUrl);
+                var mime = file.mime_type || file.mimeType || '';
+                return '<div class="file-card d-flex justify-content-between align-items-center flex-wrap">' +
+                    '<div class="d-flex align-items-center">' +
+                        '<i class="' + fileIconClass(name, mime) + '"></i>' +
+                        '<div>' +
+                            '<div class="text-data-strong text-gray-800">' + name + '</div>' +
+                            '<div class="text-meta text-gray-600">' + (file.file_type || file.fileType || '') + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="d-flex mt-2 mt-sm-0">' +
+                        '<a class="btn btn-file mr-1" href="' + url + '" target="_blank" rel="noopener">View</a>' +
+                        '<a class="btn btn-file" href="' + url + '" download>Download</a>' +
+                    '</div>' +
+                '</div>';
+            }
+
+            async function loadDetail() {
+                var recordId = getRecordId();
+                if (!recordId) {
+                    window.location.href = 'medical-records.html';
+                    return;
+                }
+
+                try {
+                    var res = await window.PettieAdminApi.apiFetch('/clinic-admin/medical-records/' + encodeURIComponent(recordId));
+                    var r = (res && res.data) || null;
+                    if (!r) throw new Error('Medical record not found');
+
+                    var code = shortCode(r.id || recordId);
+                    var titleEl = document.getElementById('recordTitle');
+                    if (titleEl) titleEl.innerHTML = 'Medical Record &middot; ' + code;
+
+                    var editBtn = document.getElementById('editRecordBtn');
+                    if (editBtn) editBtn.href = 'medical-record-edit.html?id=' + encodeURIComponent(r.id || recordId);
+
+                    // Diagnosis / Condition
+                    var diag = r.diagnosis || '-';
+                    var cond = r.condition_status || r.conditionStatus || '';
+                    var diagEl = document.getElementById('detailDiagnosis');
+                    if (diagEl) diagEl.textContent = cond ? (diag + ' - ' + cond) : diag;
+
+                    // Test Summary (record-level test_notes)
+                    var testNotesEl = document.getElementById('detailTestNotes');
+                    if (testNotesEl) {
+                        var testNotes = String(r.test_notes || r.testNotes || '').trim();
+                        testNotesEl.textContent = testNotes || 'No test notes provided.';
+                    }
+
+                    // Test results (EXAMINATION attachments)
+                    var testContainer = document.getElementById('detailTestResults');
+                    var exams = r.examinations || [];
+                    var examFiles = [];
+                    exams.forEach(function (ex) {
+                        (ex.attachments || []).forEach(function (f) {
+                            if (String(f.owner_type || f.ownerType || '').toUpperCase() === 'EXAMINATION') examFiles.push(f);
+                        });
+                        // fallback: result_file_url on exam
+                        if (!ex.attachments || !ex.attachments.length) {
+                            var fu = ex.result_file_url || ex.resultFileUrl;
+                            if (fu) examFiles.push({ file_name: ex.test_name || 'Test result', file_url: fu, file_type: 'file' });
+                        }
+                    });
+                    if (testContainer) {
+                        testContainer.innerHTML = examFiles.length ? examFiles.map(fileCardHtml).join('') : '<div class="text-meta text-muted">No test results attached.</div>';
+                    }
+
+                    // Clinical conclusion
+                    var conclusion = (r.final_diagnosis && (r.final_diagnosis.notes || r.final_diagnosis.diagnosis)) || r.treatment || r.notes || '-';
+                    var conclusionEl = document.getElementById('detailConclusion');
+                    if (conclusionEl) conclusionEl.textContent = conclusion;
+
+                    // Prescription (MEDICATION attachments)
+                    var meds = r.medications || [];
+                    var medFiles = [];
+                    meds.forEach(function (m) {
+                        (m.attachments || []).forEach(function (f) {
+                            if (String(f.owner_type || f.ownerType || '').toUpperCase() === 'MEDICATION') medFiles.push(f);
+                        });
+                        if (!m.attachments || !m.attachments.length) {
+                            var fu = m.prescription_file_url || m.prescriptionFileUrl;
+                            if (fu) medFiles.push({ file_name: 'Medication.pdf', file_url: fu, file_type: 'pdf' });
+                        }
+                    });
+                    var prescContainer = document.getElementById('detailPrescriptions');
+                    if (prescContainer) {
+                        prescContainer.innerHTML = medFiles.length ? medFiles.map(fileCardHtml).join('') : '<div class="text-meta text-muted">No prescription file attached.</div>';
+                    }
+
+                    // Record information
+                    var infoRecordId = document.getElementById('infoRecordId');
+                    if (infoRecordId) infoRecordId.textContent = code;
+                    var infoOwnerName = document.getElementById('infoOwnerName');
+                    if (infoOwnerName) infoOwnerName.textContent = r.owner_name || r.ownerName || '-';
+                    var infoOwnerEmail = document.getElementById('infoOwnerEmail');
+                    if (infoOwnerEmail) {
+                        var email = r.owner_email || r.ownerEmail || '';
+                        infoOwnerEmail.textContent = email || '-';
+                        infoOwnerEmail.href = email ? ('mailto:' + email) : '#';
+                    }
+                    var infoPet = document.getElementById('infoPet');
+                    if (infoPet) {
+                        var petName = r.pet_name || r.petName || '-';
+                        var species = r.species_name || r.speciesName || '';
+                        var breed = r.pet_breed || r.petBreed || '';
+                        var extra = [species, breed].filter(Boolean).join(' / ');
+                        infoPet.textContent = extra ? (petName + ' - ' + extra) : petName;
+                    }
+                    var infoVisitDate = document.getElementById('infoVisitDate');
+                    if (infoVisitDate) infoVisitDate.textContent = fmtDate(r.visit_date || r.visitDate);
+                    var infoVet = document.getElementById('infoVet');
+                    if (infoVet) infoVet.textContent = r.attending_vet || r.attendingVet || '-';
+                    var infoUpdatedAt = document.getElementById('infoUpdatedAt');
+                    if (infoUpdatedAt) infoUpdatedAt.textContent = fmtDateTime(r.updated_at || r.updatedAt);
+                } catch (err) {
+                    console.error('[MEDICAL-RECORD-DETAIL] Failed to load record:', err);
+                    window.alert((err && err.message) || 'Failed to load medical record');
+                    window.location.href = 'medical-records.html';
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', loadDetail);
+        })();
+    </script>
+
+</body>
+
+</html>

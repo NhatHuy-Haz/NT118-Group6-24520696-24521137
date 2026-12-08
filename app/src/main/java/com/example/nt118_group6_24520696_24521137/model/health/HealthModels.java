@@ -94,10 +94,12 @@ public final class HealthModels {
         public final String treatment;
         public final String notes;
         public final String attendingVet;
+        /** Test summary from backend `test_notes` (shown on the Test tab). */
+        public final String testNotes;
 
         private MedicalRecord(String recordId, String appointmentId, String visitDate,
                               String clinicName, String clinicAddress, String treatment,
-                              String notes, String attendingVet) {
+                              String notes, String attendingVet, String testNotes) {
             this.recordId = recordId;
             this.appointmentId = appointmentId;
             this.visitDate = visitDate;
@@ -106,6 +108,7 @@ public final class HealthModels {
             this.treatment = treatment;
             this.notes = notes;
             this.attendingVet = attendingVet;
+            this.testNotes = testNotes;
         }
 
         public static MedicalRecord fromJson(JSONObject json) {
@@ -117,8 +120,13 @@ public final class HealthModels {
                     text(json, "clinic_address", "clinicAddress"),
                     text(json, "treatment", "treatment_summary", "treatmentSummary"),
                     text(json, "notes"),
-                    text(json, "attending_vet", "attendingVet")
+                    text(json, "attending_vet", "attendingVet"),
+                    text(json, "test_notes", "testNotes")
             );
+        }
+
+        public String getTestNotes() {
+            return testNotes;
         }
     }
 
@@ -333,14 +341,16 @@ public final class HealthModels {
         public final String treatment;
         public final String notes;
         public final String attendingVet;
+        /** Test summary from backend `test_notes` (shown on the Test tab). */
+        public final String testNotes;
         public final List<Examination> examinations;
         public final Diagnosis diagnosis;
         public final List<Medication> medications;
 
         private RecordDetail(String recordId, String appointmentId, String petName, String visitDate,
                              String clinicName, String clinicAddress, String treatment, String notes,
-                             String attendingVet, List<Examination> examinations, Diagnosis diagnosis,
-                             List<Medication> medications) {
+                             String attendingVet, String testNotes, List<Examination> examinations,
+                             Diagnosis diagnosis, List<Medication> medications) {
             this.recordId = recordId;
             this.appointmentId = appointmentId;
             this.petName = petName;
@@ -350,6 +360,7 @@ public final class HealthModels {
             this.treatment = treatment;
             this.notes = notes;
             this.attendingVet = attendingVet;
+            this.testNotes = testNotes;
             this.examinations = examinations;
             this.diagnosis = diagnosis;
             this.medications = medications;
@@ -378,10 +389,15 @@ public final class HealthModels {
                     text(json, "treatment"),
                     text(json, "notes"),
                     text(json, "attending_vet", "attendingVet"),
+                    text(json, "test_notes", "testNotes"),
                     Examination.list(json, "examinations"),
                     diagnosisJson == null ? null : Diagnosis.fromJson(diagnosisJson),
                     medications
             );
+        }
+
+        public String getTestNotes() {
+            return testNotes;
         }
     }
 

@@ -2,6 +2,7 @@ const { paidBooking, calendarBooking, localStart, localNow } = require('../servi
 const historical = "a.status IN ('COMPLETED', 'CANCELLED')";
 const pool = require('../config/db');
 const AppError = require('../utils/AppErorr');
+const { sendBookingConfirmationEmail } = require('../services/Mail/mailService');
 
 const SLOT_FULLY_BOOKED_MESSAGE = 'This time slot is fully booked. Please select another time.';
 const DEFAULT_MAX_SLOTS_PER_HOUR = 3;
@@ -441,6 +442,14 @@ exports.createAppointment = async (req, res) => {
     WHERE a.id = $1
   `;
   const detailRes = await pool.query(detailQuery, [newId]);
+
+  // Email xác nhận đặt lịch: fire-and-forget (không await) để không làm chậm
+  // response trả về app. Lịch hẹn ở luồng này đã ở trạng thái CONFIRMED ngay khi
+  // tạo nên gửi 1 lần tại đây; các lần gọi /payments/create sau đó trên cùng
+  // lịch hẹn (đã PAID) sẽ không gửi lại.
+  sendBookingConfirmationEmail(newId).catch((error) => {
+    console.error('[BOOKING_MAIL] Failed to send booking confirmation:', error.message || error);
+  });
 
   res.status(201).json({
     success: true,

@@ -8,6 +8,19 @@ const {
   getStripeCurrency,
   toStripeUnitAmount,
 } = require('../services/stripeService');
+const { sendBookingConfirmationEmail } = require('../services/Mail/mailService');
+
+/**
+ * Gửi email xác nhận đặt lịch theo kiểu fire-and-forget: KHÔNG await để không
+ * làm chậm response trả về app. Chỉ được gọi khi lịch hẹn vừa chuyển sang
+ * trạng thái đã xác nhận (transition nguyên tử ở caller), tránh gửi trùng.
+ */
+function queueBookingConfirmationEmail(appointmentId) {
+  if (!appointmentId) return;
+  sendBookingConfirmationEmail(appointmentId).catch((error) => {
+    console.error('[BOOKING_MAIL] Failed to send booking confirmation:', error.message || error);
+  });
+}
 
 // Nhãn lưu trong DB, cũng là giá trị hiển thị trên màn hình Confirmation của app.
 const STRIPE_PAYMENT_METHOD = 'Credit Card';
@@ -176,6 +189,7 @@ exports.createPayment = async (req, res) => {
   const paymentMode = resolvePaymentMode(targetPaymentMethod);
 
   let apptRow = null;
+  const isNewAppointment = !targetApptId;
 
   if (targetApptId) {
     apptRow = await findUserAppointment(targetApptId, userId);
@@ -239,18 +253,31 @@ exports.createPayment = async (req, res) => {
 
   if (paymentMode === 'cash') {
     // Thanh toán trực tiếp: chốt lịch hẹn, không cần cổng thanh toán.
+    let confirmationTransitioned = false;
     if (String(apptRow.payment_status || '').toUpperCase() !== 'PAID') {
-      await pool.query(
+      // Guard nguyên tử: chỉ tính là "vừa chuyển sang xác nhận trực tiếp" khi bản ghi
+      // chưa ở đúng trạng thái CONFIRMED + Pay at Clinic + UNPAID. Lần gọi trùng lặp
+      // (retry từ app) sẽ không UPDATE và không gửi lại email.
+      const transitionResult = await pool.query(
         `UPDATE appointments
          SET payment_method = $1,
              payment_status = 'UNPAID',
              status = CASE WHEN UPPER(status) = 'PENDING' THEN 'CONFIRMED' ELSE status END,
              transaction_id = NULL,
              updated_at = NOW()
-         WHERE id = $2`,
+         WHERE id = $2
+           AND NOT (UPPER(status) = 'CONFIRMED' AND payment_method = $1 AND UPPER(payment_status) = 'UNPAID')
+         RETURNING id`,
         [CLINIC_PAYMENT_METHOD, apptRow.id]
       );
+      confirmationTransitioned = transitionResult.rows.length > 0;
       apptRow = await loadAppointmentDetail(apptRow.id);
+    }
+
+    // Lịch hẹn vừa tạo mới ở trạng thái CONFIRMED (Pay at Clinic) hoặc vừa chuyển
+    // từ PENDING/phương thức khác sang Pay at Clinic -> gửi email xác nhận 1 lần.
+    if (isNewAppointment || confirmationTransitioned) {
+      queueBookingConfirmationEmail(apptRow.id);
     }
 
     const formatted = formatAppointment(apptRow);
@@ -377,7 +404,11 @@ exports.stripeSuccess = async (req, res) => {
     }
 
     if (session.payment_status === 'paid' && appointmentId) {
-      await markAppointmentPaid(appointmentId, session.payment_intent || session.id);
+      // markAppointmentPaid cập nhật nguyên tử (payment_status IS DISTINCT FROM 'PAID');
+      // chỉ khi vừa chuyển sang PAID/CONFIRMED thật mới gửi email, tránh trùng khi
+      // người dùng tải lại trang redirect success này.
+      const transitioned = await markAppointmentPaid(appointmentId, session.payment_intent || session.id);
+      if (transitioned) queueBookingConfirmationEmail(appointmentId);
     }
 
     const status = session.payment_status === 'paid' ? 'success' : 'pending';
@@ -430,7 +461,10 @@ exports.stripeWebhook = async (req, res) => {
       const session = event.data.object;
       const appointmentId = session.metadata && session.metadata.appointmentId;
       if (session.payment_status === 'paid' && appointmentId) {
-        await markAppointmentPaid(appointmentId, session.payment_intent || session.id);
+        // Chỉ gửi email khi webhook (hoặc redirect success) là nơi đầu tiên chuyển
+        // lịch hẹn sang PAID/CONFIRMED; webhook gọi lặp sẽ nhận null và bỏ qua.
+        const transitioned = await markAppointmentPaid(appointmentId, session.payment_intent || session.id);
+        if (transitioned) queueBookingConfirmationEmail(appointmentId);
       }
     }
   } catch (error) {
@@ -473,6 +507,10 @@ exports.getPaymentStatus = async (req, res) => {
       if (session && session.payment_status === 'paid') {
         await markAppointmentPaid(row.id, session.payment_intent || session.id);
         Object.assign(row, await findUserAppointment(row.id, userId));
+        const transitioned = await markAppointmentPaid(row.id, session.payment_intent || session.id);
+        if (transitioned) queueBookingConfirmationEmail(row.id);
+        row.payment_status = 'PAID';
+        row.status = 'CONFIRMED';
       }
     } catch (error) {
       console.error('[STRIPE] Status check failed:', error.message);

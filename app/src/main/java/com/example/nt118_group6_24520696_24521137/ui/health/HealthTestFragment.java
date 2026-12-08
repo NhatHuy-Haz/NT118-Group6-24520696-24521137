@@ -169,7 +169,7 @@ public class HealthTestFragment extends Fragment {
                 post(() -> {
                     setLoading(false);
                     appointmentId = detail.appointmentId;
-                    examinationAdapter.submit(detail.examinations);
+                    examinationAdapter.submit(detail.examinations, detail.getTestNotes());
                     examinationsEmpty.setVisibility(
                             detail.examinations.isEmpty() ? View.VISIBLE : View.GONE);
                 });
