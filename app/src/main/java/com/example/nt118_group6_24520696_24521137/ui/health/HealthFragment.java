@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.nt118_group6_24520696_24521137.R;
 import com.example.nt118_group6_24520696_24521137.adapter.health.MedicalRecordAdapter;
 import com.example.nt118_group6_24520696_24521137.adapter.health.PetSelectorBinder;
-import com.example.nt118_group6_24520696_24521137.adapter.health.VaccinationAdapter;
 import com.example.nt118_group6_24520696_24521137.model.health.HealthApiClient;
 import com.example.nt118_group6_24520696_24521137.model.health.HealthApiException;
 import com.example.nt118_group6_24520696_24521137.model.health.HealthModels;
@@ -33,7 +32,6 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Medical History screen with dynamic pet chips, records and vaccinations. */
 public class HealthFragment extends Fragment {
 
     private ExecutorService executor;
@@ -41,13 +39,10 @@ public class HealthFragment extends Fragment {
     private Context appContext;
 
     private MedicalRecordAdapter medicalRecordAdapter;
-    private VaccinationAdapter vaccinationAdapter;
     private LinearLayout petContainer;
     private RecyclerView medicalRecordsRecycler;
-    private RecyclerView vaccinationsRecycler;
     private TextView petEmpty;
     private MaterialCardView cardEmptyRecords;
-    private MaterialCardView cardEmptyVaccinations;
     private ProgressBar progress;
     private String selectedPetId;
 
@@ -65,14 +60,11 @@ public class HealthFragment extends Fragment {
 
         petContainer = view.findViewById(R.id.layout_pets);
         medicalRecordsRecycler = view.findViewById(R.id.rv_medical_records);
-        vaccinationsRecycler = view.findViewById(R.id.rv_vaccinations);
         petEmpty = view.findViewById(R.id.tv_pet_empty);
         cardEmptyRecords = view.findViewById(R.id.card_empty_medical_records);
-        cardEmptyVaccinations = view.findViewById(R.id.card_empty_vaccinations);
         progress = view.findViewById(R.id.progress_health);
 
         medicalRecordsRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
-        vaccinationsRecycler.setLayoutManager(new LinearLayoutManager(requireContext()));
 
         medicalRecordAdapter = new MedicalRecordAdapter(record -> {
             HealthSession.setSelectedRecordId(appContext, record.recordId);
@@ -82,9 +74,7 @@ public class HealthFragment extends Fragment {
             Navigation.findNavController(requireView())
                     .navigate(R.id.action_health_to_health_test, args);
         });
-        vaccinationAdapter = new VaccinationAdapter();
         medicalRecordsRecycler.setAdapter(medicalRecordAdapter);
-        vaccinationsRecycler.setAdapter(vaccinationAdapter);
 
         MaterialButton showQr = view.findViewById(R.id.btn_show_qr);
         showQr.setOnClickListener(v -> {
@@ -129,7 +119,6 @@ public class HealthFragment extends Fragment {
                         bindPetChips(null);
                         petEmpty.setVisibility(View.VISIBLE);
                         showRecords(new ArrayList<>());
-                        showVaccinations(new ArrayList<>());
                         return;
                     }
                     petEmpty.setVisibility(View.GONE);
@@ -154,9 +143,7 @@ public class HealthFragment extends Fragment {
         if (petId == null || petId.isEmpty()) return;
         setLoading(true);
         cardEmptyRecords.setVisibility(View.GONE);
-        cardEmptyVaccinations.setVisibility(View.GONE);
         medicalRecordsRecycler.setVisibility(View.VISIBLE);
-        vaccinationsRecycler.setVisibility(View.VISIBLE);
 
         ensureExecutor();
         executor.execute(() -> {
@@ -167,14 +154,12 @@ public class HealthFragment extends Fragment {
                     if (!petId.equals(selectedPetId)) return;
                     setLoading(false);
                     showRecords(summary.medicalRecords);
-                    showVaccinations(summary.vaccinations);
                 });
             } catch (Exception exception) {
                 post(() -> {
                     if (!petId.equals(selectedPetId)) return;
                     setLoading(false);
                     showRecords(new ArrayList<>());
-                    showVaccinations(new ArrayList<>());
                     Toast.makeText(appContext, messageFor(exception), Toast.LENGTH_SHORT).show();
                 });
             }
@@ -188,12 +173,6 @@ public class HealthFragment extends Fragment {
         cardEmptyRecords.setVisibility(empty ? View.VISIBLE : View.GONE);
     }
 
-    private void showVaccinations(List<HealthModels.Vaccination> vaccinations) {
-        vaccinationAdapter.submit(vaccinations);
-        boolean empty = vaccinations == null || vaccinations.isEmpty();
-        vaccinationsRecycler.setVisibility(empty ? View.GONE : View.VISIBLE);
-        cardEmptyVaccinations.setVisibility(empty ? View.VISIBLE : View.GONE);
-    }
 
     private void bindPetChips(String selectedId) {
         PetSelectorBinder.bind(getLayoutInflater(), petContainer, pets, selectedId, pet -> {

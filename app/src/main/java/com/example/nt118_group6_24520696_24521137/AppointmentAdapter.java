@@ -70,6 +70,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
         private final ImageView imgClinicThumb;
         private final TextView tvClinicName;
         private final TextView tvServiceName;
+        private final TextView paymentMethod;
         private final TextView tvAppointmentDateTime;
         private final TextView tvPetName;
         private final MaterialButton btnActionPrimary;
@@ -81,6 +82,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
             tvAppointmentId = itemView.findViewById(R.id.tv_appointment_id);
             imgClinicThumb = itemView.findViewById(R.id.img_clinic_thumb);
             tvClinicName = itemView.findViewById(R.id.tv_clinic_name);
+            paymentMethod = itemView.findViewById(R.id.tv_payment_method);
             tvServiceName = itemView.findViewById(R.id.tv_service_name);
             tvAppointmentDateTime = itemView.findViewById(R.id.tv_appointment_datetime);
             tvPetName = itemView.findViewById(R.id.tv_pet_name);
@@ -97,6 +99,11 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
 
             // 2. Tên phòng khám & Dịch vụ
             tvClinicName.setText(appt.getClinicName() != null ? appt.getClinicName() : "");
+            boolean payAtClinic = "Pay at Clinic".equalsIgnoreCase(appt.getPaymentMethod());
+            paymentMethod.setVisibility(payAtClinic ? View.VISIBLE : View.GONE);
+            if (payAtClinic) {
+                paymentMethod.setText(context.getString(R.string.pay_at_clinic_status, appt.getPaymentStatus()));
+            }
             tvServiceName.setText(appt.getServiceName() != null ? appt.getServiceName() : "");
 
             // 3. Ảnh phòng khám
@@ -116,7 +123,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
             tvPetName.setText(appt.getPetName() != null ? appt.getPetName() : "");
 
             // 5. Trạng thái & Action Buttons
-            String status = appt.getStatus() != null ? appt.getStatus().toUpperCase(Locale.US) : "CONFIRMED";
+            String status = appt.getStatus() != null ? appt.getStatus().toUpperCase(Locale.US) : "UNKNOWN";
 
             if ("COMPLETED".equals(status)) {
                 tvBadgeStatus.setText("COMPLETED");
@@ -154,7 +161,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
 
             } else if ("CANCELLED".equals(status) || appt.starts_at_ms > 0 && appt.starts_at_ms <= System.currentTimeMillis()) {
                 boolean cancelled = "CANCELLED".equals(status);
-                tvBadgeStatus.setText(cancelled ? "CANCELLED" : context.getString(R.string.past_appointment));
+                tvBadgeStatus.setText(status);
                 tvBadgeStatus.setBackgroundResource(cancelled ? R.drawable.bg_status_red : R.drawable.bg_status_neutral);
                 tvBadgeStatus.setTextColor(cancelled ? Color.parseColor("#991B1B") : ContextCompat.getColor(context, R.color.txt_secondary));
 
@@ -171,7 +178,7 @@ public class AppointmentAdapter extends RecyclerView.Adapter<AppointmentAdapter.
                 btnActionSecondary.setVisibility(View.GONE);
 
             } else { // CONFIRMED / PENDING
-                tvBadgeStatus.setText("CONFIRMED");
+                tvBadgeStatus.setText(status);
                 tvBadgeStatus.setBackgroundResource(R.drawable.bg_status_blue);
                 tvBadgeStatus.setTextColor(ContextCompat.getColor(context, R.color.blue_txt));
 

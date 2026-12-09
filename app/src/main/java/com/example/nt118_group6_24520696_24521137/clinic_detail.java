@@ -83,6 +83,7 @@ public class clinic_detail extends Fragment {
             });
         }
 
+        view.findViewById(R.id.btn_book_appointment).setEnabled(false);
         view.findViewById(R.id.btn_book_appointment).setOnClickListener(v -> {
             Bundle bundle = new Bundle();
             bundle.putString("clinicId", clinicId);
@@ -157,7 +158,11 @@ public class clinic_detail extends Fragment {
     }
 
     private void bindClinicData(ClinicDetailDto detail) {
+        if (getView() == null) return;
         this.currentDetail = detail;
+        boolean ready = ClinicBooking.isReady(detail.getAddress(), detail.getPhoneNumber());
+        requireView().findViewById(R.id.btn_book_appointment).setEnabled(ready);
+        if (!ready) ClinicBooking.showComingSoon(requireContext());
         if (tvNameHeader != null) tvNameHeader.setText(detail.getName());
         if (tvRating != null) tvRating.setText(String.format(Locale.US, "%.1f", detail.getRating()));
         if (tvViewAllReviews != null && detail.getReviewCount() > 0) {

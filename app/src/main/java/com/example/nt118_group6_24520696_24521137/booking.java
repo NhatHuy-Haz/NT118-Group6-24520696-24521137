@@ -252,6 +252,7 @@ public class booking extends Fragment {
 
         // Submit Button
         if (btnSubmit != null) {
+            btnSubmit.setEnabled(MODE_RESCHEDULE.equals(currentMode));
             btnSubmit.setOnClickListener(v -> handleSubmit());
         }
 
@@ -326,6 +327,12 @@ public class booking extends Fragment {
         // Tải giờ mở cửa phòng khám
         clinicRepository.getClinic(clinicId, res -> {
             if (res != null && res.isSuccess() && res.getData() != null) {
+                if (getView() == null) return;
+                if (!MODE_RESCHEDULE.equals(currentMode)) {
+                    boolean ready = ClinicBooking.isReady(res.getData().getAddress(), res.getData().getPhoneNumber());
+                    btnSubmit.setEnabled(ready);
+                    if (!ready) ClinicBooking.showComingSoon(requireContext());
+                }
                 if (clinicName == null || clinicName.isEmpty()) {
                     clinicName = res.getData().getName();
                 }
@@ -340,11 +347,15 @@ public class booking extends Fragment {
             if (res != null && res.isSuccess() && res.getData() != null) {
                 topServices.clear();
                 List<ClinicServiceDto> allServices = res.getData();
-                if (!allServices.isEmpty()) {
-                    topServices.add(allServices.get(0));
+                for (ClinicServiceDto service : allServices) {
+                    if (service.id.equals(selectedServiceId)) {
+                        topServices.add(service);
+                        break;
+                    }
                 }
-                if (allServices.size() > 1) {
-                    topServices.add(allServices.get(1));
+                for (ClinicServiceDto service : allServices) {
+                    if (topServices.size() == 2) break;
+                    if (!service.id.equals(selectedServiceId)) topServices.add(service);
                 }
 
                 // Cập nhật card dịch vụ nổi bật

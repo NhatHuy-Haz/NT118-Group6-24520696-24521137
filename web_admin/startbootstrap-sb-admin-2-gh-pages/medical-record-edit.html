@@ -798,7 +798,9 @@
                     fd.append('attending_vet', vetSelect ? vetSelect.value : '');
                     fd.append('diagnosis', diagnosisInput ? diagnosisInput.value.trim() : '');
                     fd.append('condition_status', conditionSelect ? conditionSelect.value : '');
-                    fd.append('clinical_conclusion', conclusionInput ? conclusionInput.value.trim() : '');
+                    var conclusion = conclusionInput ? conclusionInput.value.trim() : '';
+                    fd.append('clinical_conclusion', conclusion);
+                    fd.append('treatment', conclusion || (diagnosisInput && diagnosisInput.value.trim()) || 'Clinic visit');
                     fd.append('test_notes', testNotesInput ? testNotesInput.value.trim() : '');
 
                     testFiles.forEach(function (item) {

@@ -130,39 +130,6 @@ public final class HealthModels {
         }
     }
 
-    public static final class Vaccination {
-        public final String vaccinationId;
-        public final String vaccineName;
-        public final String vaccinationDate;
-        public final String nextDueDate;
-        public final String status;
-        public final int doseNumber;
-        public final String clinicName;
-
-        private Vaccination(String vaccinationId, String vaccineName, String vaccinationDate,
-                            String nextDueDate, String status, int doseNumber, String clinicName) {
-            this.vaccinationId = vaccinationId;
-            this.vaccineName = vaccineName;
-            this.vaccinationDate = vaccinationDate;
-            this.nextDueDate = nextDueDate;
-            this.status = status;
-            this.doseNumber = doseNumber;
-            this.clinicName = clinicName;
-        }
-
-        public static Vaccination fromJson(JSONObject json) {
-            return new Vaccination(
-                    text(json, "vaccination_id", "vaccinationId"),
-                    text(json, "vaccine_name", "vaccineName"),
-                    text(json, "vaccination_date", "vaccinationDate", "administered_date", "administeredDate"),
-                    text(json, "next_due_date", "nextDueDate"),
-                    text(json, "status"),
-                    number(json, "dose_number", "doseNumber"),
-                    text(json, "clinic_name", "clinicName")
-            );
-        }
-    }
-
     public static final class QrIdentity {
         public final String id;
         public final String name;
@@ -403,19 +370,15 @@ public final class HealthModels {
 
     public static final class HealthSummary {
         public final List<MedicalRecord> medicalRecords;
-        public final List<Vaccination> vaccinations;
 
-        private HealthSummary(List<MedicalRecord> medicalRecords,
-                              List<Vaccination> vaccinations) {
+        private HealthSummary(List<MedicalRecord> medicalRecords) {
             this.medicalRecords = medicalRecords;
-            this.vaccinations = vaccinations;
         }
 
         public static HealthSummary fromJson(JSONObject json) {
             return new HealthSummary(
                     map(array(json, "medical_records", "medicalRecords", "records"),
-                            MedicalRecord::fromJson),
-                    map(array(json, "vaccinations"), Vaccination::fromJson)
+                            MedicalRecord::fromJson)
             );
         }
     }

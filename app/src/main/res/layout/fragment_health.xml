@@ -135,50 +135,6 @@
                     android:textSize="13sp" />
             </com.google.android.material.card.MaterialCardView>
 
-            <TextView
-                android:id="@+id/tv_vaccinations_header"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:fontFamily="@font/figtree"
-                android:text="@string/health_vaccinations"
-                android:textColor="@color/txt_primary"
-                android:textFontWeight="700"
-                android:textSize="16sp" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rv_vaccinations"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:nestedScrollingEnabled="false"
-                android:overScrollMode="never"
-                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-                tools:listitem="@layout/item_vaccination" />
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/card_empty_vaccinations"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:visibility="gone"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/stroke_muted"
-                app:strokeWidth="1dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/figtree"
-                    android:gravity="center"
-                    android:paddingVertical="22dp"
-                    android:text="@string/health_no_vaccinations"
-                    android:textAlignment="center"
-                    android:textColor="@color/txt_secondary"
-                    android:textSize="13sp" />
-            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
 </androidx.constraintlayout.widget.ConstraintLayout>

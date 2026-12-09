@@ -618,7 +618,6 @@
 
             function badgeHtml(status) {
                 var label = String(status || '').toUpperCase();
-                if (label === 'UPCOMING') label = 'CONFIRMED';
                 return '<span class="badge ' + badgeClass(status) + ' px-2 py-1 rounded">' + label + '</span>';
             }
 
@@ -646,19 +645,25 @@
             }
 
             function apptRowHtml(row) {
-                var status = row.status || 'CONFIRMED';
+                var status = row.status || 'UNKNOWN';
                 var ownerName = row.owner_name || '';
                 var petName = row.pet_name || '';
                 var species = row.species_name || '';
                 var serviceName = row.service_name || '';
                 var paymentMethod = row.payment_method || '';
+                var paymentStatus = row.payment_status || row.paymentStatus || '';
+                if (paymentMethod === 'Pay at Clinic' && paymentStatus) {
+                    paymentMethod += ' &middot; ' + paymentStatus;
+                }
                 var totalPrice = Number(row.total_price) || 0;
                 var time = fmtTime(row.appointment_time);
                 var dateLabel = row.appointment_date ? fmtDate(row.appointment_date) : '';
                 var petLabel = petName + (species ? ' - ' + species : '');
                 var statusUpper = String(status).toUpperCase();
                 var actionBtn = '';
-                if (statusUpper === 'CONFIRMED') {
+                if (statusUpper === 'PENDING') {
+                    actionBtn = '<button type="button" class="btn btn-complete btn-sm btn-success px-2 py-1 mr-1" data-action="confirm" data-id="' + row.id + '">Confirm</button>';
+                } else if (statusUpper === 'CONFIRMED') {
                     actionBtn = '<button type="button" class="btn btn-complete btn-sm btn-success px-2 py-1 mr-1" data-action="complete" data-id="' + row.id + '">Complete</button>';
                 } else if (statusUpper === 'COMPLETED') {
                     var medicalRecordId = row.medical_record_id || row.medicalRecordId || '';
@@ -763,29 +768,29 @@
                 }
             }
 
-            async function completeAppointment(id) {
+            async function updateAppointmentStatus(id, status) {
                 if (!id) return;
                 try {
                     var res = await window.PettieAdminApi.apiFetch('/clinic-admin/appointments/' + id + '/status', {
                         method: 'PATCH',
-                        body: { status: 'COMPLETED' }
+                        body: { status: status }
                     });
                     if (res && res.success) {
                         await loadDashboard();
                     }
                 } catch (err) {
-                    console.error('[DASHBOARD] Complete failed:', err);
+                    console.error('[DASHBOARD] Status update failed:', err);
                 }
             }
 
             document.addEventListener('click', function (event) {
-                var btn = event.target.closest('button[data-action="complete"]');
+                var btn = event.target.closest('button[data-action="complete"], button[data-action="confirm"]');
                 if (!btn) return;
                 event.preventDefault();
                 var id = btn.getAttribute('data-id');
                 var row = btn.closest('tr');
                 if (row && row.getAttribute('data-status') === 'confirmed') {
-                    completeAppointment(id);
+                    updateAppointmentStatus(id, btn.dataset.action === 'confirm' ? 'CONFIRMED' : 'COMPLETED');
                 }
             });
 

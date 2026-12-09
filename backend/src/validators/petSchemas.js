@@ -7,10 +7,16 @@ const emptyToNull = (schema, optional) =>
     optional ? schema.optional() : schema
   );
 
+const calendarDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+});
+const birthDate = z.iso.date().refine(value => value <= calendarDate.format(new Date()),
+  'Date of birth cannot be in the future');
+
 const buildPetFields = (optional) => ({
   breed: emptyToNull(z.string().trim().max(100).nullable(), optional),
   gender: emptyToNull(z.enum(['MALE', 'FEMALE', 'OTHER']).nullable(), optional),
-  date_of_birth: emptyToNull(z.iso.date().nullable(), optional),
+  date_of_birth: emptyToNull(birthDate.nullable(), optional),
   weight_kg: emptyToNull(z.coerce.number().positive().max(999.99).nullable(), optional),
   last_vet_visit_date: emptyToNull(z.iso.date().nullable(), optional),
 });

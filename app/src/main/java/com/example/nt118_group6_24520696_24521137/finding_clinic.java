@@ -127,6 +127,10 @@ public class finding_clinic extends Fragment {
         imgFilterClinic = view.findViewById(R.id.img_filter_clinic);
 
         adapter = new ClinicAdapter(clinic -> {
+            if (!ClinicBooking.isReady(clinic.getAddress(), clinic.getPhoneNumber())) {
+                ClinicBooking.showComingSoon(requireContext());
+                return;
+            }
             Bundle bundle = new Bundle();
             bundle.putString("clinicId", clinic.getId());
             Navigation.findNavController(view).navigate(R.id.action_finding_clinic_to_clinic_detail, bundle);

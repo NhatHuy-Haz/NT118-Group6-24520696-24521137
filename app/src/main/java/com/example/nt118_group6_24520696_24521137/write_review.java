@@ -121,6 +121,10 @@ public class write_review extends BottomSheetDialogFragment {
                 : "";
 
         // Giữ nguyên nhãn gốc của nút (không đổi thành "Submitting..."), chỉ disable để tránh bấm đúp
+        if (comment.isEmpty() || comment.length() > 2000) {
+            etReview.setError("Enter a review of 1 to 2000 characters");
+            return;
+        }
         btnSubmitReview.setEnabled(false);
 
         CreateReviewRequest request = new CreateReviewRequest(appointmentId, selectedRating, comment, null);
