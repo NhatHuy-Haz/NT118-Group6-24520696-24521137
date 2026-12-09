@@ -1,4 +1,5 @@
 const pool = require('../config/db');
+const { requireBookingContact } = require('../services/clinicBooking');
 const { DEPLOYED_BACKEND_ORIGIN } = require('../../network.json');
 const { formatAppointment, ensureSlotAvailable } = require('./appointmentController');
 const AppError = require('../utils/AppErorr');
@@ -212,12 +213,15 @@ exports.createPayment = async (req, res) => {
       throw new AppError(404, 'Pet not found or you do not have permission to manage it', 'PET_NOT_FOUND');
     }
 
-    const serviceQuery = 'SELECT id, price, name FROM clinic_services WHERE id = $1 AND clinic_id = $2';
+    const serviceQuery = `SELECT s.id, s.price, c.address, c.phone_number
+      FROM clinic_services s JOIN clinics c ON c.id = s.clinic_id
+      WHERE s.id = $1 AND s.clinic_id = $2`;
     const { rows: serviceRows } = await pool.query(serviceQuery, [targetServiceId, targetClinicId]);
     if (serviceRows.length === 0) {
       throw new AppError(404, 'Service not found at this clinic', 'SERVICE_NOT_FOUND');
     }
 
+    requireBookingContact(serviceRows[0]);
     const amount = Number(serviceRows[0].price);
     const bookingCode = await generateBookingCode();
     const isCash = paymentMode === 'cash';

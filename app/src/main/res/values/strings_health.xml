@@ -4,9 +4,7 @@
     <string name="health_title">Medical History</string>
     <string name="health_show_qr">Show QR</string>
     <string name="health_no_records">No medical records yet</string>
-    <string name="health_no_vaccinations">No vaccination records yet</string>
     <string name="health_treatment_label">TREATMENT / MED</string>
-    <string name="health_vaccinations">Vaccinations</string>
     <string name="health_error_load">Unable to load health data. Please try again.</string>
     <string name="health_error_pets">Unable to load pets. Please try again.</string>
     <string name="health_error_record">Unable to load medical record. Please try again.</string>

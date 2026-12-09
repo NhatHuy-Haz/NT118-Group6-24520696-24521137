@@ -107,6 +107,15 @@
                     android:textFontWeight="400"
                     android:textSize="13sp"
                     tools:text="Rabies Booster" />
+
+                <TextView
+                    android:id="@+id/tv_payment_method"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/pay_at_clinic_label"
+                    android:textColor="@color/txt_secondary"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
             </LinearLayout>
         </LinearLayout>
 

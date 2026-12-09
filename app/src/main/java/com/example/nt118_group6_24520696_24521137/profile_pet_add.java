@@ -200,10 +200,16 @@ public class profile_pet_add extends Fragment {
     }
     private void showDatePicker(TextInputEditText etTarget) {
         Calendar calendar = Calendar.getInstance();
-        new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
+        DatePickerDialog dialog = new DatePickerDialog(requireContext(), (view, year, month, dayOfMonth) -> {
             String date = String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, dayOfMonth);
             etTarget.setText(date);
-        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).show();
+        }, calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH));
+        if (etTarget.getId() == R.id.et_dob) {
+            java.time.LocalDate today = java.time.LocalDate.now(AppointmentTimeline.ZONE);
+            long maxDate = today.atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli();
+            dialog.getDatePicker().setMaxDate(maxDate);
+        }
+        dialog.show();
     }
 
 }

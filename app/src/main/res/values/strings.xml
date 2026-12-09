@@ -71,4 +71,8 @@
     <string name="no_appointments_today">No appointments today</string>
     <string name="appointment_title_pet">%1$s &#183; %2$s</string>
     <string name="task_edit_series">Edit series</string>
+    <string name="clinic_coming_soon">Coming soon</string>
+    <string name="clinic_not_ready">This clinic is not ready to accept bookings yet.</string>
+    <string name="pay_at_clinic_label">Pay at Clinic</string>
+    <string name="pay_at_clinic_status">Pay at Clinic &#183; %1$s</string>
 </resources>

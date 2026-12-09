@@ -669,31 +669,71 @@ exports.updateAppointmentStatus = async (req, res) => {
     throw new AppError(400, 'Status must be COMPLETED, CONFIRMED or CANCELLED', 'INVALID_APPOINTMENT_STATUS');
   }
 
-  const current = await fetchAppointment(appointmentId, req.clinicId);
-  if (!current) {
-    throw new AppError(404, 'Appointment not found', 'APPOINTMENT_NOT_FOUND');
-  }
-
-  let paymentStatus = current.payment_status;
-  if (status === 'COMPLETED' && ['UNPAID', 'PENDING'].includes(String(paymentStatus || '').toUpperCase())) {
-    paymentStatus = 'PAID';
-  }
-
   const cancelReason = pick(req.body, ['cancelReason', 'cancel_reason']);
-  const sets = ['status = $1', 'payment_status = $2', 'updated_at = NOW()'];
-  const values = [status, paymentStatus];
+  const client = await pool.connect();
+  let inTx = false;
+  try {
+    await client.query('BEGIN');
+    inTx = true;
 
-  if (status === 'CANCELLED' && cancelReason) {
-    values.push(String(cancelReason).slice(0, 1000));
-    sets.push(`cancel_reason = $${values.length}`);
+    const locked = await client.query(
+      `SELECT id, status, payment_method, payment_status
+       FROM appointments
+       WHERE id = $1 AND clinic_id = $2
+       FOR UPDATE`,
+      [appointmentId, req.clinicId]
+    );
+    const current = locked.rows[0];
+    if (!current) {
+      throw new AppError(404, 'Appointment not found', 'APPOINTMENT_NOT_FOUND');
+    }
+
+    const currentStatus = String(current.status || '').toUpperCase();
+    if (status === 'COMPLETED' && currentStatus === 'CANCELLED') {
+      throw new AppError(409, 'Cannot complete a cancelled appointment', 'APPOINTMENT_CANCELLED');
+    }
+
+    const needsClinicPaymentSettlement = status === 'COMPLETED'
+      && current.payment_method === 'Pay at Clinic'
+      && String(current.payment_status || '').toUpperCase() === 'UNPAID';
+    const alreadyInState = currentStatus === status
+      && !needsClinicPaymentSettlement
+      && !(status === 'CANCELLED' && cancelReason);
+
+    if (!alreadyInState) {
+      const sets = ['status = $1', 'updated_at = NOW()'];
+      const values = [status];
+      if (status === 'COMPLETED') {
+        sets.push(`payment_status = CASE
+          WHEN payment_method = 'Pay at Clinic' AND payment_status = 'UNPAID' THEN 'PAID'
+          ELSE payment_status END`);
+      }
+      if (status === 'CANCELLED' && cancelReason) {
+        values.push(String(cancelReason).slice(0, 1000));
+        sets.push(`cancel_reason = $${values.length}`);
+      }
+      values.push(appointmentId, req.clinicId);
+      await client.query(
+        `UPDATE appointments SET ${sets.join(', ')}
+         WHERE id = $${values.length - 1} AND clinic_id = $${values.length}`,
+        values
+      );
+    }
+
+    await client.query('COMMIT');
+    inTx = false;
+  } catch (error) {
+    if (inTx) {
+      try {
+        await client.query('ROLLBACK');
+      } catch (_) {
+        // Ignore rollback error so original failure surfaces.
+      }
+    }
+    throw error;
+  } finally {
+    client.release();
   }
-
-  values.push(appointmentId, req.clinicId);
-  await pool.query(
-    `UPDATE appointments SET ${sets.join(', ')}
-     WHERE id = $${values.length - 1} AND clinic_id = $${values.length}`,
-    values
-  );
 
   const updated = await fetchAppointment(appointmentId, req.clinicId);
 

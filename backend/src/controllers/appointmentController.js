@@ -1,6 +1,9 @@
 const { paidBooking, calendarBooking, localStart, localNow } = require('../services/appointmentService');
+const confirmedBooking = `(${paidBooking} OR (a.status='CONFIRMED'
+  AND a.payment_method='Pay at Clinic' AND a.payment_status IN ('UNPAID','PAID')))`;
 const historical = "a.status IN ('COMPLETED', 'CANCELLED')";
 const pool = require('../config/db');
+const { requireBookingContact } = require('../services/clinicBooking');
 const AppError = require('../utils/AppErorr');
 const { sendBookingConfirmationEmail } = require('../services/Mail/mailService');
 
@@ -215,6 +218,17 @@ function calculateRefund(appointmentDate, appointmentTime, totalPrice) {
   }
 }
 
+function refundForAppointment(appointment) {
+  const unpaid = appointment.payment_status === 'UNPAID';
+  const refund = calculateRefund(appointment.appointment_date, appointment.appointment_time,
+    unpaid ? 0 : appointment.total_price);
+  if (unpaid) {
+    refund.refundRate = 0;
+    refund.refundMessage = refund.policyMessage = 'No payment was collected.';
+  }
+  return refund;
+}
+
 /**
  * Chuẩn hóa object lịch hẹn để trả về cả định dạng camelCase lẫn snake_case,
  * đồng thời trả về thông tin khách hàng, thanh toán và hoàn tiền
@@ -236,11 +250,11 @@ function formatAppointment(row) {
   const paymentMethod = row.payment_method || 'MoMo Wallet';
   const paymentStatus = row.payment_status || (row.status === 'CANCELLED' ? (row.refund_amount > 0 ? 'REFUNDED' : 'NON_REFUNDABLE') : 'PAID');
   const refundAmount = Number(row.refund_amount) || 0;
-  const refundMethod = row.refund_method || (row.status === 'CANCELLED' ? paymentMethod : null);
+  const refundMethod = row.refund_method || (row.status === 'CANCELLED' && paymentStatus !== 'UNPAID' ? paymentMethod : null);
 
   // Tính preview hoàn tiền nếu đang ở trạng thái CONFIRMED hoặc PENDING
-  const refundCalc = calculateRefund(row.appointment_date, row.appointment_time, totalPrice);
-  const refundMessage = row.status === 'CANCELLED'
+  const refundCalc = refundForAppointment(row);
+  const refundMessage = row.status === 'CANCELLED' && paymentStatus !== 'UNPAID'
     ? (row.refund_message || (refundAmount === totalPrice ? 'Free cancellation if canceled 24h in advance.' : (refundAmount > 0 ? '30% cancellation fee applies within 24h.' : 'Non-refundable within 2h of appointment.')))
     : refundCalc.refundMessage;
 
@@ -361,6 +375,7 @@ exports.createAppointment = async (req, res) => {
   if (!clinicCheck.rows[0]) {
     throw new AppError(404, 'Clinic not found', 'CLINIC_NOT_FOUND');
   }
+  requireBookingContact(clinicCheck.rows[0]);
 
   // 3. Kiểm tra dịch vụ tồn tại và thuộc về phòng khám
   const serviceCheck = await pool.query(
@@ -385,7 +400,6 @@ exports.createAppointment = async (req, res) => {
   await ensureSlotAvailable(clinicId, appointmentDate, appointmentTime);
 
   // 8. Lưu vào database với payment_status = 'PAID'
-=======
 // Payment confirmation is handled by the verified payment callback.
   const insertQuery = `
     INSERT INTO appointments (
@@ -532,9 +546,9 @@ exports.listAppointments = async (req, res) => {
   let orderClause = `ORDER BY ${localStart} DESC, a.id`;
   if (tab) {
     conditions.push('p.user_id=a.user_id AND p.deleted_at IS NULL');
-    if (tab === 'upcoming') conditions.push(paidBooking, `${localStart} > ${localNow}`);
-    if (tab === 'history') conditions.push(`(${historical} OR (${paidBooking} AND ${localStart} <= ${localNow}))`);
-    if (tab === 'timeline') conditions.push(`(${historical} OR (${paidBooking}))`);
+    if (tab === 'upcoming') conditions.push(confirmedBooking, `${localStart} > ${localNow}`);
+    if (tab === 'history') conditions.push(`(${historical} OR (${confirmedBooking} AND ${localStart} <= ${localNow}))`);
+    if (tab === 'timeline') conditions.push(`(${historical} OR (${confirmedBooking}))`);
     if (tab === 'schedule') {
       values.push(req.query.date);
       conditions.push(calendarBooking, `a.appointment_date = $${values.length}::date`);
@@ -677,7 +691,7 @@ exports.getCancelPreview = async (req, res) => {
     throw new AppError(400, 'Completed appointments cannot be cancelled', 'CANNOT_CANCEL');
   }
 
-  const refundCalc = calculateRefund(appt.appointment_date, appt.appointment_time, appt.total_price);
+  const refundCalc = refundForAppointment(appt);
 
   res.json({
     success: true,
@@ -852,10 +866,10 @@ exports.cancelAppointment = async (req, res) => {
   }
 
   // Tính toán số tiền hoàn và thông báo theo 3 mốc thời gian
-  const refundCalc = calculateRefund(appt.appointment_date, appt.appointment_time, appt.total_price);
+  const refundCalc = refundForAppointment(appt);
   const refundAmount = refundCalc.refundAmount;
-  const refundMethod = appt.payment_method || 'MoMo Wallet';
-  const paymentStatus = refundAmount > 0 ? 'REFUNDED' : 'NON_REFUNDABLE';
+  const refundMethod = appt.payment_status === 'UNPAID' ? null : (appt.payment_method || 'MoMo Wallet');
+  const paymentStatus = appt.payment_status === 'UNPAID' ? 'UNPAID' : (refundAmount > 0 ? 'REFUNDED' : 'NON_REFUNDABLE');
 
   const updateQuery = `
     UPDATE appointments
@@ -866,10 +880,13 @@ exports.cancelAppointment = async (req, res) => {
       refund_method = $3,
       payment_status = $4,
       updated_at = NOW()
-    WHERE id = $5
+    WHERE id = $5 AND status NOT IN ('CANCELLED', 'COMPLETED') AND payment_status = $6
     RETURNING id
   `;
-  await pool.query(updateQuery, [cancelReason, refundAmount, refundMethod, paymentStatus, appointmentId]);
+  const update = await pool.query(updateQuery, [cancelReason, refundAmount, refundMethod, paymentStatus, appointmentId, appt.payment_status]);
+  if (!update.rowCount) {
+    throw new AppError(409, 'Appointment changed. Refresh before cancelling.', 'APPOINTMENT_CHANGED');
+  }
 
   const detailQuery = `
     SELECT
