@@ -9,6 +9,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 final class AppointmentTimeline {
     static final ZoneId ZONE = ZoneId.of("Asia/Ho_Chi_Minh");
@@ -34,7 +35,12 @@ final class AppointmentTimeline {
     static List<AppointmentDto> forTab(List<AppointmentDto> rows, long now, boolean history) {
         List<AppointmentDto> visible = new ArrayList<>();
         for (AppointmentDto row : rows) {
-            boolean past = !"CONFIRMED".equals(row.status) || row.starts_at_ms <= now;
+            String status = row.status == null ? "" : row.status.trim().toUpperCase(Locale.US);
+            // Chỉ COMPLETED/CANCELLED mới coi là đã kết thúc. CONFIRMED và PENDING
+            // (chưa tới giờ) đều thuộc tab Upcoming, bất kể đã thanh toán hay chưa
+            // (Pay at Clinic = CONFIRMED + UNPAID vẫn phải hiển thị).
+            boolean finished = "COMPLETED".equals(status) || "CANCELLED".equals(status);
+            boolean past = finished || row.starts_at_ms <= now;
             if (past == history) visible.add(row);
         }
         if (history) Collections.reverse(visible);

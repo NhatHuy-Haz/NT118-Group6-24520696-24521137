@@ -1,9 +1,7 @@
-const { paidBooking, calendarBooking, localStart, localNow } = require('../services/appointmentService');
-const confirmedBooking = `(${paidBooking} OR (a.status='CONFIRMED'
-  AND a.payment_method='Pay at Clinic' AND a.payment_status IN ('UNPAID','PAID')))`;
+const { activeBooking, calendarBooking, localStart, localNow } = require('../services/appointmentService');
 const historical = "a.status IN ('COMPLETED', 'CANCELLED')";
 const pool = require('../config/db');
-const { requireBookingContact } = require('../services/clinicBooking');
+const { assertClinicBookable } = require('../services/clinicBooking');
 const AppError = require('../utils/AppErorr');
 const { sendBookingConfirmationEmail } = require('../services/Mail/mailService');
 
@@ -375,15 +373,16 @@ exports.createAppointment = async (req, res) => {
   if (!clinicCheck.rows[0]) {
     throw new AppError(404, 'Clinic not found', 'CLINIC_NOT_FOUND');
   }
-  requireBookingContact(clinicCheck.rows[0]);
 
-  // 3. Kiểm tra dịch vụ tồn tại và thuộc về phòng khám
+  // 3. Kiểm tra dịch vụ tồn tại, thuộc phòng khám và vẫn đang được phép đặt
   const serviceCheck = await pool.query(
-    'SELECT id, name, price, duration_minutes FROM clinic_services WHERE id = $1 AND clinic_id = $2',
+    `SELECT id, name, price, duration_minutes
+     FROM clinic_services
+     WHERE id = $1 AND clinic_id = $2 AND status = 'Active'`,
     [serviceId, clinicId]
   );
   if (!serviceCheck.rows[0]) {
-    throw new AppError(404, 'Service not found at this clinic', 'SERVICE_NOT_FOUND');
+    throw new AppError(404, 'Service not found or is no longer bookable at this clinic', 'SERVICE_NOT_FOUND');
   }
   const service = serviceCheck.rows[0];
 
@@ -399,7 +398,11 @@ exports.createAppointment = async (req, res) => {
   // 7. Chốt chặn sức chứa: không cho đặt nếu khung giờ đã đầy
   await ensureSlotAvailable(clinicId, appointmentDate, appointmentTime);
 
-  // 8. Lưu vào database với payment_status = 'PAID'
+  // 8. Áp dụng quy tắc sẵn sàng đặt lịch dùng chung (địa chỉ, SĐT, giờ mở cửa,
+  // dịch vụ khả dụng và còn ít nhất một khung giờ trống trong tương lai).
+  await assertClinicBookable(clinicId, { hasValidatedSlot: true });
+
+  // 9. Lưu vào database với payment_status = 'PAID'
 // Payment confirmation is handled by the verified payment callback.
   const insertQuery = `
     INSERT INTO appointments (
@@ -546,9 +549,9 @@ exports.listAppointments = async (req, res) => {
   let orderClause = `ORDER BY ${localStart} DESC, a.id`;
   if (tab) {
     conditions.push('p.user_id=a.user_id AND p.deleted_at IS NULL');
-    if (tab === 'upcoming') conditions.push(confirmedBooking, `${localStart} > ${localNow}`);
-    if (tab === 'history') conditions.push(`(${historical} OR (${confirmedBooking} AND ${localStart} <= ${localNow}))`);
-    if (tab === 'timeline') conditions.push(`(${historical} OR (${confirmedBooking}))`);
+    if (tab === 'upcoming') conditions.push(activeBooking, `${localStart} > ${localNow}`);
+    if (tab === 'history') conditions.push(`(${historical} OR (${activeBooking} AND ${localStart} <= ${localNow}))`);
+    if (tab === 'timeline') conditions.push(`(${historical} OR (${activeBooking}))`);
     if (tab === 'schedule') {
       values.push(req.query.date);
       conditions.push(calendarBooking, `a.appointment_date = $${values.length}::date`);
@@ -774,24 +777,31 @@ exports.rescheduleAppointment = async (req, res) => {
     }
   }
 
-  // Kiểm tra dịch vụ mới nếu có đổi
-  let newPrice = appt.total_price;
-  if (newServiceId !== appt.service_id) {
-    const serviceCheck = await pool.query(
-      'SELECT id, price FROM clinic_services WHERE id = $1 AND clinic_id = $2',
-      [newServiceId, appt.clinic_id]
-    );
-    if (!serviceCheck.rows[0]) {
-      throw new AppError(404, 'Service not found at this clinic', 'SERVICE_NOT_FOUND');
-    }
-    newPrice = serviceCheck.rows[0].price;
+  // Kiểm tra dịch vụ mới (hoặc dịch vụ hiện tại) vẫn thuộc phòng khám và còn
+  // được phép đặt. Không cho dời lịch sang một dịch vụ đã bị tắt.
+  const serviceCheck = await pool.query(
+    `SELECT id, price
+     FROM clinic_services
+     WHERE id = $1 AND clinic_id = $2 AND status = 'Active'`,
+    [newServiceId, appt.clinic_id]
+  );
+  if (!serviceCheck.rows[0]) {
+    throw new AppError(404, 'Service not found or is no longer bookable at this clinic', 'SERVICE_NOT_FOUND');
   }
+  const newPrice = newServiceId !== appt.service_id ? serviceCheck.rows[0].price : appt.total_price;
 
   // Kiểm tra thời gian mới không trong quá khứ
   validateNotPastTime(newDate, newTime);
 
   // Kiểm tra giờ mở cửa và giờ nghỉ trưa của phòng khám
   await validateClinicHours(appt.clinic_id, newDate, newTime);
+
+  // Nếu đổi ngày/giờ, chốt chặn sức chứa của khung giờ mới.
+  const originalDate = String(appt.appointment_date).slice(0, 10);
+  const originalTime = String(appt.appointment_time).slice(0, 5);
+  if (newDate !== originalDate || newTime !== originalTime) {
+    await ensureSlotAvailable(appt.clinic_id, newDate, newTime);
+  }
 
   // Cập nhật
   const updateQuery = `
@@ -938,5 +948,7 @@ exports.cancelAppointment = async (req, res) => {
 exports.formatAppointment = formatAppointment;
 exports.calculateRefund = calculateRefund;
 exports.ensureSlotAvailable = ensureSlotAvailable;
+exports.validateNotPastTime = validateNotPastTime;
+exports.validateClinicHours = validateClinicHours;
 exports.SLOT_FULLY_BOOKED_MESSAGE = SLOT_FULLY_BOOKED_MESSAGE;
 

@@ -44,7 +44,7 @@ public class schedule_meeting extends Fragment {
         selectedDate = state == null ? dateAt(0) : state.getString("date", dateAt(0));
         Bundle selection = state == null ? getArguments() : state;
         String requestedPetId = selection == null ? null : selection.getString("pet_id");
-        selectedPetId = null;
+        selectedPetId = requestedPetId;
         timeline = view.findViewById(R.id.layout_timeline);
         status = view.findViewById(R.id.appointment_status);
 
@@ -78,19 +78,41 @@ public class schedule_meeting extends Fragment {
         renderDates(view);
         new PetRepository(requireContext()).list(result -> {
             if (getView() != view) return;
-            if (!result.isSuccess() || result.getData() == null) {
+            if (result == null || !result.isSuccess() || result.getData() == null) {
                 showStatus(R.string.schedule_pet_load_error);
                 return;
             }
             List<PetDto> pets = result.getData();
+            if (pets.isEmpty()) {
+                selectedPetId = null;
+                adapter.setData(pets, null);
+                timeline.removeAllViews();
+                showStatus(R.string.schedule_no_pets);
+                return;
+            }
+
+            // Keep the current/restored pet when it still exists; otherwise match
+            // Daily Care's default: select the first pet in backend order.
+            boolean stillExists = false;
+            if (selectedPetId != null) {
+                for (PetDto pet : pets) {
+                    if (selectedPetId.equals(pet.id)) {
+                        stillExists = true;
+                        break;
+                    }
+                }
+            }
+            if (!stillExists) {
+                selectedPetId = pets.get(0).id;
+            }
+
+            adapter.setData(pets, selectedPetId);
             for (int i = 0; i < pets.size(); i++) {
-                if (requestedPetId != null && requestedPetId.equals(pets.get(i).id)) {
-                    selectedPetId = requestedPetId;
+                if (selectedPetId.equals(pets.get(i).id)) {
                     chips.scrollToPosition(i);
                     break;
                 }
             }
-            adapter.setData(pets, selectedPetId);
             renderAppointments();
         });
     }
@@ -137,6 +159,7 @@ public class schedule_meeting extends Fragment {
     }
 
     private void showStatus(int message) {
+        if (timeline != null) timeline.removeAllViews();
         status.setText(message);
         status.setVisibility(View.VISIBLE);
     }

@@ -39,6 +39,8 @@ public class clinic_detail extends Fragment {
     private TextView tvWeekdayHours, tvSatHours, tvWeekdayLabel, tvSatLabel;
     private ImageView imgClinicPhoto;
     private ChipGroup chipGroupServices;
+    private View btnBookAppointment;
+    private boolean resumedOnce;
 
     @Nullable
     @Override
@@ -83,8 +85,14 @@ public class clinic_detail extends Fragment {
             });
         }
 
-        view.findViewById(R.id.btn_book_appointment).setEnabled(false);
-        view.findViewById(R.id.btn_book_appointment).setOnClickListener(v -> {
+        btnBookAppointment = view.findViewById(R.id.btn_book_appointment);
+        btnBookAppointment.setEnabled(true);
+        btnBookAppointment.setAlpha(0.5f);
+        btnBookAppointment.setOnClickListener(v -> {
+            if (!ClinicBooking.isBookable(currentDetail)) {
+                ClinicBooking.showComingSoon(requireContext());
+                return;
+            }
             Bundle bundle = new Bundle();
             bundle.putString("clinicId", clinicId);
             Navigation.findNavController(view).navigate(R.id.action_clinic_detail_to_booking, bundle);
@@ -119,6 +127,20 @@ public class clinic_detail extends Fragment {
             loadClinicServices(clinicId);
             loadClinicReviews(clinicId);
         }
+    }
+
+    /**
+     * Re-read the clinic when the owner returns to this screen so a fresh vet
+     * configuration (address/phone/hours/service/future slot) is reflected.
+     */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (resumedOnce && isAdded() && clinicId != null && !clinicId.isEmpty()) {
+            loadClinicData(clinicId);
+            loadClinicServices(clinicId);
+        }
+        resumedOnce = true;
     }
 
     private void loadClinicData(String id) {
@@ -160,9 +182,13 @@ public class clinic_detail extends Fragment {
     private void bindClinicData(ClinicDetailDto detail) {
         if (getView() == null) return;
         this.currentDetail = detail;
-        boolean ready = ClinicBooking.isReady(detail.getAddress(), detail.getPhoneNumber());
-        requireView().findViewById(R.id.btn_book_appointment).setEnabled(ready);
-        if (!ready) ClinicBooking.showComingSoon(requireContext());
+        boolean ready = ClinicBooking.isBookable(detail);
+        if (btnBookAppointment != null) {
+            // Keep the button clickable so tapping it can explain "Coming soon",
+            // but visually mark it as disabled while the clinic is being set up.
+            btnBookAppointment.setEnabled(true);
+            btnBookAppointment.setAlpha(ready ? 1f : 0.5f);
+        }
         if (tvNameHeader != null) tvNameHeader.setText(detail.getName());
         if (tvRating != null) tvRating.setText(String.format(Locale.US, "%.1f", detail.getRating()));
         if (tvViewAllReviews != null && detail.getReviewCount() > 0) {

@@ -38,6 +38,58 @@ const pick = (body, names) => {
 const hasField = (body, names) =>
   !!body && names.some((name) => Object.prototype.hasOwnProperty.call(body, name));
 
+/**
+ * Geocode a clinic address to lat/lng using OpenStreetMap Nominatim.
+ * - Skips empty / placeholder addresses.
+ * - Tries the full address first, then falls back to the last 3, then last 2
+ *   comma-separated segments (useful when the full street address is too specific).
+ * - Returns { latitude, longitude } or null when no result / on error.
+ */
+async function geocodeAddress(address) {
+  const raw = String(address || '').trim();
+  if (!raw || raw.toLowerCase() === 'updating') return null;
+
+  const parts = raw
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  const candidates = [raw];
+  if (parts.length > 3) candidates.push(parts.slice(-3).join(', '));
+  if (parts.length > 2) candidates.push(parts.slice(-2).join(', '));
+
+  // De-duplicate while preserving order.
+  const seen = new Set();
+  const queries = candidates.filter((q) => {
+    const key = q.toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  for (const query of queries) {
+    try {
+      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
+      const response = await fetch(url, {
+        headers: { 'User-Agent': 'PettieClinicApp/1.0' },
+      });
+      if (!response.ok) continue;
+      const data = await response.json();
+      if (Array.isArray(data) && data[0] && data[0].lat && data[0].lon) {
+        const latitude = parseFloat(data[0].lat);
+        const longitude = parseFloat(data[0].lon);
+        if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
+          return { latitude, longitude };
+        }
+      }
+    } catch (err) {
+      console.warn('[CLINIC] Geocode lookup failed:', err.message || err);
+    }
+  }
+
+  return null;
+}
+
 const parseList = (value) => {
   if (value === undefined || value === null || value === '') return [];
   if (Array.isArray(value)) return value;
@@ -266,7 +318,7 @@ exports.getDashboard = async (req, res) => {
 
   const statsResult = await pool.query(
     `SELECT
-       COUNT(*)::int AS total,
+       COUNT(*) FILTER (WHERE status <> 'PENDING')::int AS total,
        COUNT(*) FILTER (WHERE status = 'PENDING')::int AS pending,
        COUNT(*) FILTER (WHERE status = 'CONFIRMED')::int AS confirmed,
        COUNT(*) FILTER (WHERE status = 'COMPLETED')::int AS completed,
@@ -293,7 +345,7 @@ exports.getDashboard = async (req, res) => {
        COALESCE(SUM(a.total_price) FILTER (WHERE a.status = 'COMPLETED'), 0)::float AS revenue
      FROM appointments a
      JOIN clinic_services cs ON cs.id = a.service_id
-     WHERE a.clinic_id = $1 AND a.status <> 'CANCELLED'
+     WHERE a.clinic_id = $1 AND a.status NOT IN ('PENDING', 'CANCELLED')
      GROUP BY cs.id, cs.name
      ORDER BY booking_count DESC, cs.name ASC
      LIMIT 5`,
@@ -303,6 +355,7 @@ exports.getDashboard = async (req, res) => {
   const todayAppointmentsResult = await pool.query(
     `${appointmentSelect}
      WHERE a.clinic_id = $1 AND a.appointment_date = $2::date
+       AND a.status <> 'PENDING'
      ORDER BY a.appointment_time ASC, a.created_at ASC`,
     [req.clinicId, date]
   );
@@ -348,7 +401,7 @@ exports.getDashboard = async (req, res) => {
      FROM appointments
      WHERE clinic_id = $1
        AND appointment_date = $2::date
-       AND status <> 'CANCELLED'
+       AND status NOT IN ('PENDING', 'CANCELLED')
        AND appointment_time IS NOT NULL
        AND appointment_time <> ''
      GROUP BY 1
@@ -422,7 +475,7 @@ exports.getDashboard = async (req, res) => {
      FROM appointments
      WHERE clinic_id = $1
        AND appointment_date BETWEEN $2::date AND $3::date
-       AND status <> 'CANCELLED'
+       AND status NOT IN ('PENDING', 'CANCELLED')
      GROUP BY appointment_date::date
      ORDER BY appointment_date::date ASC`,
     [req.clinicId, weekStart, weekEnd]
@@ -569,21 +622,24 @@ exports.listAppointments = async (req, res) => {
   let orderClause;
 
   if (rawStatus === 'UPCOMING') {
-    conditions.push("a.status IN ('PENDING', 'CONFIRMED')");
+    // Upcoming tab: chỉ các lịch đã xác nhận (loại bỏ hoàn toàn PENDING).
+    conditions.push("a.status = 'CONFIRMED'");
     // Nearest upcoming appointments first.
     orderClause = `ORDER BY a.appointment_date ASC, ${timeOrderExpr} ASC, a.created_at ASC`;
   } else if (rawStatus !== 'ALL' && rawStatus !== '') {
-    if (!['PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED'].includes(rawStatus)) {
+    if (!['CONFIRMED', 'COMPLETED', 'CANCELLED'].includes(rawStatus)) {
       throw new AppError(400, 'Status must be ALL, UPCOMING, COMPLETED or CANCELLED', 'INVALID_STATUS_FILTER');
     }
     values.push(rawStatus);
     conditions.push(`a.status = $${values.length}`);
     orderClause =
-      rawStatus === 'PENDING' || rawStatus === 'CONFIRMED'
+      rawStatus === 'CONFIRMED'
         ? `ORDER BY a.appointment_date ASC, ${timeOrderExpr} ASC, a.created_at ASC`
         : `ORDER BY a.appointment_date DESC, ${timeOrderExpr} DESC, a.created_at DESC`;
   } else {
-    // ALL: upcoming (today onwards, not cancelled) first ASC, then past appointments DESC.
+    // ALL: ẩn các phiên thanh toán chưa hoàn tất (PENDING); upcoming (today onwards,
+    // not cancelled) first ASC, then past appointments DESC.
+    conditions.push("a.status <> 'PENDING'");
     orderClause = `ORDER BY
         (CASE WHEN ${upcomingExpr} THEN 0 ELSE 1 END) ASC,
         (CASE WHEN ${upcomingExpr} THEN a.appointment_date END) ASC,
@@ -1892,8 +1948,8 @@ async function loadClinic(clinicId) {
   return {
     ...clinic,
     rating: Number(clinic.rating) || 0,
-    latitude: Number(clinic.latitude),
-    longitude: Number(clinic.longitude),
+    latitude: clinic.latitude != null ? Number(clinic.latitude) : null,
+    longitude: clinic.longitude != null ? Number(clinic.longitude) : null,
     max_slots_per_hour: clinic.max_slots_per_hour,
     maxSlotsPerHour: clinic.max_slots_per_hour,
     opening_hours: openingHours,
@@ -1921,6 +1977,10 @@ exports.updateClinic = async (req, res) => {
     sets.push(`${column} = $${values.length}`);
   };
 
+  let updatedAddress = null;
+  const latitudeProvided = hasField(body, ['latitude']);
+  const longitudeProvided = hasField(body, ['longitude']);
+
   if (hasField(body, ['name'])) {
     const name = String(body.name || '').trim();
     if (!name) throw new AppError(400, 'Clinic name is required', 'CLINIC_NAME_REQUIRED');
@@ -1930,6 +1990,7 @@ exports.updateClinic = async (req, res) => {
     const address = String(body.address || '').trim();
     if (!address) throw new AppError(400, 'Address is required', 'CLINIC_ADDRESS_REQUIRED');
     addSet('address', address);
+    updatedAddress = address;
   }
   if (hasField(body, ['phoneNumber', 'phone_number'])) {
     addSet('phone_number', pick(body, ['phoneNumber', 'phone_number']) || null);
@@ -1947,19 +2008,29 @@ exports.updateClinic = async (req, res) => {
     }
     addSet('max_slots_per_hour', slots);
   }
-  if (hasField(body, ['latitude'])) {
+  if (latitudeProvided) {
     const latitude = toNumber(body.latitude, NaN);
     if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
       throw new AppError(400, 'Invalid latitude', 'INVALID_LATITUDE');
     }
     addSet('latitude', latitude);
   }
-  if (hasField(body, ['longitude'])) {
+  if (longitudeProvided) {
     const longitude = toNumber(body.longitude, NaN);
     if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
       throw new AppError(400, 'Invalid longitude', 'INVALID_LONGITUDE');
     }
     addSet('longitude', longitude);
+  }
+
+  // Auto-geocode when the address is updated but coordinates were not explicitly
+  // provided (web admin does not send lat/lng). Only applies to real addresses.
+  if (updatedAddress && !latitudeProvided && !longitudeProvided && updatedAddress.toLowerCase() !== 'updating') {
+    const coords = await geocodeAddress(updatedAddress);
+    if (coords) {
+      addSet('latitude', coords.latitude);
+      addSet('longitude', coords.longitude);
+    }
   }
 
   const openingHours = parseList(

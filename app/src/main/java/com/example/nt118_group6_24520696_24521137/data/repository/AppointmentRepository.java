@@ -90,12 +90,26 @@ public class AppointmentRepository {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                     callback.onResult(Resource.success(response.body().getData()));
                 } else {
-                    if (response.code() == 409) {
+                    String code = null;
+                    String msg = null;
+                    if (response.errorBody() != null) {
+                        try {
+                            ApiResponse<?> errorResponse = gson.fromJson(response.errorBody().charStream(), ApiResponse.class);
+                            if (errorResponse != null && errorResponse.getError() != null) {
+                                code = errorResponse.getError().getCode();
+                                msg = errorResponse.getError().getMessage();
+                            }
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    if (SLOT_FULLY_BOOKED_CODE.equals(code)) {
                         callback.onResult(Resource.error(SLOT_FULLY_BOOKED_MESSAGE, SLOT_FULLY_BOOKED_CODE));
                         return;
                     }
-                    String msg = extractError(response.errorBody(), "Không thể đặt lịch hẹn");
-                    callback.onResult(Resource.error(msg, null));
+                    if (msg == null || msg.trim().isEmpty()) {
+                        msg = "Không thể đặt lịch hẹn";
+                    }
+                    callback.onResult(Resource.error(msg, code));
                 }
             }
 

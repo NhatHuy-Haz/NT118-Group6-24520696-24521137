@@ -52,6 +52,7 @@ public class booking extends Fragment {
     private String selectedServiceId;
     private String selectedDateStandard; // YYYY-MM-DD
     private String selectedTimeStandard; // HH:mm
+    private boolean resumedOnce;
 
     private List<OpeningHourDto> openingHours = new ArrayList<>();
     private final List<ClinicServiceDto> topServices = new ArrayList<>();
@@ -260,6 +261,19 @@ public class booking extends Fragment {
         loadInitialData();
     }
 
+    /**
+     * Refresh clinic readiness/services/slots when the owner comes back to the
+     * booking form, so vet changes take effect without an app restart.
+     */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (resumedOnce) {
+            loadClinicAndServices();
+        }
+        resumedOnce = true;
+    }
+
     private void setupModeUI() {
         if (MODE_RESCHEDULE.equals(currentMode)) {
             if (tvBookingTitle != null) tvBookingTitle.setText("Reschedule Appointment");
@@ -329,9 +343,17 @@ public class booking extends Fragment {
             if (res != null && res.isSuccess() && res.getData() != null) {
                 if (getView() == null) return;
                 if (!MODE_RESCHEDULE.equals(currentMode)) {
-                    boolean ready = ClinicBooking.isReady(res.getData().getAddress(), res.getData().getPhoneNumber());
-                    btnSubmit.setEnabled(ready);
-                    if (!ready) ClinicBooking.showComingSoon(requireContext());
+                    boolean eligible = ClinicBooking.isBookable(res.getData());
+                    btnSubmit.setEnabled(eligible);
+                    if (!eligible) {
+                        if (!resumedOnce) {
+                            ClinicBooking.showComingSoon(requireContext());
+                        } else {
+                            Toast.makeText(requireContext(),
+                                    R.string.clinic_not_ready,
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    }
                 }
                 if (clinicName == null || clinicName.isEmpty()) {
                     clinicName = res.getData().getName();

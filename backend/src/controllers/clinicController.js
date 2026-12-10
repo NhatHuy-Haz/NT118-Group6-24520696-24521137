@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const AppError = require('../utils/AppErorr');
+const { loadEligibility } = require('../services/clinicBooking');
 
 /**
  * 1. GET /v1/clinics
@@ -123,8 +124,13 @@ exports.listClinics = async (req, res) => {
 
   const { rows } = await pool.query(query, values);
 
+  // Attach the shared booking-eligibility flags to every clinic. Still-configuring
+  // clinics stay in discovery, but the app disables their booking action.
+  const eligibilityByClinic = await loadEligibility(rows.map((row) => row.id));
+
   const formattedRows = rows.map((r) => ({
     ...r,
+    ...(eligibilityByClinic.get(String(r.id)) || {}),
     id: r.id,
     name: r.name,
     address: r.address,
@@ -138,8 +144,8 @@ exports.listClinics = async (req, res) => {
     imageUrl: r.avatar_url || '',
     avatar_url: r.avatar_url || '',
     avatarUrl: r.avatar_url || '',
-    latitude: Number(r.latitude),
-    longitude: Number(r.longitude),
+    latitude: r.latitude != null ? Number(r.latitude) : null,
+    longitude: r.longitude != null ? Number(r.longitude) : null,
     open_time: r.open_time || '08:00',
     openTime: r.open_time || '08:00',
     close_time: r.close_time || '20:00',
@@ -286,8 +292,10 @@ exports.getClinic = async (req, res) => {
   }));
 
   const r = rows[0];
+  const eligibilityByClinic = await loadEligibility([r.id]);
   const clinicData = {
     ...r,
+    ...(eligibilityByClinic.get(String(r.id)) || {}),
     id: r.id,
     name: r.name,
     address: r.address,
@@ -301,8 +309,8 @@ exports.getClinic = async (req, res) => {
     imageUrl: r.avatar_url || '',
     avatar_url: r.avatar_url || '',
     avatarUrl: r.avatar_url || '',
-    latitude: Number(r.latitude),
-    longitude: Number(r.longitude),
+    latitude: r.latitude != null ? Number(r.latitude) : null,
+    longitude: r.longitude != null ? Number(r.longitude) : null,
     open_time: r.open_time || '08:00',
     openTime: r.open_time || '08:00',
     close_time: r.close_time || '20:00',

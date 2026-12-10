@@ -514,7 +514,6 @@
                 var s = label.toLowerCase();
                 var cls = s === 'completed' ? 'badge-completed'
                     : s === 'cancelled' ? 'badge-cancelled'
-                    : s === 'pending' ? 'badge-pending'
                     : 'badge-confirmed';
                 return '<span class="badge ' + cls + ' px-2 py-1 rounded">' + label + '</span>';
             }
@@ -560,9 +559,7 @@
                 var petLabel = petName + (species ? ' - ' + species : '');
 
                 var actionBtn;
-                if (status === 'PENDING') {
-                    actionBtn = '<button type="button" class="btn btn-complete" data-action="confirm" data-id="' + row.id + '">Confirm</button>';
-                } else if (status === 'CONFIRMED') {
+                if (status === 'CONFIRMED') {
                     actionBtn = '<button type="button" class="btn btn-complete" data-action="complete" data-id="' + (row.id || '') + '">Complete</button>';
                 } else if (status === 'COMPLETED') {
                     var medicalRecordId = row.medical_record_id || row.medicalRecordId || '';
@@ -722,7 +719,7 @@
             }
 
             document.addEventListener('click', async function (event) {
-                var btn = event.target.closest('button[data-action="complete"], button[data-action="confirm"]');
+                var btn = event.target.closest('button[data-action="complete"]');
                 if (!btn) return;
                 event.preventDefault();
                 var id = btn.getAttribute('data-id');
@@ -731,7 +728,7 @@
                 try {
                     var res = await window.PettieAdminApi.apiFetch('/clinic-admin/appointments/' + encodeURIComponent(id) + '/status', {
                         method: 'PATCH',
-                        body: { status: btn.dataset.action === 'confirm' ? 'CONFIRMED' : 'COMPLETED' }
+                        body: { status: 'COMPLETED' }
                     });
                     if (res && res.success) {
                         await loadAppointments();

@@ -27,6 +27,12 @@ public class ClinicDto implements Serializable {
     @SerializedName("is_open")
     public Boolean isOpen;
 
+    @SerializedName("is_bookable")
+    public Boolean bookable;
+
+    @SerializedName("booking_missing")
+    public java.util.List<String> bookingMissing;
+
     @SerializedName("open_time")
     public String openTime;
 

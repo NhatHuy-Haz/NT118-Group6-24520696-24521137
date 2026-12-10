@@ -74,6 +74,7 @@ public class finding_clinic extends Fragment {
     private int currentSort = SORT_DEFAULT;
     private boolean openNowOnly = false;
     private String lastQuery = null;
+    private boolean resumedOnce;
 
     private double userLat = 0.0;
     private double userLng = 0.0;
@@ -127,7 +128,7 @@ public class finding_clinic extends Fragment {
         imgFilterClinic = view.findViewById(R.id.img_filter_clinic);
 
         adapter = new ClinicAdapter(clinic -> {
-            if (!ClinicBooking.isReady(clinic.getAddress(), clinic.getPhoneNumber())) {
+            if (!ClinicBooking.isBookable(clinic)) {
                 ClinicBooking.showComingSoon(requireContext());
                 return;
             }
@@ -201,6 +202,21 @@ public class finding_clinic extends Fragment {
         outState.putInt("clinic_sort", currentSort);
         outState.putBoolean("clinic_open_now", openNowOnly);
         super.onSaveInstanceState(outState);
+    }
+
+    /**
+     * Re-fetch when the owner comes back to the discovery list so a clinic that the
+     * vet has just finished configuring immediately becomes bookable (or stops
+     * being bookable) without restarting the app.
+     */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (resumedOnce && isAdded()) {
+            String query = etSearchClinic != null ? etSearchClinic.getText().toString().trim() : lastQuery;
+            fetchClinics(query);
+        }
+        resumedOnce = true;
     }
 
     private void fetchClinics(String query) {

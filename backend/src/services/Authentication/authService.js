@@ -102,7 +102,7 @@ async function registerClinicAdmin({ clinicName, email, password }) {
       `INSERT INTO clinics (name, address, phone_number, email, latitude, longitude)
        VALUES ($1, $2, $3, $4, $5, $6)
        RETURNING id, name`,
-      [clinicName.trim(), 'Updating', null, email, 10.776889, 106.700806]
+      [clinicName.trim(), 'Updating', null, email, null, null]
     );
     const clinic = clinicRes.rows[0];
 

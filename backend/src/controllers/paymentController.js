@@ -1,7 +1,12 @@
 const pool = require('../config/db');
-const { requireBookingContact } = require('../services/clinicBooking');
+const { assertClinicBookable } = require('../services/clinicBooking');
 const { DEPLOYED_BACKEND_ORIGIN } = require('../../network.json');
-const { formatAppointment, ensureSlotAvailable } = require('./appointmentController');
+const {
+  formatAppointment,
+  ensureSlotAvailable,
+  validateNotPastTime,
+  validateClinicHours,
+} = require('./appointmentController');
 const AppError = require('../utils/AppErorr');
 const {
   getStripe,
@@ -215,19 +220,25 @@ exports.createPayment = async (req, res) => {
 
     const serviceQuery = `SELECT s.id, s.price, c.address, c.phone_number
       FROM clinic_services s JOIN clinics c ON c.id = s.clinic_id
-      WHERE s.id = $1 AND s.clinic_id = $2`;
+      WHERE s.id = $1 AND s.clinic_id = $2 AND s.status = 'Active'`;
     const { rows: serviceRows } = await pool.query(serviceQuery, [targetServiceId, targetClinicId]);
     if (serviceRows.length === 0) {
-      throw new AppError(404, 'Service not found at this clinic', 'SERVICE_NOT_FOUND');
+      throw new AppError(404, 'Service not found or is no longer bookable at this clinic', 'SERVICE_NOT_FOUND');
     }
 
-    requireBookingContact(serviceRows[0]);
     const amount = Number(serviceRows[0].price);
     const bookingCode = await generateBookingCode();
     const isCash = paymentMode === 'cash';
 
+    // Cùng một bộ quy tắc với POST /appointments: thời gian phải ở tương lai,
+    // nằm trong giờ mở cửa (trừ giờ nghỉ), còn chỗ và phòng khám đang sẵn sàng.
+    validateNotPastTime(targetDate, targetTime);
+    await validateClinicHours(targetClinicId, targetDate, targetTime);
+
     // Chốt chặn sức chứa: không cho tạo lịch nếu khung giờ đã đầy
     await ensureSlotAvailable(targetClinicId, targetDate, targetTime);
+
+    await assertClinicBookable(targetClinicId, { hasValidatedSlot: true });
 
     const insertQuery = `
       INSERT INTO appointments (

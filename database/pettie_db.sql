@@ -281,8 +281,8 @@ CREATE TABLE IF NOT EXISTS clinics (
     description TEXT,
     rating NUMERIC(2, 1) DEFAULT 5.0,
     review_count INT NOT NULL DEFAULT 0,
-    latitude NUMERIC(10, 7) NOT NULL,
-    longitude NUMERIC(10, 7) NOT NULL,
+    latitude NUMERIC(10, 7),
+    longitude NUMERIC(10, 7),
     max_slots_per_hour INT NOT NULL DEFAULT 3,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()

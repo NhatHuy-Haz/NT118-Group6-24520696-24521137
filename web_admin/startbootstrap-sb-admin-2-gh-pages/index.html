@@ -612,7 +612,6 @@
                 var s = String(status || '').toLowerCase();
                 if (s === 'completed') return 'badge-completed';
                 if (s === 'cancelled') return 'badge-cancelled';
-                if (s === 'pending') return 'badge-pending';
                 return 'badge-confirmed';
             }
 
@@ -661,9 +660,7 @@
                 var petLabel = petName + (species ? ' - ' + species : '');
                 var statusUpper = String(status).toUpperCase();
                 var actionBtn = '';
-                if (statusUpper === 'PENDING') {
-                    actionBtn = '<button type="button" class="btn btn-complete btn-sm btn-success px-2 py-1 mr-1" data-action="confirm" data-id="' + row.id + '">Confirm</button>';
-                } else if (statusUpper === 'CONFIRMED') {
+                if (statusUpper === 'CONFIRMED') {
                     actionBtn = '<button type="button" class="btn btn-complete btn-sm btn-success px-2 py-1 mr-1" data-action="complete" data-id="' + row.id + '">Complete</button>';
                 } else if (statusUpper === 'COMPLETED') {
                     var medicalRecordId = row.medical_record_id || row.medicalRecordId || '';
@@ -784,13 +781,13 @@
             }
 
             document.addEventListener('click', function (event) {
-                var btn = event.target.closest('button[data-action="complete"], button[data-action="confirm"]');
+                var btn = event.target.closest('button[data-action="complete"]');
                 if (!btn) return;
                 event.preventDefault();
                 var id = btn.getAttribute('data-id');
                 var row = btn.closest('tr');
                 if (row && row.getAttribute('data-status') === 'confirmed') {
-                    updateAppointmentStatus(id, btn.dataset.action === 'confirm' ? 'CONFIRMED' : 'COMPLETED');
+                    updateAppointmentStatus(id, 'COMPLETED');
                 }
             });
 

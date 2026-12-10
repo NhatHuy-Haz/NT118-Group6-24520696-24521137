@@ -1,10 +1,34 @@
 package com.example.nt118_group6_24520696_24521137;
 
 import android.content.Context;
+
 import androidx.appcompat.app.AlertDialog;
 
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicDetailDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.ClinicDto;
+
+/**
+ * Clinic booking readiness.
+ *
+ * The authoritative rule lives on the backend (shared by the clinic API and every
+ * appointment-creation endpoint). The app only consumes the `is_bookable` flag so
+ * discovery/detail/booking all agree with what the backend will accept.
+ */
 final class ClinicBooking {
     private ClinicBooking() {}
+
+    static boolean isBookable(ClinicDto clinic) {
+        if (clinic == null) return false;
+        if (clinic.bookable != null) return clinic.bookable;
+        // Older backend without the flag: fall back to the contact-only check.
+        return isReady(clinic.getAddress(), clinic.getPhoneNumber());
+    }
+
+    static boolean isBookable(ClinicDetailDto clinic) {
+        if (clinic == null) return false;
+        if (clinic.bookable != null) return clinic.bookable;
+        return isReady(clinic.getAddress(), clinic.getPhoneNumber());
+    }
 
     static boolean isReady(String address, String phone) {
         return hasText(address) && hasText(phone);
