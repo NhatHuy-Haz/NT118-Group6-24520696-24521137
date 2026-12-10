@@ -339,7 +339,7 @@
                                 android:layout_weight="1"
                                 android:fontFamily="@font/figtree"
                                 android:gravity="end"
-                                android:text="MoMo Wallet"
+                                tools:text="Pay at Clinic"
                                 android:textAlignment="viewEnd"
                                 android:textColor="@color/txt_primary"
                                 android:textFontWeight="600"

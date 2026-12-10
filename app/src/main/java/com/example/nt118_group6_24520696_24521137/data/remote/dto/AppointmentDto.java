@@ -245,7 +245,7 @@ public class AppointmentDto implements Serializable {
     }
 
     public String getPaymentMethod() {
-        return paymentMethod != null ? paymentMethod : (payment_method != null ? payment_method : "MoMo Wallet");
+        return paymentMethod != null ? paymentMethod : (payment_method != null ? payment_method : "Pay at Clinic");
     }
 
     public String getPaymentStatus() {

@@ -245,7 +245,7 @@ function formatAppointment(row) {
   const customerName = row.customer_name || row.user_name || '';
   const customerEmail = row.customer_email || row.user_email || '';
   const totalPrice = Number(row.total_price) || 0;
-  const paymentMethod = row.payment_method || 'MoMo Wallet';
+  const paymentMethod = row.payment_method || 'Pay at Clinic';
   const paymentStatus = row.payment_status || (row.status === 'CANCELLED' ? (row.refund_amount > 0 ? 'REFUNDED' : 'NON_REFUNDABLE') : 'PAID');
   const refundAmount = Number(row.refund_amount) || 0;
   const refundMethod = row.refund_method || (row.status === 'CANCELLED' && paymentStatus !== 'UNPAID' ? paymentMethod : null);
@@ -337,7 +337,7 @@ function formatAppointment(row) {
 
 /**
  * 1. POST /v1/appointments
- * Đặt lịch hẹn mới và ghi nhận phương thức thanh toán ("MoMo Wallet" hoặc "ZaloPay")
+ * Đặt lịch hẹn mới và ghi nhận phương thức thanh toán (Stripe "Credit Card" hoặc "Pay at Clinic")
  */
 exports.createAppointment = async (req, res) => {
   const userId = req.userId || (req.user && req.user.id);
@@ -348,7 +348,7 @@ exports.createAppointment = async (req, res) => {
   const serviceId = body.serviceId || body.service_id;
   const appointmentDate = body.appointmentDate || body.appointment_date;
   let appointmentTime = body.appointmentTime || body.appointment_time;
-  const paymentMethod = body.paymentMethod || body.payment_method || 'MoMo Wallet';
+  const paymentMethod = body.paymentMethod || body.payment_method || 'Pay at Clinic';
 
   if (appointmentTime.length === 5) {
     // e.g. "09:30"
@@ -716,8 +716,8 @@ exports.getCancelPreview = async (req, res) => {
       appointmentTime: appt.appointment_time ? appt.appointment_time.slice(0, 5) : '',
       total_price: Number(appt.total_price),
       totalPrice: Number(appt.total_price),
-      payment_method: appt.payment_method || 'MoMo Wallet',
-      paymentMethod: appt.payment_method || 'MoMo Wallet',
+      payment_method: appt.payment_method || 'Pay at Clinic',
+      paymentMethod: appt.payment_method || 'Pay at Clinic',
       hours_diff: refundCalc.hoursDiff,
       hoursDiff: refundCalc.hoursDiff,
       tier: refundCalc.tier,
@@ -727,8 +727,8 @@ exports.getCancelPreview = async (req, res) => {
       refundAmount: refundCalc.refundAmount,
       cancellation_fee: refundCalc.cancellationFee,
       cancellationFee: refundCalc.cancellationFee,
-      refund_method: appt.payment_method || 'MoMo Wallet',
-      refundMethod: appt.payment_method || 'MoMo Wallet',
+      refund_method: appt.payment_method || 'Pay at Clinic',
+      refundMethod: appt.payment_method || 'Pay at Clinic',
       refund_message: refundCalc.refundMessage,
       refundMessage: refundCalc.refundMessage,
       policy_message: refundCalc.policyMessage,
@@ -878,7 +878,7 @@ exports.cancelAppointment = async (req, res) => {
   // Tính toán số tiền hoàn và thông báo theo 3 mốc thời gian
   const refundCalc = refundForAppointment(appt);
   const refundAmount = refundCalc.refundAmount;
-  const refundMethod = appt.payment_status === 'UNPAID' ? null : (appt.payment_method || 'MoMo Wallet');
+  const refundMethod = appt.payment_status === 'UNPAID' ? null : (appt.payment_method || 'Pay at Clinic');
   const paymentStatus = appt.payment_status === 'UNPAID' ? 'UNPAID' : (refundAmount > 0 ? 'REFUNDED' : 'NON_REFUNDABLE');
 
   const updateQuery = `

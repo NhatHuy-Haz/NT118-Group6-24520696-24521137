@@ -679,7 +679,7 @@ public class booking extends Fragment {
                         selectedServiceId,
                         selectedDateStandard,
                         selectedTimeStandard,
-                        "MoMo Wallet"
+                        "Pay at Clinic"
                 );
                 appointmentRepository.createAppointment(req, res -> {
                     if (res != null && res.isSuccess()) {

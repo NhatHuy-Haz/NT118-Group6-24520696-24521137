@@ -17,9 +17,6 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'repeat_type_enum') THEN
         CREATE TYPE repeat_type_enum AS ENUM ('once', 'daily', 'weekly');
     END IF;
-    IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'appointment_status_enum') THEN
-        CREATE TYPE appointment_status_enum AS ENUM ('scheduled', 'completed', 'cancelled');
-    END IF;
 END $$;
 
 -- 2. Tạo bảng users
@@ -591,7 +588,7 @@ CREATE TABLE IF NOT EXISTS appointments (
     appointment_time VARCHAR(10) NOT NULL,
     status VARCHAR(30) NOT NULL DEFAULT 'CONFIRMED' CHECK (status IN ('PENDING', 'CONFIRMED', 'COMPLETED', 'CANCELLED')),
     total_price NUMERIC(12, 2) NOT NULL DEFAULT 0,
-    payment_method VARCHAR(50) NOT NULL DEFAULT 'MoMo Wallet',
+    payment_method VARCHAR(50) NOT NULL DEFAULT 'Pay at Clinic',
     payment_status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
     transaction_id VARCHAR(100),
     refund_amount NUMERIC(12, 2) NOT NULL DEFAULT 0,
@@ -622,7 +619,7 @@ SELECT
   '10:00',
   'CONFIRMED',
   150000.00,
-  'MoMo Wallet',
+  'Pay at Clinic',
   NULL,
   NOW()
 FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
@@ -643,7 +640,7 @@ SELECT
   '14:30',
   'COMPLETED',
   350000.00,
-  'ZaloPay',
+  'Credit Card',
   NULL,
   NOW() - INTERVAL '10 days'
 FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
@@ -664,7 +661,7 @@ SELECT
   '09:00',
   'CANCELLED',
   220000.00,
-  'MoMo Wallet',
+  'Pay at Clinic',
   'Bận việc đột xuất không thể đưa thú cưng đi khám đúng hẹn',
   NOW() - INTERVAL '20 days'
 FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
@@ -679,7 +676,7 @@ SELECT
   'b4444444-4444-4444-8444-444444444444', '#PT-7701', u.id,
   'd1111111-1111-4111-8111-111111111111', 'c1111111-1111-4111-8111-111111111111',
   'a6ed6544-4e5c-44e1-b41e-3adad7fce8fe',
-  (CURRENT_DATE - INTERVAL '12 days')::date, '10:00', 'COMPLETED', 150000.00, 'MoMo Wallet', 'PAID',
+  (CURRENT_DATE - INTERVAL '12 days')::date, '10:00', 'COMPLETED', 150000.00, 'Pay at Clinic', 'PAID',
   NOW() - INTERVAL '12 days'
 FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
 ON CONFLICT (id) DO NOTHING;
@@ -692,7 +689,7 @@ SELECT
   'b5555555-5555-4555-8555-555555555555', '#PT-7702', u.id,
   'd1111111-1111-4111-8111-111111111111', 'c4444444-4444-4444-8444-444444444444',
   'f0584736-1280-4bcf-a5fa-c89a1829b4b4',
-  (CURRENT_DATE - INTERVAL '30 days')::date, '11:00', 'COMPLETED', 200000.00, 'ZaloPay', 'PAID',
+  (CURRENT_DATE - INTERVAL '30 days')::date, '11:00', 'COMPLETED', 200000.00, 'Credit Card', 'PAID',
   NOW() - INTERVAL '30 days'
 FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
 ON CONFLICT (id) DO NOTHING;
@@ -705,7 +702,7 @@ SELECT
   'b6666666-6666-4666-8666-666666666666', '#PT-7703', u.id,
   'd1111111-1111-4111-8111-111111111111', 'c6666666-6666-4666-8666-666666666666',
   '253e26a4-3532-4803-ae67-cd4cace9ced2',
-  (CURRENT_DATE - INTERVAL '55 days')::date, '09:30', 'COMPLETED', 180000.00, 'MoMo Wallet', 'PAID',
+  (CURRENT_DATE - INTERVAL '55 days')::date, '09:30', 'COMPLETED', 180000.00, 'Pay at Clinic', 'PAID',
   NOW() - INTERVAL '55 days'
 FROM users u WHERE u.email = 'pvnhathuy202@gmail.com'
 ON CONFLICT (id) DO NOTHING;
@@ -728,7 +725,7 @@ SELECT
   '09:00',
   'COMPLETED',
   20.00,
-  'MoMo Wallet',
+  'Pay at Clinic',
   'PAID',
   NOW() - (v.days_ago::text || ' days')::interval
 FROM (VALUES

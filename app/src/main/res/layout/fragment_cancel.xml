@@ -195,7 +195,7 @@
                             android:textColor="@color/txt_primary"
                             android:textFontWeight="600"
                             android:textSize="14sp"
-                            tools:text="MoMo Wallet" />
+                            tools:text="Pay at Clinic" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

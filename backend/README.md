@@ -40,7 +40,6 @@ Feature-specific configuration can be supplied when you enable each integration:
 | Firebase sign-in | Provide Google Application Default Credentials via the runtime identity or set `GOOGLE_APPLICATION_CREDENTIALS` to the absolute path of your own service-account file outside the checkout. |
 | Pawly Assistant | Clear the example `GEMINI_API_KEY` value in your local copy. Set your own key for model-backed replies and optionally set `GEMINI_MODEL`. Local roster lookups use PostgreSQL. |
 | Stripe checkout | Set `STRIPE_SECRET_KEY` for checkout and `STRIPE_WEBHOOK_SECRET` for signed webhooks. Match `STRIPE_CURRENCY` to clinic prices. Configure `DEPLOYED_BACKEND_ORIGIN` in `network.json` for browser redirects. |
-| MoMo and ZaloPay sandbox | Set the provider credentials (`MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY` or `ZALOPAY_APP_ID`, `ZALOPAY_KEY1`, `ZALOPAY_KEY2`). Supply the appropriate create and query URLs with `MOMO_ENDPOINT` and `MOMO_QUERY_ENDPOINT` or `ZALOPAY_ENDPOINT` and `ZALOPAY_QUERY_ENDPOINT`. Set a provider-reachable `PAYMENT_CALLBACK_ORIGIN` in `network.json` or override individual URLs with `MOMO_REDIRECT_URL`, `MOMO_IPN_URL` or `ZALOPAY_CALLBACK_URL`. |
 
 ## Initialize PostgreSQL
 

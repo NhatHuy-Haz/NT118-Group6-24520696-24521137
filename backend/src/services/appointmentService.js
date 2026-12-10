@@ -2,7 +2,7 @@ const verifiedPayment = "a.payment_status='PAID' AND NULLIF(btrim(a.transaction_
 // Chỉ dùng cho mục đích doanh thu / hoá đơn: đã xác nhận VÀ đã thanh toán có mã giao dịch.
 const paidBooking = `a.status='CONFIRMED' AND ${verifiedPayment}`;
 // Lịch hẹn đang hiệu lực, KHÔNG phụ thuộc phương thức hay trạng thái thanh toán:
-//  - CONFIRMED: đã chốt (Stripe/MoMo/ZaloPay PAID hoặc "Pay at Clinic" UNPAID).
+//  - CONFIRMED: đã chốt (Stripe "Credit Card" PAID hoặc "Pay at Clinic" UNPAID).
 //  - PENDING: đang trong phiên thanh toán; chỉ tính trong 1 giờ đầu để các phiên
 //    thanh toán bị bỏ dở (Stripe chưa hoàn tất) không tồn đọng trong tab Upcoming.
 const activeBooking = `(a.status='CONFIRMED' OR (a.status='PENDING' AND a.created_at > now() - interval '1 hour'))`;

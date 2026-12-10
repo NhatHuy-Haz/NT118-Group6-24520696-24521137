@@ -145,7 +145,7 @@ public class cancel extends BottomSheetDialogFragment {
 
         // Hiển thị Refund Method đúng bằng paymentMethod của lịch hẹn đó
         if (tvRefundMethod != null) {
-            tvRefundMethod.setText(paymentMethod != null && !paymentMethod.trim().isEmpty() ? paymentMethod : "MoMo Wallet");
+            tvRefundMethod.setText(paymentMethod != null && !paymentMethod.trim().isEmpty() ? paymentMethod : "Pay at Clinic");
         }
 
         if (tvPolicy != null) {
