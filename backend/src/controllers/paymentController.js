@@ -7,14 +7,14 @@ const {
   validateNotPastTime,
   validateClinicHours,
 } = require('./appointmentController');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const {
   getStripe,
   isStripeConfigured,
   getStripeCurrency,
   toStripeUnitAmount,
 } = require('../services/stripeService');
-const { sendBookingConfirmationEmail } = require('../services/Mail/mailService');
+const { sendBookingConfirmationEmail } = require('../services/mail/mailService');
 
 /**
  * Gửi email xác nhận đặt lịch theo kiểu fire-and-forget: KHÔNG await để không

@@ -10,7 +10,7 @@ const path = require('path');
 const { Client } = require('pg');
 require('dotenv').config();
 
-const SQL_FILE = path.join(__dirname, '..', '..', 'database', 'pettie_db.sql');
+const SQL_FILE = path.join(__dirname, '..', '..', '..', 'database', 'pettie_db.sql');
 const SCRATCH_DB = 'pettie_seed_test';
 
 const baseConfig = {

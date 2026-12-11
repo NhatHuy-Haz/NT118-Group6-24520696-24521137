@@ -5,14 +5,14 @@
  *  - health summary / medical history / record detail endpoints
  *  - all 12 /uploads/health files return HTTP 200 with the right content type
  *
- * Usage: node scripts/http-smoke-test.js
+ * Usage: node scripts/tests/http-smoke-test.js
  */
 
 const path = require('path');
 const { spawn } = require('child_process');
 
-const BACKEND_DIR = path.join(__dirname, '..');
-const { TEST_HOST, SMOKE_PORT: PORT } = require('../network.json');
+const BACKEND_DIR = path.join(__dirname, '../..');
+const { TEST_HOST, SMOKE_PORT: PORT } = require('../../network.json');
 const BASE = `http://${TEST_HOST}:${PORT}`;
 
 const HEALTH_FILES = [

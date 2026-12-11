@@ -2,10 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 
-const HEALTH_DIR = path.join(process.cwd(), 'uploads', 'health');
-const CLINIC_DIR = path.join(process.cwd(), 'uploads', 'clinics');
+const HEALTH_DIR = path.join(__dirname, '../../uploads', 'health');
+const CLINIC_DIR = path.join(__dirname, '../../uploads', 'clinics');
 fs.mkdirSync(HEALTH_DIR, { recursive: true });
 fs.mkdirSync(CLINIC_DIR, { recursive: true });
 

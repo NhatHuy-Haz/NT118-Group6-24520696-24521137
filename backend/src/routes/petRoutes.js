@@ -2,7 +2,7 @@ const router = require('express').Router();
 const controller = require('../controllers/petController');
 const requireAuth = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const schemas = require('../validators/petSchemas');
 const { uploadPetAvatar } = require('../middlewares/petUpdateAva'); // Middleware upload file
 

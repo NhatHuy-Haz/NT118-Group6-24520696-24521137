@@ -3,8 +3,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { OAuth2Client } = require('google-auth-library');
 const pool = require('../../config/db');
-const AppError = require('../../utils/AppErorr');
-const { createAndSendOtp, verifyOtp } = require('../Mail/otpService');
+const AppError = require('../../utils/AppError');
+const { createAndSendOtp, verifyOtp } = require('../mail/otpService');
 
 const resetTokenError = () =>
   new AppError(400, 'Password reset session has expired', 'RESET_TOKEN_INVALID');

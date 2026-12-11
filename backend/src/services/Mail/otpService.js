@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const pool = require('../../config/db');
-const AppError = require('../../utils/AppErorr');
+const AppError = require('../../utils/AppError');
 const { sendOtpMail } = require('./mailService');
 
 const MAX_ATTEMPTS = 5;

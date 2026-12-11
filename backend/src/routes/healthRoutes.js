@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const controller = require('../controllers/healthController');
 const requireAuth = require('../middlewares/auth');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const schemas = require('../validators/healthSchemas');
 
 router.use(requireAuth);

@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const pool = require('../config/db');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 
 const formatDate = (value) => {
   if (!value) return null;

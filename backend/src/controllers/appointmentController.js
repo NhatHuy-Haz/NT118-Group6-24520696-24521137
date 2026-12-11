@@ -2,8 +2,8 @@ const { activeBooking, calendarBooking, localStart, localNow } = require('../ser
 const historical = "a.status IN ('COMPLETED', 'CANCELLED')";
 const pool = require('../config/db');
 const { assertClinicBookable } = require('../services/clinicBooking');
-const AppError = require('../utils/AppErorr');
-const { sendBookingConfirmationEmail } = require('../services/Mail/mailService');
+const AppError = require('../utils/AppError');
+const { sendBookingConfirmationEmail } = require('../services/mail/mailService');
 
 const SLOT_FULLY_BOOKED_MESSAGE = 'This time slot is fully booked. Please select another time.';
 const DEFAULT_MAX_SLOTS_PER_HOUR = 3;

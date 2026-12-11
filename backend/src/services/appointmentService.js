@@ -11,7 +11,7 @@ const localNow = "(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')";
 const calendarBooking = `((${activeBooking}) OR (a.status='COMPLETED' AND ${localStart} <= ${localNow}))`;
 
 async function appointments(userId, petId, date, db) {
-  const { rowLimits, QUERY_TIMEOUT_MS } = require('../config/chatLimits');
+  const { rowLimits, QUERY_TIMEOUT_MS } = require('../config/chat/chatLimits');
   const period = date ? 'a.appointment_date=$3::date' : `${localStart} > ${localNow}`;
   const { rows } = await db.query({
     text: `SELECT p.name AS pet_name,s.name AS title,a.appointment_date::text,

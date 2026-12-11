@@ -2,9 +2,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const multer = require('multer');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 
-const PET_UPLOAD_DIR = path.join(process.cwd(), 'uploads', 'pets');
+const PET_UPLOAD_DIR = path.join(__dirname, '../../uploads', 'pets');
 fs.mkdirSync(PET_UPLOAD_DIR, { recursive: true });
 
 const ALLOWED_TYPES = {

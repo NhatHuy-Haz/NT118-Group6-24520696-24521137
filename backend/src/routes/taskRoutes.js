@@ -3,7 +3,7 @@ const controller = require('../controllers/taskController');
 const requireAuth = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
 const validateQuery = require('../middlewares/validateQuery');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const schemas = require('../validators/taskSchemas');
 
 router.use(requireAuth);

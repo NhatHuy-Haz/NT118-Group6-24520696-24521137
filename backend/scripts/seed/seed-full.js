@@ -8,7 +8,7 @@
  * 4. Generate the 12 physical health attachment files.
  * 5. Print test credentials and per-table row counts.
  *
- * Usage: node scripts/seed-full.js
+ * Usage: node scripts/seed/seed-full.js
  */
 
 const fs = require('fs');
@@ -19,7 +19,7 @@ require('dotenv').config();
 
 const { generateHealthFiles, HEALTH_DIR, PDF_FILES, JPG_FILES } = require('./generate-health-files');
 
-const SQL_FILE = path.join(__dirname, '..', '..', 'database', 'pettie_db.sql');
+const SQL_FILE = path.join(__dirname, '..', '..', '..', 'database', 'pettie_db.sql');
 
 const DATA_TABLES = [
   'attachments',

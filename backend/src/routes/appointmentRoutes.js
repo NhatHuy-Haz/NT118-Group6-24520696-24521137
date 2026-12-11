@@ -3,7 +3,7 @@ const controller = require('../controllers/appointmentController');
 const requireAuth = require('../middlewares/auth');
 const validate = require('../middlewares/validate');
 const validateQuery = require('../middlewares/validateQuery');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const schemas = require('../validators/appointmentSchemas');
 
 // 1. Kích hoạt Middleware xác thực người dùng cho toàn bộ router

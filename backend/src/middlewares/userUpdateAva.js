@@ -2,7 +2,7 @@ const multer = require('multer');
 const path = require('path');
 const crypto = require('crypto');
 const fs = require('fs');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 
 const dir = path.join(__dirname, '../../uploads/avatars');
 fs.mkdirSync(dir, { recursive: true });

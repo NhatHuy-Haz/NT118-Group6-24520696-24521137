@@ -1,5 +1,5 @@
 const pool = require('../config/db');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const { loadEligibility } = require('../services/clinicBooking');
 
 /**

@@ -1,6 +1,6 @@
 const nodemailer = require('nodemailer');
 const pool = require('../../config/db');
-const AppError = require('../../utils/AppErorr');
+const AppError = require('../../utils/AppError');
 
 function escapeHtml(value) {
   return String(value === undefined || value === null ? '' : value)

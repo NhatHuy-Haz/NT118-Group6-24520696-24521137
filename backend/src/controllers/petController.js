@@ -1,5 +1,5 @@
 const pool = require('../config/db');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const { toAvatarUrl, removeAvatarByUrl } = require('../middlewares/petUpdateAva');
 const petColumns = `id, species_id, name, breed, gender, date_of_birth::text AS date_of_birth, weight_kg,
                     avatar_url, health_id, last_vet_visit_date, created_at, updated_at`;

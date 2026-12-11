@@ -11,7 +11,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 
-const HEALTH_DIR = path.join(__dirname, '..', 'uploads', 'health');
+const HEALTH_DIR = path.join(__dirname, '..', '..', 'uploads', 'health');
 const JPG_SCRIPT = path.join(__dirname, 'generate-health-jpg.ps1');
 
 const escapePdfText = (value) =>

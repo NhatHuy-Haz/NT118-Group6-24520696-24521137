@@ -1,4 +1,4 @@
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const taskService = require('../services/taskService');
 
 const taskNotFound = () => new AppError(404, 'Task not found', 'TASK_NOT_FOUND');

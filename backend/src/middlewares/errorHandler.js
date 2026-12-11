@@ -1,4 +1,4 @@
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 
 const send = (res, status, code, message) =>
   res.status(status).json({ success: false, error: { code, message } });

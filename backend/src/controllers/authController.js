@@ -1,4 +1,4 @@
-const auth = require('../services/Authentication/authService');
+const auth = require('../services/authentication/authService');
 
 const ok = (res, message, data) => res.json({ success: true, message, data });
 

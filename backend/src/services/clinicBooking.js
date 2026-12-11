@@ -1,5 +1,5 @@
 const pool = require('../config/db');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 
 /**
  * Shared clinic booking-eligibility rule.

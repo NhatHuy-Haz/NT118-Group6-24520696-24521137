@@ -1,5 +1,5 @@
 const pool = require('../config/db');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 
 /**
  * Chuẩn hóa object review để trả về cả định dạng camelCase lẫn snake_case

@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 
 module.exports = (req, res, next) => {
   const header = req.headers.authorization || '';

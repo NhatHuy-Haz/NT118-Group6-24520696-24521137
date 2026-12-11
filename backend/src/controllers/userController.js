@@ -1,5 +1,5 @@
 const pool = require('../config/db');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const { removeAvatarFile } = require('../middlewares/userUpdateAva');
 
 const profileColumns = `id, full_name, email, phone_number, gender, date_of_birth,

@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const controller = require('../controllers/clinicController');
 const validateQuery = require('../middlewares/validateQuery');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const schemas = require('../validators/clinicSchemas');
 
 // Validate param clinicId (UUID) tự động cho các route chứa :clinicId

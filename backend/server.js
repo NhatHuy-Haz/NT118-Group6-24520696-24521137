@@ -58,8 +58,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Static phải đứng TRƯỚC notFound
-app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
-app.use('/admin', express.static(path.join(__dirname, '..', 'web_admin', 'startbootstrap-sb-admin-2-gh-pages')));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/admin', express.static(path.join(__dirname, '..', 'web_admin')));
 
 app.get('/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
 

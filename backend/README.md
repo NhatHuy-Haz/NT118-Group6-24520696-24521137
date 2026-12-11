@@ -14,7 +14,7 @@ npm ci
 Copy-Item .env.example .env
 ```
 
-Run the remaining commands from `backend/`. [requirement.txt](./requirement.txt) lists the direct runtime and development dependencies for human reference. npm installs from [package.json](./package.json) and the committed [package-lock.json](./package-lock.json).
+Run the remaining commands from `backend/`. [docs/DEPENDENCIES.md](./docs/DEPENDENCIES.md) lists the direct runtime and development dependencies for human reference. npm installs from [package.json](./package.json) and the committed [package-lock.json](./package-lock.json).
 
 ## Configure the environment
 
@@ -51,11 +51,11 @@ psql -X -v ON_ERROR_STOP=1 -h localhost -p 5432 -U postgres -d pettie_db -f ../d
 psql -h localhost -p 5432 -U postgres -d pettie_db -c "SELECT count(*) AS species FROM pet_species"
 ```
 
-The SQL file creates the schema and loads sample data, including species, clinics, appointments and medical records. This is the complete fresh-clone initialization. The separate `scripts/seed-full.js` utility truncates existing data.
+The SQL file creates the schema and loads sample data, including species, clinics, appointments and medical records. This is the complete fresh-clone initialization. The separate `scripts/seed/seed-full.js` utility truncates existing data.
 
 ## Start and verify
 
-Run `npm run dev` for automatic restart on edits, or `npm start` to launch `server.js` directly. Start from the backend directory so the server finds `uploads/`. The listener uses `LISTEN_HOST` and `LISTEN_PORT` from `network.json`. The environment variable `PORT` overrides the port.
+Run `npm run dev` for automatic restart on edits, or `npm start` to launch `server.js` directly. The server resolves `uploads/` relative to the `backend/` directory, so the working directory no longer matters. The listener uses `LISTEN_HOST` and `LISTEN_PORT` from `network.json`. The environment variable `PORT` overrides the port.
 
 In a second terminal, check the default local listener:
 
@@ -86,16 +86,20 @@ backend/
 |-- network.json          Shared listener and client origins
 |-- package.json          npm scripts and dependency ranges
 |-- package-lock.json     Locked npm dependency tree
-|-- requirement.txt       Human-readable direct dependency list
+|-- docs/
+|   `-- DEPENDENCIES.md   Human-readable direct dependency list
 |-- server.js             Express entry point, routes and static uploads
-|-- scripts/              Manual seed, inspection, sample and smoke-test utilities
+|-- scripts/
+|   |-- seed/             Seed and sample-file generators
+|   |-- diagnostics/      Inspection and one-off maintenance utilities
+|   `-- tests/            Node test suites and HTTP smoke tests
 |-- src/
-|   |-- config/           PostgreSQL pool and chat configuration
+|   |-- config/           PostgreSQL pool and chat configuration (config/chat/)
 |   |-- controllers/      HTTP handlers
 |   |-- middlewares/      Authentication, validation, uploads and error handling
 |   |-- routes/           API routing for accounts, pets, tasks, clinics,
 |   |                     appointments, payments, reviews, health, home and chat
-|   |-- services/         Domain logic and integrations, including Authentication/ and Mail/
+|   |-- services/         Domain logic and integrations, including authentication/ and mail/
 |   |-- utils/            Shared application error type
 |   `-- validators/       Zod request schemas
 |-- test/                 Node tests and manual chat scenarios

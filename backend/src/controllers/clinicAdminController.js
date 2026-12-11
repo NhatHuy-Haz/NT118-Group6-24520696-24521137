@@ -1,7 +1,7 @@
 const path = require('path');
 const bcrypt = require('bcryptjs');
 const pool = require('../config/db');
-const AppError = require('../utils/AppErorr');
+const AppError = require('../utils/AppError');
 const {
   flattenFiles,
   cleanupFiles,

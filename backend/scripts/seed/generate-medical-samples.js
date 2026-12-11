@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const outDir = path.join(process.cwd(), 'uploads', 'medical');
+const outDir = path.join(__dirname, '..', '..', 'uploads', 'medical');
 fs.mkdirSync(outDir, { recursive: true });
 
 function pdf(lines) {

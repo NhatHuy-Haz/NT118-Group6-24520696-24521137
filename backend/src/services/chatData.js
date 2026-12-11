@@ -1,5 +1,5 @@
 const { occursOn } = require('./taskRecurrence');
-const keywords = require('../config/chatCategories.json');
+const keywords = require('../config/chat/chatCategories.json');
 
 const normalize = value => value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
   .replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -19,7 +19,7 @@ function classify(title) {
     || rule.folded.some(word=>folded.includes(' '+word+' ')))?.category || 'other';
 }
 
-const { TASK_WINDOW_DAYS, QUERY_TIMEOUT_MS, rowLimits, noteCharacters } = require('../config/chatLimits');
+const { TASK_WINDOW_DAYS, QUERY_TIMEOUT_MS, rowLimits, noteCharacters } = require('../config/chat/chatLimits');
 const dateAt = (offset, now = Date.now()) => new Date(now + (7 + 24 * offset) * 3600000).toISOString().slice(0, 10);
 const toolWindow = name => {
   if (['get_tasks_by_date', 'get_recent_completions', 'summarize_activities'].includes(name)) {

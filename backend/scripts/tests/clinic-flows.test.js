@@ -7,7 +7,7 @@ const { once } = require('node:events');
 const { Client } = require('pg');
 
 test('pet birth date validation uses the Vietnam calendar day', t => {
-  const { createPet, updatePet } = require('../src/validators/petSchemas');
+  const { createPet, updatePet } = require('../../src/validators/petSchemas');
   t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-12-08T16:59:59Z') });
   const check = (date, expected) => {
     const fields = { date_of_birth: date };
@@ -26,7 +26,7 @@ test('pet birth date validation uses the Vietnam calendar day', t => {
 test('clinic, owner and OTP flows on a fresh disposable PostgreSQL database', {
   skip: process.env.CLINIC_TEST_DATABASE !== '1',
 }, async t => {
-  require('dotenv').config({ path: path.join(__dirname, '../.env'), quiet: true });
+  require('dotenv').config({ path: path.join(__dirname, '../../.env'), quiet: true });
   const name = 'pettie_test_' + randomUUID().replaceAll('-', '');
   const admin = new Client({ host: process.env.DB_HOST, port: process.env.DB_PORT,
     user: process.env.DB_USER, password: process.env.DB_PASSWORD, database: 'postgres' });
@@ -38,7 +38,7 @@ test('clinic, owner and OTP flows on a fresh disposable PostgreSQL database', {
     throw error;
   }
   t.after(async () => {
-    await require('../src/config/db').end();
+    await require('../../src/config/db').end();
     await admin.query('DROP DATABASE ' + name);
     await admin.end();
   });
@@ -47,14 +47,14 @@ test('clinic, owner and OTP flows on a fresh disposable PostgreSQL database', {
   process.env.JWT_SECRET = randomUUID();
   Object.assign(process.env, { SMTP_HOST: 'example.invalid', SMTP_USER: 'sender@example.invalid',
     SMTP_PASS: 'fixture', MAIL_FROM: 'Different <other@example.invalid>' });
-  const db = require('../src/config/db');
+  const db = require('../../src/config/db');
 
-  await db.query(fs.readFileSync(path.join(__dirname, '../../database/pettie_db.sql'), 'utf8'));
-  if (fs.existsSync(path.join(__dirname,'../test/otp.test.js'))) {
+  await db.query(fs.readFileSync(path.join(__dirname, '../../../database/pettie_db.sql'), 'utf8'));
+  if (fs.existsSync(path.join(__dirname,'../../test/otp.test.js'))) {
     const regressionEnv = { ...process.env, OTP_TEST_DATABASE:'1', CHAT_TEST_DATABASE:'1', AVATAR_TEST_DATABASE:'1' };
     delete regressionEnv.NODE_TEST_CONTEXT;
     const suite = require('node:child_process').spawnSync(process.execPath, ['--test','--test-reporter=spec','test/*.test.js'], {
-      cwd: path.join(__dirname,'..'), env: regressionEnv, encoding:'utf8',
+      cwd: path.join(__dirname,'../..'), env: regressionEnv, encoding:'utf8',
     });
     console.log(suite.stdout.split('\n').filter(line => /(?:tests|pass|fail|skipped) [0-9]+/.test(line)).join('\n'));
     assert.equal(suite.status, 0, 'existing backend regression suite');
@@ -67,9 +67,9 @@ test('clinic, owner and OTP flows on a fresh disposable PostgreSQL database', {
   app.use(require('express').json());
   for (const [prefix, route] of [['/auth','auth'], ['/clinic-admin','clinicAdmin'], ['/','review'],
     ['/payments','payment'], ['/','clinic'], ['/','healthAlias'], ['/','pet'], ['/','appointment']]) {
-    app.use(prefix, require('../src/routes/' + route + 'Routes'));
+    app.use(prefix, require('../../src/routes/' + route + 'Routes'));
   }
-  app.use(require('../src/middlewares/errorHandler').errorHandler);
+  app.use(require('../../src/middlewares/errorHandler').errorHandler);
   const server = app.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => {
@@ -122,7 +122,7 @@ test('clinic, owner and OTP flows on a fresh disposable PostgreSQL database', {
     assert.equal((await call(owner.id,'GET','/appointments/'+cashId)).id,cashId);
     assert.equal((await card('upcoming')).id,cashId);
   }
-  assert.throws(() => require('../src/services/clinicBooking').requireBookingContact({address:null,phone_number:'123'}),
+  assert.throws(() => require('../../src/services/clinicBooking').requireBookingContact({address:null,phone_number:'123'}),
     {code:'CLINIC_NOT_READY'});
   await db.query('UPDATE clinics SET address=$1,phone_number=$2 WHERE id=$3',[contacts.address,contacts.phone_number,service.clinic_id]);
   await db.query('UPDATE appointments SET appointment_date=$1 WHERE id=$2',[date(-1),cashId]);
