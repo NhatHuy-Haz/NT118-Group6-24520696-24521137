@@ -11,69 +11,42 @@ const pool = new Pool({
 
 (async () => {
   const users = await pool.query(
-    `SELECT id, full_name, email, auth_provider, email_verified_at IS NOT NULL AS verified
-       FROM users ORDER BY created_at`
+    `SELECT id, full_name, email, role, clinic_id, auth_provider, email_verified_at IS NOT NULL AS verified
+       FROM users ORDER BY email`
   );
   console.log('USERS');
   users.rows.forEach((r) => console.log(' ', JSON.stringify(r)));
 
   const pets = await pool.query(
     `SELECT p.id, p.name, s.name AS species, p.gender::text, p.breed, p.weight_kg,
-            p.date_of_birth::text AS dob, p.health_id, u.email
+            p.date_of_birth::text AS dob, p.health_id, p.last_vet_visit_date::text AS last_vet_visit_date, u.email
        FROM pets p JOIN pet_species s ON s.id = p.species_id
-       JOIN users u ON u.id = p.user_id ORDER BY p.created_at`
+       JOIN users u ON u.id = p.user_id ORDER BY p.name`
   );
   console.log('\nPETS');
   pets.rows.forEach((r) => console.log(' ', JSON.stringify(r)));
 
-  const buddyAppts = await pool.query(
-    `SELECT a.id, a.booking_code, a.appointment_date::text AS date, a.status, c.name AS clinic
-       FROM appointments a JOIN clinics c ON c.id = a.clinic_id
-      WHERE a.pet_id = 'd1111111-1111-4111-8111-111111111111'
-      ORDER BY a.appointment_date DESC`
+  const allergies = await pool.query(
+    `SELECT p.name AS pet_name, pa.allergen FROM pet_allergies pa JOIN pets p ON p.id=pa.pet_id ORDER BY p.name, pa.allergen`
   );
-  console.log('\nBUDDY APPOINTMENTS');
-  buddyAppts.rows.forEach((r) => console.log(' ', JSON.stringify(r)));
+  console.log('\nPET ALLERGIES');
+  allergies.rows.forEach((r) => console.log(' ', JSON.stringify(r)));
 
-  const records = await pool.query(
-    `SELECT mr.id, mr.record_type::text, mr.visit_date::text AS visit, mr.appointment_id,
-            c.name AS clinic, fd.diagnosis
-       FROM medical_records mr
-       LEFT JOIN clinics c ON c.id = mr.clinic_id
-       LEFT JOIN final_diagnoses fd ON fd.record_id = mr.id
-      WHERE mr.pet_id = 'd1111111-1111-4111-8111-111111111111'
-      ORDER BY mr.visit_date DESC`
+  const adminLink = await pool.query(
+    `SELECT u.email, u.role, u.clinic_id, c.name AS clinic_name
+       FROM users u LEFT JOIN clinics c ON c.id = u.clinic_id
+      WHERE lower(u.email) = '24520696@gm.uit.edu.vn'`
   );
-  console.log('\nBUDDY MEDICAL RECORDS');
-  records.rows.forEach((r) => console.log(' ', JSON.stringify(r)));
+  console.log('\nADMIN LINK');
+  adminLink.rows.forEach((r) => console.log(' ', JSON.stringify(r)));
 
-  const reviews = await pool.query(
-    `SELECT cr.id, cr.rating, cr.user_id, cr.clinic_id, a.status AS appt_status, a.user_id AS appt_user
-       FROM clinic_reviews cr JOIN appointments a ON a.id = cr.appointment_id
-      ORDER BY cr.created_at LIMIT 5`
-  );
-  console.log('\nREVIEW -> APPOINTMENT SAMPLE');
-  reviews.rows.forEach((r) => console.log(' ', JSON.stringify(r)));
-
-  const mismatchedReviews = await pool.query(
-    `SELECT count(*)::int AS n FROM clinic_reviews cr
-       JOIN appointments a ON a.id = cr.appointment_id
-      WHERE a.user_id <> cr.user_id OR a.clinic_id <> cr.clinic_id OR a.status <> 'COMPLETED'`
-  );
-  console.log('\nReview/appointment mismatches:', mismatchedReviews.rows[0].n);
-
-  const orphanReviews = await pool.query(
-    `SELECT count(*)::int AS n FROM clinic_reviews cr
-      LEFT JOIN appointments a ON a.id = cr.appointment_id WHERE a.id IS NULL`
-  );
-  console.log('Reviews with missing appointment:', orphanReviews.rows[0].n);
-
-  const clinicAgg = await pool.query(
-    `SELECT clinic_id, count(*)::int AS reviews, round(avg(rating)::numeric, 1) AS avg_rating
-       FROM clinic_reviews GROUP BY clinic_id ORDER BY clinic_id`
-  );
-  console.log('\nREVIEW AGGREGATES PER CLINIC');
-  clinicAgg.rows.forEach((r) => console.log(' ', JSON.stringify(r)));
+  const tables = ['users','pets','pet_allergies','clinics','clinic_opening_hours','clinic_services','service_categories','pet_species',
+    'attachments','examinations','final_diagnoses','medications','medical_records','clinic_reviews','appointments','task_completions','task_pets','tasks','vaccinations','otps'];
+  console.log('\nCOUNTS');
+  for (const t of tables) {
+    const { rows } = await pool.query(`SELECT count(*)::int AS n FROM "${t}"`);
+    console.log(`  ${t.padEnd(24)} ${rows[0].n}`);
+  }
 
   const seq = await pool.query("SELECT last_value FROM pet_health_id_seq");
   console.log('\npet_health_id_seq last_value:', seq.rows[0].last_value);

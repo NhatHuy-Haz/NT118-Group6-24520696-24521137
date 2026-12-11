@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Reset + seed the complete Pettie sample dataset.
  *
  * 1. TRUNCATE every data table with RESTART IDENTITY CASCADE
@@ -122,99 +122,85 @@ async function main() {
   const user = mainUser.rows[0];
   const passwordOk = await bcrypt.compare('123456', user.password_hash);
 
-  const buddy = await pool.query(
-    `SELECT id, name, species_id, gender::text AS gender, breed, weight_kg,
-            date_of_birth::text AS date_of_birth, health_id
-       FROM pets WHERE id = 'd1111111-1111-4111-8111-111111111111'`
-  );
-  const whisker = await pool.query(
-    `SELECT id, name, species_id, gender::text AS gender, breed, weight_kg,
-            date_of_birth::text AS date_of_birth, health_id
-       FROM pets WHERE id = 'd2222222-2222-4222-8222-222222222222'`
-  );
-
-  const buddyCompleted = await pool.query(
-    `SELECT count(*)::int AS n FROM appointments
-      WHERE pet_id = 'd1111111-1111-4111-8111-111111111111' AND status = 'COMPLETED'`
-  );
-  const buddyRecords = await pool.query(
-    `SELECT count(*)::int AS n FROM medical_records
-      WHERE pet_id = 'd1111111-1111-4111-8111-111111111111'`
-  );
-  const attachments = await pool.query(
-    'SELECT file_name, file_url, file_type FROM attachments ORDER BY file_name'
-  );
-
-  const missingFiles = [];
-  for (const row of attachments.rows) {
-    const local = path.join(HEALTH_DIR, row.file_name);
-    if (!fs.existsSync(local)) missingFiles.push(row.file_name);
+  // ------------------------------------------------------------------
+  // Verification
+  // ------------------------------------------------------------------
+  const counts = {};
+  for (const table of REPORT_ORDER) {
+    const { rows } = await pool.query(`SELECT count(*)::int AS n FROM "${table}"`);
+    counts[table] = rows[0].n;
   }
 
-  const statusCounts = await pool.query(
-    `SELECT status, count(*)::int AS n FROM appointments
-      WHERE user_id = $1 GROUP BY status ORDER BY status`,
-    [user.id]
+  const mainUser = await pool.query(
+    `SELECT id, full_name, email, password_hash, auth_provider, email_verified_at, role, clinic_id
+       FROM users WHERE lower(email) = 'pvnhathuy202@gmail.com'`
+  );
+  if (!mainUser.rows[0]) throw new Error('Main user pvnhathuy202@gmail.com was not seeded');
+  const user = mainUser.rows[0];
+  const passwordOk = await bcrypt.compare('123456', user.password_hash);
+
+  const adminUser = await pool.query(
+    `SELECT id, full_name, email, role, clinic_id
+       FROM users WHERE lower(email) = '24520696@gm.uit.edu.vn'`
+  );
+  const admin = adminUser.rows[0];
+  const nonglam = await pool.query(`SELECT id, name FROM clinics WHERE name = 'Nong Lam Vet Hospital'`);
+
+  const pets = await pool.query(
+    `SELECT id, name, species_id, gender::text AS gender, breed, weight_kg,
+            date_of_birth::text AS date_of_birth, health_id, last_vet_visit_date::text AS last_vet_visit_date
+       FROM pets ORDER BY name`
+  );
+  const allergies = await pool.query(
+    `SELECT p.name AS pet_name, pa.allergen
+       FROM pet_allergies pa JOIN pets p ON p.id = pa.pet_id
+      ORDER BY p.name, pa.allergen`
   );
 
-  // ------------------------------------------------------------------
-  // Report
-  // ------------------------------------------------------------------
   console.log('\n============================================================');
   console.log('  PETTIE SAMPLE DATASET - SEED RESULT');
   console.log('============================================================');
   console.log(`Database : ${process.env.DB_NAME}`);
   console.log(`SQL file : ${SQL_FILE}`);
-  console.log('\nTest accounts (password: 123456)');
-  console.log('  - pvnhathuy202@gmail.com  (Phan Vu Nhat Huy)  [main]');
-  console.log('  - huypvn@suctremmt.com    (Menu)              [review user]');
-  console.log('  - pvnhathuy204@gmail.com  (Nhat Huy)          [review user]');
+  console.log('\nKept accounts (passwords preserved from existing hashes)');
+  console.log('  - pvnhathuy202@gmail.com  (Phan Vu Nhat Huy)      [user]');
+  console.log('  - 24520696@gm.uit.edu.vn  (Nong Lam Vet Hospital) [clinic_admin]');
   console.log(`\nMain user id       : ${user.id}`);
-  console.log(`Password verified  : ${passwordOk ? 'YES' : 'NO'}`);
-  console.log(`auth_provider      : ${user.auth_provider}`);
-  console.log(`email_verified_at  : ${user.email_verified_at ? 'set' : 'NULL'}`);
+  console.log(`Password(123456)   : ${passwordOk ? 'YES' : 'NO'}`);
+  console.log(`Main role/clinic   : ${user.role} / ${user.clinic_id}`);
+  console.log(`Admin role/clinic  : ${admin ? admin.role : 'MISSING'} / ${admin ? admin.clinic_id : 'MISSING'}`);
+  console.log(`Nong Lam clinic    : ${nonglam.rows[0] ? nonglam.rows[0].id : 'MISSING'}`);
 
   console.log('\nPets');
-  for (const pet of [...buddy.rows, ...whisker.rows]) {
+  for (const pet of pets.rows) {
     console.log(
-      `  - ${pet.name} (${pet.health_id}) species=${pet.species_id} gender=${pet.gender} ` +
-        `breed=${pet.breed} weight=${pet.weight_kg}kg dob=${pet.date_of_birth}`
+      `  - ${pet.name} (${pet.health_id}) species=${pet.species_id} gender=${pet.gender} breed=${pet.breed} weight=${pet.weight_kg}kg dob=${pet.date_of_birth} last_vet_visit_date=${pet.last_vet_visit_date}`
     );
   }
-  console.log(`Buddy COMPLETED appointments : ${buddyCompleted.rows[0].n}`);
-  console.log(`Buddy medical records        : ${buddyRecords.rows[0].n}`);
-
-  console.log('\nMain user appointments by status');
-  for (const row of statusCounts.rows) {
-    console.log(`  - ${row.status}: ${row.n}`);
-  }
-
-  console.log('\nAttachments');
-  console.log(`  rows: ${attachments.rows.length}, missing files: ${missingFiles.length}`);
-  for (const row of attachments.rows) {
-    console.log(`  - ${row.file_name} (${row.file_type}) -> ${row.file_url}`);
-  }
+  console.log('\nPet allergies');
+  for (const a of allergies.rows) console.log(`  - ${a.pet_name}: ${a.allergen}`);
 
   console.log('\nRow counts');
   for (const table of REPORT_ORDER) {
     console.log(`  ${table.padEnd(24)} ${counts[table]}`);
   }
 
-  console.log('\nHealth files');
-  for (const row of generated) {
-    console.log(`  - ${row.file} (${row.type}, ${row.bytes} bytes)`);
-  }
-
-  const expected = [...PDF_FILES, ...JPG_FILES].map((f) => f.name);
-  const extra = fileReport.filter((r) => r.type === 'removed').map((r) => r.file);
+  const expectedCounts = {
+    users: 2, pets: 2, pet_allergies: 3, clinics: 15, clinic_opening_hours: 105,
+    clinic_services: 163, service_categories: 5, pet_species: 7,
+    attachments: 0, examinations: 0, final_diagnoses: 0, medications: 0, medical_records: 0,
+    clinic_reviews: 0, appointments: 0, task_completions: 0, task_pets: 0, tasks: 0, vaccinations: 0, otps: 0,
+  };
 
   const problems = [];
-  if (!passwordOk) problems.push('Password hash does not match 123456');
-  if (buddyCompleted.rows[0].n < 3) problems.push('Buddy has fewer than 3 COMPLETED appointments');
-  if (buddyRecords.rows[0].n !== 3) problems.push('Buddy does not have exactly 3 medical records');
-  if (attachments.rows.length !== 12) problems.push('attachments table does not have 12 rows');
-  if (missingFiles.length) problems.push(`Missing files: ${missingFiles.join(', ')}`);
-  if (generated.length !== expected.length) problems.push('Generated file count is not 12');
+  if (!passwordOk) problems.push('Main user password hash does not match 123456');
+  if (!admin) problems.push('Admin user 24520696@gm.uit.edu.vn missing');
+  if (admin && admin.role !== 'clinic_admin') problems.push('Admin role is not clinic_admin');
+  if (admin && nonglam.rows[0] && admin.clinic_id !== nonglam.rows[0].id) problems.push('Admin clinic_id not linked to Nong Lam Vet Hospital');
+  if (!nonglam.rows[0]) problems.push('Nong Lam Vet Hospital missing');
+  for (const [k, v] of Object.entries(expectedCounts)) {
+    if (counts[k] !== v) problems.push(`${k} expected ${v} got ${counts[k]}`);
+  }
 
   console.log('\n============================================================');
   if (problems.length) {
@@ -222,10 +208,7 @@ async function main() {
     problems.forEach((p) => console.log(`  - ${p}`));
     process.exitCode = 1;
   } else {
-    console.log('RESULT: OK - database seeded and 12 attachment files verified.');
-  }
-  if (extra.length) {
-    console.log(`Removed stale files: ${extra.join(', ')}`);
+    console.log('RESULT: OK - clean reseed verified (15 clinics, 163 services, 2 users, 2 pets).');
   }
   console.log('============================================================\n');
 }

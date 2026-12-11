@@ -2,6 +2,12 @@ const { Pool } = require('pg');
 const crypto = require('crypto');
 require('dotenv').config();
 
+/**
+ * NOTE (clean baseline): The current canonical reseed keeps only 2 pets
+ * (Buddy d111..., Whisker d222...) and 0 rows in medical/vaccination/attachment tables.
+ * This script targets a legacy pet (Jiufen) and will NO-OP unless that pet exists.
+ */
+
 const pool = new Pool({
   host: process.env.DB_HOST,
   port: process.env.DB_PORT,
@@ -131,6 +137,11 @@ async function insertMedication({ recordId, name, dosage, frequency, durationDay
 }
 
 async function main() {
+  const pet = await pool.query('SELECT id FROM pets WHERE id = $1', [JIUFEN_PET_ID]);
+  if (!pet.rows[0]) {
+    console.log(`[SKIP] Jiufen pet ${JIUFEN_PET_ID} not found. Clean baseline keeps only Buddy/Whisker; no data inserted.`);
+    return;
+  }
   const clinic1 = await upsertClinic('Pet Health Centre', '49, Le Van Viet, Thu Duc Ward');
   const clinic2 = await upsertClinic('PopPop Clinic', '56, Hoang Dieu 2, Thu Duc Ward');
   console.log('clinic1', clinic1);
