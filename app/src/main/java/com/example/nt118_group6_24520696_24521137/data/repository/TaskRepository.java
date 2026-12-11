@@ -1,7 +1,7 @@
 package com.example.nt118_group6_24520696_24521137.data.repository;
 
 import android.content.Context;
-import com.example.nt118_group6_24520696_24521137.Reminders;
+import com.example.nt118_group6_24520696_24521137.feature.schedule.Reminders;
 
 import com.example.nt118_group6_24520696_24521137.data.local.SessionManager;
 import com.example.nt118_group6_24520696_24521137.data.remote.api.*;

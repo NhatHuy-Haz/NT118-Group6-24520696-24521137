@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_main"
-    tools:context=".upcoming_appointment">
+    tools:context="com.example.nt118_group6_24520696_24521137.feature.appointment.upcoming_appointment">
 
     <LinearLayout
         android:id="@+id/layout_header"

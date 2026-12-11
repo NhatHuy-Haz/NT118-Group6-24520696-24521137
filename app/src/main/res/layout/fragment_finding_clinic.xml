@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/bg_main"
     android:paddingHorizontal="24dp"
-    tools:context=".finding_clinic">
+    tools:context="com.example.nt118_group6_24520696_24521137.feature.clinic.finding_clinic">
 
     <TextView
         android:id="@+id/tv_find_clinic_title"

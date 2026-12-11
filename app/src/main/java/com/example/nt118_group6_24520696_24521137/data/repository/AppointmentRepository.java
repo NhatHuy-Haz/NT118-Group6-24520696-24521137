@@ -187,7 +187,7 @@ public class AppointmentRepository {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    com.example.nt118_group6_24520696_24521137.AppointmentReminders.bookingChanged(context, owner, appointmentId, response.body().getData());
+                    com.example.nt118_group6_24520696_24521137.feature.appointment.AppointmentReminders.bookingChanged(context, owner, appointmentId, response.body().getData());
                     callback.onResult(Resource.success(response.body().getData()));
                 } else {
                     String msg = extractError(response.errorBody(), "Không thể dời lịch hẹn");
@@ -208,7 +208,7 @@ public class AppointmentRepository {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    com.example.nt118_group6_24520696_24521137.AppointmentReminders.bookingChanged(context, owner, appointmentId, null);
+                    com.example.nt118_group6_24520696_24521137.feature.appointment.AppointmentReminders.bookingChanged(context, owner, appointmentId, null);
                     callback.onResult(Resource.success(response.body().getData()));
                 } else {
                     String msg = extractError(response.errorBody(), "Không thể hủy lịch hẹn");

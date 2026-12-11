@@ -75,7 +75,7 @@ public class PaymentRepository {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<PaymentResponseDto>> call, @NonNull Response<ApiResponse<PaymentResponseDto>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    com.example.nt118_group6_24520696_24521137.AppointmentReminders.sync(context);
+                    com.example.nt118_group6_24520696_24521137.feature.appointment.AppointmentReminders.sync(context);
                     callback.onResult(Resource.success(response.body().getData(), response.body().getMessage()));
                 } else {
                     String code = null;
@@ -115,7 +115,7 @@ public class PaymentRepository {
             @Override
             public void onResponse(@NonNull Call<ApiResponse<AppointmentDto>> call, @NonNull Response<ApiResponse<AppointmentDto>> response) {
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
-                    com.example.nt118_group6_24520696_24521137.AppointmentReminders.sync(context);
+                    com.example.nt118_group6_24520696_24521137.feature.appointment.AppointmentReminders.sync(context);
                     callback.onResult(Resource.success(response.body().getData(), response.body().getMessage()));
                 } else {
                     String msg = extractError(response.errorBody(), "Không thể kiểm tra trạng thái thanh toán");

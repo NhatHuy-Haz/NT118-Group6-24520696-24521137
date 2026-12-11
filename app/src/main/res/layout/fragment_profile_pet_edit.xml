@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_main"
-    tools:context=".profile_pet_edit">
+    tools:context="com.example.nt118_group6_24520696_24521137.feature.pet.profile_pet_edit">
 
     <ScrollView
         android:id="@+id/scroll_profile_pet_edit"

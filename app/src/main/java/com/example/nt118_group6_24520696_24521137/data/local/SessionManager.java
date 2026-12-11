@@ -47,7 +47,7 @@ public class SessionManager {
 
         boolean accountChanged = user != null && (getUser() == null || !user.getId().equals(getUser().getId()));
         boolean signedIn = accountChanged || !java.util.Objects.equals(token, getToken());
-        if (accountChanged) com.example.nt118_group6_24520696_24521137.Reminders.clear(context);
+        if (accountChanged) com.example.nt118_group6_24520696_24521137.feature.schedule.Reminders.clear(context);
         SharedPreferences.Editor editor = preferences.edit();
 
         if (signedIn) editor.putString("chat_identity", java.util.UUID.randomUUID().toString());
@@ -93,7 +93,7 @@ public class SessionManager {
 
     // Xóa phiên đăng nhập
     public void clearSession() {
-        com.example.nt118_group6_24520696_24521137.Reminders.clear(context);
+        com.example.nt118_group6_24520696_24521137.feature.schedule.Reminders.clear(context);
         preferences.edit()
                 .remove(KEY_TOKEN)
                 .remove("chat_identity")

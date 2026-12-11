@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_main"
-    tools:context=".auth_login">
+    tools:context="com.example.nt118_group6_24520696_24521137.feature.auth.auth_login">
 
     <ScrollView
         android:id="@+id/scroll_login"

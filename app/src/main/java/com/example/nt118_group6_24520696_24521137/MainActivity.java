@@ -1,5 +1,7 @@
 package com.example.nt118_group6_24520696_24521137;
 
+import com.example.nt118_group6_24520696_24521137.feature.appointment.AppointmentReminders;
+import com.example.nt118_group6_24520696_24521137.feature.schedule.Reminders;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;

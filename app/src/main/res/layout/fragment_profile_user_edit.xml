@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_main"
-    tools:context=".profile_user_edit">
+    tools:context="com.example.nt118_group6_24520696_24521137.feature.profile.profile_user_edit">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scroll_edit_user"

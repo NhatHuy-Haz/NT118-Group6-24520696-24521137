@@ -69,7 +69,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <receiver android:name=".Reminders" android:exported="false">
+        <receiver android:name="com.example.nt118_group6_24520696_24521137.feature.schedule.Reminders" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.TIME_SET" />
@@ -80,7 +80,7 @@
 
         <!-- Stripe Checkout deep link result -->
         <activity
-            android:name=".PaymentResultActivity"
+            android:name="com.example.nt118_group6_24520696_24521137.feature.payment.PaymentResultActivity"
             android:exported="true"
             android:theme="@style/Theme.NT118Group62452069624521137">
             <intent-filter>

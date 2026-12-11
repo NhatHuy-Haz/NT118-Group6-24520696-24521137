@@ -7,7 +7,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_main"
-    tools:context=".startup_onboarding_one">
+    tools:context="com.example.nt118_group6_24520696_24521137.feature.onboarding.startup_onboarding_one">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_onboarding_header"
