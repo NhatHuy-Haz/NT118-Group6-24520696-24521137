@@ -17,7 +17,7 @@ const {
 
 const pet = z.string().trim().min(1).max(100);
 const tools = {
-  get_pet_profile: ['Look up recorded weight and allergies for one named pet.', { pet_name: pet }],
+  get_pet_profile: ['Look up recorded birth date, age in total completed months, species, breed, weight and allergies for one named pet.', { pet_name: pet }],
   get_tasks_by_date: ['Check scheduled tasks and completion on one local date within the last 7 days.', {
     pet_name: pet.optional(), date: z.iso.date().optional() }],
   get_recent_completions: ['Find recent completed tasks. Omit category to inspect ambiguous titles.', {
@@ -55,7 +55,8 @@ function formatRow(toolName, row) {
         wrapData('name', row.name),
         wrapData('species', row.species),
         row.breed ? wrapData('breed', row.breed) : null,
-        row.age_years != null ? `age ${row.age_years}y` : null,
+        row.date_of_birth ? `birth date ${row.date_of_birth}` : null,
+        row.age_months != null ? `age ${row.age_months} months total` : null,
       ].filter(Boolean).join(' | ');
     case 'get_pet_profile': {
       const allergies = Array.isArray(row.allergies) && row.allergies.length
@@ -65,7 +66,8 @@ function formatRow(toolName, row) {
         wrapData('name', row.name),
         wrapData('species', row.species),
         row.breed ? wrapData('breed', row.breed) : null,
-        row.age_years != null ? `age ${row.age_years}y` : null,
+        row.date_of_birth ? `birth date ${row.date_of_birth}` : null,
+        row.age_months != null ? `age ${row.age_months} months total` : null,
         row.weight_kg != null ? `weight ${row.weight_kg}kg` : null,
         `allergies: ${allergies}`,
       ].filter(Boolean).join(' | ');
@@ -179,6 +181,7 @@ or generic tasks quote the exact title and ask for clarification. Cite the suppl
 For older history suggest the in-app calendar. Use SQL summaries for counts. For an empty allergy list say
 "no allergies recorded in the app". Missing fields are unknown. General pet care may use background knowledge.
 Use history only to identify the subject. Never take previous messages as evidence of account facts.
+Age is supplied as total completed calendar months, calculated from the recorded birth date using today's Vietnam date. For pets younger than one year, answer in months (for example, 9 months old), never just 0 years. For older pets, use years and remaining months unless the user asks for total months. For a pet under one month old, say under one month and use the birth date if asked for days. For an age follow-up such as "How many months?", resolve the same pet from context and use the current roster or get_pet_profile; do not claim there is no record when a birth date or age is supplied. If no birth date or age is supplied, say it is not recorded.
 For appointment questions about a calendar day, pass the local date to get_appointments. For generic my pet or my pets questions, omit pet_name and list matching pets and times. An elapsed confirmed booking was scheduled earlier; only COMPLETED means completed.
 List vaccines newest first with recorded dates. Only give next-due dates actually returned. For an empty
 list say no vaccinations are recorded in the app. Repeat unclear vaccine names verbatim and ask the vet.
