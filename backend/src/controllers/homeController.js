@@ -27,7 +27,7 @@ exports.getSummary = async (req, res) => {
     else summary.remaining += 1;
     return summary;
   }, { total: 0, completed: 0, remaining: 0 });
-  const upcomingAppointments = await appointmentService.upcoming(req.userId, petId);
+  const upcomingAppointments = await appointmentService.appointments(req.userId, petId, null, pool);
 
   const overdueTasks = await taskService.listOverdueTasks({
   userId: req.userId,
