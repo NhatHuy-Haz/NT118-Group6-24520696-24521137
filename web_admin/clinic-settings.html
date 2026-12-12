@@ -401,7 +401,7 @@
             }
 
             function backendOrigin() {
-                var base = (window.PettieAdminApi && window.PettieAdminApi.API_BASE) || 'http://48.193.45.184/v1';
+                var base = (window.PettieAdminApi && window.PettieAdminApi.API_BASE) || '/v1';
                 return String(base).replace(/\/v1\/?$/, '');
             }
             function fileHref(fileUrl) {
