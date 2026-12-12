@@ -1,11 +1,11 @@
-﻿/**
+/**
  * Pettie Clinic Admin Portal - Auth & session helper
  * Handles: clinic admin login/register/forgot-password, session guard, topbar identity, logout.
  */
 (function () {
   'use strict';
 
-  var API_BASE = window.PETTIE_API_BASE || localStorage.getItem('pettie_api_base') || 'http://localhost:3000/v1';
+  var API_BASE = window.PETTIE_API_BASE || localStorage.getItem('pettie_api_base') || 'http://48.193.45.184/v1';
   var STORAGE_KEYS = {
     token: 'pettie_admin_token',
     role: 'pettie_admin_role',
