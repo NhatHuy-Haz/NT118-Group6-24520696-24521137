@@ -4,6 +4,13 @@ import com.example.nt118_group6_24520696_24521137.R;
 import com.example.nt118_group6_24520696_24521137.feature.appointment.AppointmentTimeline;
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.net.Uri;
+import android.widget.ImageView;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+import com.example.nt118_group6_24520696_24521137.data.ImageUtils;
+import java.io.File;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -33,6 +40,22 @@ public class profile_pet_add extends Fragment {
 
     private TextView tvGenderMale, tvGenderFemale;
     private String selectedGender = "Male";
+    private static final String STATE_AVATAR_PATH = "pet_add_avatar_path";
+    private ImageView imgAvatar;
+    private File pickedAvatarFile;
+
+    private final ActivityResultLauncher<PickVisualMediaRequest> pickImage =
+            registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri == null || !isAdded() || getView() == null || imgAvatar == null) return;
+                File image = ImageUtils.compressToJpeg(requireContext(), uri);
+                if (image == null) {
+                    Toast.makeText(requireContext(), "Cannot read this image", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                pickedAvatarFile = image;
+                com.bumptech.glide.Glide.with(imgAvatar).clear(imgAvatar);
+                imgAvatar.setImageURI(Uri.fromFile(image));
+            });
 
     @Nullable
     @Override
@@ -44,6 +67,26 @@ public class profile_pet_add extends Fragment {
         TextInputEditText etDob = view.findViewById(R.id.et_dob);
         TextInputEditText etLastVisit = view.findViewById(R.id.et_last_visit);
         TextInputEditText etName=view.findViewById(R.id.et_pet_name), etType=view.findViewById(R.id.et_pet_type), etBreed=view.findViewById(R.id.et_breed), etWeight=view.findViewById(R.id.et_weight);
+        imgAvatar = view.findViewById(R.id.img_pet_avatar);
+        View.OnClickListener openPicker = v -> pickImage.launch(
+                new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build());
+        view.findViewById(R.id.tv_change_photo).setOnClickListener(openPicker);
+        view.findViewById(R.id.card_pet_avatar).setOnClickListener(openPicker);
+
+        if (savedInstanceState != null) {
+            String avatarPath = savedInstanceState.getString(STATE_AVATAR_PATH);
+            if (avatarPath != null) pickedAvatarFile = new File(avatarPath);
+        }
+        if (pickedAvatarFile != null) {
+            if (pickedAvatarFile.isFile()) {
+                imgAvatar.setImageURI(Uri.fromFile(pickedAvatarFile));
+            } else {
+                pickedAvatarFile = null;
+            }
+        }
+
         final List<SpeciesDto>[] species = new List[]{null};
 
         new PetRepository(requireContext()).species(x -> {
@@ -115,8 +158,9 @@ public class profile_pet_add extends Fragment {
                         DateUtils.api(etDob.getText() != null ? etDob.getText().toString() : null),
                         etWeight.getText().toString(),
                         DateUtils.api(etLastVisit.getText() != null ? etLastVisit.getText().toString() : null),
+                        pickedAvatarFile,
                         x -> {
-                            if (!isAdded()) return;
+                            if (getView() != view) return;
                             if (!x.isSuccess()) {
                                 btnAdd.setEnabled(true);
                                 Toast.makeText(requireContext(), x.getMessage(), Toast.LENGTH_LONG).show();
@@ -128,7 +172,7 @@ public class profile_pet_add extends Fragment {
                                 return;
                             }
                             repo.replaceAllergies(newId, allergyValues, ar -> {
-                                if (!isAdded()) return;
+                                if (getView() != view) return;
                                 if (!ar.isSuccess()) {
                                     Toast.makeText(requireContext(), "Pet created, but saving allergies failed: " + ar.getMessage(), Toast.LENGTH_LONG).show();
                                 }
@@ -155,6 +199,20 @@ public class profile_pet_add extends Fragment {
         }
 
         return view;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (pickedAvatarFile != null) {
+            outState.putString(STATE_AVATAR_PATH, pickedAvatarFile.getAbsolutePath());
+        }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        imgAvatar = null;
     }
 
     private int dpToPx(int dp) {
