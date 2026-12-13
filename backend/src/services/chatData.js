@@ -35,7 +35,10 @@ const todaySQL = "(now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date";
 const taskWindow = date => date + ' BETWEEN ' + todaySQL + '-' + (TASK_WINDOW_DAYS-1) + ' AND ' + todaySQL;
 const active = 'p.user_id=$1 AND p.deleted_at IS NULL AND ($2::text IS NULL OR p.id::text=$2)';
 const profileFrom = ' FROM pets p JOIN pet_species s ON s.id=p.species_id WHERE ' + active;
-const profileFields = "p.name,s.name AS species,p.breed,extract(year from age(" + todaySQL + ",p.date_of_birth)) AS age_years";
+const petAge = `age(${todaySQL},p.date_of_birth)`;
+const profileFields = `p.name,s.name AS species,p.breed,p.date_of_birth::text AS date_of_birth,
+  extract(year from ${petAge}) AS age_years,
+  (extract(year from ${petAge}) * 12 + extract(month from ${petAge})) AS age_months`;
 const taskFrom = ' FROM tasks t JOIN task_pets tp ON tp.task_id=t.id JOIN pets p ON p.id=tp.pet_id ';
 const completed = taskFrom + ' JOIN task_completions c ON c.task_id=t.id WHERE t.user_id=$1 AND ' + active
   + ' AND ' + taskWindow('c.occurrence_date');
