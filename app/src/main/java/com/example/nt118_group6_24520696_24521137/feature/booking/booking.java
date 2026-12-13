@@ -113,13 +113,15 @@ public class booking extends Fragment {
         cardTimePicker = view.findViewById(R.id.card_time_picker);
 
         btnSubmit = view.findViewById(R.id.btn_continue_payment);
-        if (btnSubmit == null) {
-            btnSubmit = view.findViewById(R.id.btn_save_changes);
-        }
         progressBar = view.findViewById(R.id.progress_bar);
 
         // 2. Setup Pet RecyclerView
-        petAdapter = new SelectPetAdapter(pet -> selectedPetId = pet.id);
+        petAdapter = new SelectPetAdapter(pet -> {
+            // Pet is fixed during reschedule; ignore selection changes.
+            if (!MODE_RESCHEDULE.equals(currentMode)) {
+                selectedPetId = pet.id;
+            }
+        });
         if (rvPets != null) {
             rvPets.setAdapter(petAdapter);
         }
@@ -152,6 +154,7 @@ public class booking extends Fragment {
 
         if (cardService1 != null) {
             cardService1.setOnClickListener(v -> {
+                if (MODE_RESCHEDULE.equals(currentMode)) return;
                 if (topServices.size() > 0) {
                     selectedServiceId = topServices.get(0).id;
                     highlightServiceSelection();
@@ -161,6 +164,7 @@ public class booking extends Fragment {
 
         if (cardService2 != null) {
             cardService2.setOnClickListener(v -> {
+                if (MODE_RESCHEDULE.equals(currentMode)) return;
                 if (topServices.size() > 1) {
                     selectedServiceId = topServices.get(1).id;
                     highlightServiceSelection();
@@ -171,6 +175,7 @@ public class booking extends Fragment {
         View tvViewAll = view.findViewById(R.id.tv_view_all_services);
         if (tvViewAll != null) {
             tvViewAll.setOnClickListener(v -> {
+                if (MODE_RESCHEDULE.equals(currentMode)) return;
                 if (clinicId != null && !clinicId.isEmpty()) {
                     Bundle bundle = new Bundle();
                     bundle.putString("clinicId", clinicId);
@@ -189,6 +194,7 @@ public class booking extends Fragment {
 
         // Lắng nghe kết quả chọn dịch vụ từ BottomSheet (view_service)
         getParentFragmentManager().setFragmentResultListener("selected_service_key", getViewLifecycleOwner(), (requestKey, result) -> {
+            if (MODE_RESCHEDULE.equals(currentMode)) return;
             String serviceName = result.getString("serviceName");
             double price = result.getDouble("servicePrice", 0.0);
             selectedServiceId = result.getString("serviceId");
@@ -281,6 +287,24 @@ public class booking extends Fragment {
         if (MODE_RESCHEDULE.equals(currentMode)) {
             if (tvBookingTitle != null) tvBookingTitle.setText("Reschedule Appointment");
             if (btnSubmit != null) btnSubmit.setText("Save Changes");
+
+            // Reschedule must not change pet/service (and therefore price).
+            // Keep only date + time selection visible.
+            View view = getView();
+            if (view != null) {
+                int[] fixedSections = {
+                        R.id.tv_select_pet_label,
+                        R.id.rv_pets,
+                        R.id.tv_select_service_label,
+                        R.id.card_service_1,
+                        R.id.card_service_2,
+                        R.id.tv_view_all_services
+                };
+                for (int id : fixedSections) {
+                    View section = view.findViewById(id);
+                    if (section != null) section.setVisibility(View.GONE);
+                }
+            }
         } else {
             if (tvBookingTitle != null) tvBookingTitle.setText("Book Appointment");
             if (btnSubmit != null) btnSubmit.setText(getString(R.string.next));
@@ -614,8 +638,6 @@ public class booking extends Fragment {
         if (MODE_RESCHEDULE.equals(currentMode)) {
             // Dời lịch hẹn
             RescheduleAppointmentRequest req = new RescheduleAppointmentRequest(
-                    selectedPetId,
-                    selectedServiceId,
                     selectedDateStandard,
                     selectedTimeStandard
             );

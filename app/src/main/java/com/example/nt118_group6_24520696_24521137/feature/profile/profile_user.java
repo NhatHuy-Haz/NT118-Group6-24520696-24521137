@@ -42,8 +42,7 @@ public class profile_user extends Fragment {
         // Lấy thông tin user đã lưu trong Session (Cache)
         UserDto cached = authViewModel.getCurrentUser();
         if (cached != null) {
-            name.setText(cached.getFullName());
-            ImageUtils.loadAvatar(this, avatar, cached.getAvatarUrl());
+            bindUser(name, avatar, cached);
             showReminder(view, cached);
         }
 
@@ -51,8 +50,7 @@ public class profile_user extends Fragment {
         new ProfileRepository(requireContext()).get(x -> {
             if (x.isSuccess() && x.getData() != null) {
                 UserDto u = x.getData();
-                name.setText(u.getFullName());
-                ImageUtils.loadAvatar(this, avatar, u.getAvatarUrl());
+                bindUser(name, avatar, u);
                 showReminder(view, u);
             }
         });
@@ -101,6 +99,17 @@ public class profile_user extends Fragment {
         return view;
     }
 
+    private void bindUser(TextView name, ImageView avatar, UserDto u) {
+        if (u == null) return;
+        if (name != null) {
+            String fullName = u.getFullName();
+            name.setText(fullName != null && !fullName.trim().isEmpty() ? fullName : "Pet Owner");
+        }
+        if (avatar != null && isAdded()) {
+            ImageUtils.loadAvatar(this, avatar, u.getAvatarUrl());
+        }
+    }
+
     private void showReminder(View root, UserDto u) {
         String p = u.getAuthProvider();
 
@@ -129,7 +138,7 @@ public class profile_user extends Fragment {
             t.setGravity(Gravity.CENTER);
             t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
             t.setPadding(0, 12, 0, 4);
-            content.addView(t, 1);
+            content.addView(t, Math.min(1, content.getChildCount()));
         }
     }
 }

@@ -41,14 +41,31 @@ const createAppointment = z
 
 const rescheduleAppointment = z
   .object({
-    petId: z.string().regex(uuidRegex, 'Invalid pet UUID format').optional(),
-    pet_id: z.string().regex(uuidRegex, 'Invalid pet UUID format').optional(),
-    serviceId: z.string().regex(uuidRegex, 'Invalid service UUID format').optional(),
-    service_id: z.string().regex(uuidRegex, 'Invalid service UUID format').optional(),
+    // Kept only so the validator can explicitly reject attempts to change them.
+    petId: z.unknown().optional(),
+    pet_id: z.unknown().optional(),
+    serviceId: z.unknown().optional(),
+    service_id: z.unknown().optional(),
     appointmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format').optional(),
     appointment_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be in YYYY-MM-DD format').optional(),
     appointmentTime: z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/, 'Time must be in HH:mm format').optional(),
     appointment_time: z.string().regex(/^\d{1,2}:\d{2}(:\d{2})?$/, 'Time must be in HH:mm format').optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.petId !== undefined || data.pet_id !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['petId'],
+        message: 'Pet cannot be changed when rescheduling; only appointmentDate and appointmentTime are allowed',
+      });
+    }
+    if (data.serviceId !== undefined || data.service_id !== undefined) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['serviceId'],
+        message: 'Service cannot be changed when rescheduling; only appointmentDate and appointmentTime are allowed',
+      });
+    }
   })
   .refine((data) => data.appointmentDate || data.appointment_date, {
     message: 'appointmentDate is required',

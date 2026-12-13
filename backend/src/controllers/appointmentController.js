@@ -760,35 +760,23 @@ exports.rescheduleAppointment = async (req, res) => {
     throw new AppError(400, 'Completed appointments cannot be rescheduled', 'CANNOT_RESCHEDULE');
   }
 
-  let newPetId = body.petId || body.pet_id || appt.pet_id;
-  let newServiceId = body.serviceId || body.service_id || appt.service_id;
+  const forbiddenFields = ['petId', 'pet_id', 'serviceId', 'service_id'].filter((key) =>
+    Object.prototype.hasOwnProperty.call(body, key)
+  );
+  if (forbiddenFields.length > 0) {
+    throw new AppError(
+      400,
+      `Reschedule only allows changing appointmentDate/appointmentTime. Not allowed: ${forbiddenFields.join(', ')}`,
+      'RESCHEDULE_FIELDS_NOT_ALLOWED'
+    );
+  }
+
   const newDate = body.appointmentDate || body.appointment_date || appt.appointment_date;
   let newTime = body.appointmentTime || body.appointment_time || appt.appointment_time;
   if (newTime.length > 5) newTime = newTime.slice(0, 5);
 
-  // Kiểm tra thú cưng mới nếu có đổi
-  if (newPetId !== appt.pet_id) {
-    const petCheck = await pool.query(
-      'SELECT id FROM pets WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL',
-      [newPetId, userId]
-    );
-    if (!petCheck.rows[0]) {
-      throw new AppError(404, 'Pet not found or you do not have permission to manage it', 'PET_NOT_FOUND');
-    }
-  }
-
-  // Kiểm tra dịch vụ mới (hoặc dịch vụ hiện tại) vẫn thuộc phòng khám và còn
-  // được phép đặt. Không cho dời lịch sang một dịch vụ đã bị tắt.
-  const serviceCheck = await pool.query(
-    `SELECT id, price
-     FROM clinic_services
-     WHERE id = $1 AND clinic_id = $2 AND status = 'Active'`,
-    [newServiceId, appt.clinic_id]
-  );
-  if (!serviceCheck.rows[0]) {
-    throw new AppError(404, 'Service not found or is no longer bookable at this clinic', 'SERVICE_NOT_FOUND');
-  }
-  const newPrice = newServiceId !== appt.service_id ? serviceCheck.rows[0].price : appt.total_price;
+  // Pet and service are intentionally fixed: rescheduling must not change the
+  // appointment's pet, service, or price after payment.
 
   // Kiểm tra thời gian mới không trong quá khứ
   validateNotPastTime(newDate, newTime);
@@ -803,20 +791,17 @@ exports.rescheduleAppointment = async (req, res) => {
     await ensureSlotAvailable(appt.clinic_id, newDate, newTime);
   }
 
-  // Cập nhật
+  // Chỉ cập nhật ngày/giờ. Giữ nguyên pet_id, service_id và total_price.
   const updateQuery = `
     UPDATE appointments
     SET
-      pet_id = $1,
-      service_id = $2,
-      appointment_date = $3,
-      appointment_time = $4,
-      total_price = $5,
+      appointment_date = $1,
+      appointment_time = $2,
       updated_at = NOW()
-    WHERE id = $6
+    WHERE id = $3
     RETURNING id
   `;
-  await pool.query(updateQuery, [newPetId, newServiceId, newDate, newTime, newPrice, appointmentId]);
+  await pool.query(updateQuery, [newDate, newTime, appointmentId]);
 
   const detailQuery = `
     SELECT

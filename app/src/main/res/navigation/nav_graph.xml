@@ -398,7 +398,7 @@
         android:id="@+id/reschedule"
         android:name="com.example.nt118_group6_24520696_24521137.feature.booking.reschedule"
         android:label="reschedule"
-        tools:layout="@layout/fragment_reschedule">
+        tools:layout="@layout/fragment_booking">
 
         <action
             android:id="@+id/action_reschedule_to_upcoming_appointment"
