@@ -1,6 +1,7 @@
 # Gradle
 .gradle/
 build/
+docs/
 
 # Android Studio
 *.iml
