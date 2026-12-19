@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Medical History -->
+    <string name="health_title">Medical History</string>
+    <string name="health_show_qr">Show QR</string>
+    <string name="health_no_records">No medical records yet</string>
+    <string name="health_treatment_label">TREATMENT / MED</string>
+    <string name="health_error_load">Unable to load health data. Please try again.</string>
+    <string name="health_error_pets">Unable to load pets. Please try again.</string>
+    <string name="health_error_record">Unable to load medical record. Please try again.</string>
+    <string name="health_no_pets">No pets available</string>
+    <string name="health_pet">Pet</string>
+
+    <!-- Pet QR Identity -->
+    <string name="health_qr_title">Pet QR Identity</string>
+    <string name="health_qr_id">ID: %1$s</string>
+    <string name="health_qr_save">Save QR Code</string>
+    <string name="health_qr_saved">QR Code saved to gallery (Pictures/Pettie)</string>
+    <string name="health_qr_save_failed">Failed to save QR code</string>
+    <string name="health_qr_not_ready">QR code is not ready yet</string>
+
+    <!-- Medical records -->
+    <string name="health_records_title">Medical Records</string>
+    <string name="health_tab_test">Test</string>
+    <string name="health_tab_final_diagnosis">Final Diagnosis</string>
+    <string name="health_examinations">Examinations</string>
+    <string name="health_no_examinations">No examination records yet</string>
+    <string name="health_diagnosis_condition">DIAGNOSIS / CONDITION</string>
+    <string name="health_test_summary">TEST SUMMARY</string>
+    <string name="health_no_test_notes">No test notes provided</string>
+    <string name="health_test_result">TEST RESULT</string>
+    <string name="health_diagnosis_summary">Diagnosis Summary</string>
+    <string name="health_no_diagnosis">No diagnosis available</string>
+    <string name="health_medications">Medications</string>
+    <string name="health_no_medications">No medications yet</string>
+
+    <!-- Attachments -->
+    <string name="health_view_file">View file</string>
+    <string name="health_download_file">Download file</string>
+    <string name="health_opening_file">Opening file...</string>
+    <string name="health_open_failed">Unable to open file</string>
+    <string name="health_downloading">Downloading file...</string>
+    <string name="health_saved_downloads">Saved to Downloads</string>
+    <string name="health_download_failed">Download failed</string>
+    <string name="health_no_viewer">No app found to open this file</string>
+    <string name="health_record_not_found">Medical record not found</string>
+
+    <!-- Status -->
+</resources>

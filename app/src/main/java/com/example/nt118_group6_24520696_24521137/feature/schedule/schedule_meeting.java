@@ -1,0 +1,216 @@
+package com.example.nt118_group6_24520696_24521137.feature.schedule;
+
+import com.example.nt118_group6_24520696_24521137.R;
+import com.example.nt118_group6_24520696_24521137.feature.appointment.AppointmentTimeline;
+import com.example.nt118_group6_24520696_24521137.feature.home.HomePetAdapter;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import androidx.recyclerview.widget.RecyclerView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.AppointmentDto;
+import com.example.nt118_group6_24520696_24521137.data.remote.dto.Pet.PetDto;
+import com.example.nt118_group6_24520696_24521137.data.repository.AppointmentRepository;
+import com.example.nt118_group6_24520696_24521137.data.repository.PetRepository;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Locale;
+
+public class schedule_meeting extends Fragment {
+    private TextView[] dayLabels, dayNumbers;
+    private LinearLayout[] dayCards;
+    private LinearLayout timeline;
+    private TextView status;
+    private String selectedPetId, selectedDate;
+    private AppointmentRepository appointmentRepository;
+    private int appointmentGeneration;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle state) {
+        return inflater.inflate(R.layout.fragment_schedule_meeting, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        super.onViewCreated(view, state);
+        appointmentRepository = new AppointmentRepository(requireContext());
+        selectedDate = state == null ? dateAt(0) : state.getString("date", dateAt(0));
+        Bundle selection = state == null ? getArguments() : state;
+        String requestedPetId = selection == null ? null : selection.getString("pet_id");
+        selectedPetId = requestedPetId;
+        timeline = view.findViewById(R.id.layout_timeline);
+        status = view.findViewById(R.id.appointment_status);
+
+        TextView daily = view.findViewById(R.id.tv_tab_daily);
+        if (daily != null) {
+            daily.setOnClickListener(v ->
+                    Navigation.findNavController(view).navigate(R.id.action_schedule_meeting_to_schedule_care));
+        }
+
+        RecyclerView chips = view.findViewById(R.id.recycler_appointment_pets);
+        HomePetAdapter adapter = new HomePetAdapter(false, petId -> {
+            selectedPetId = petId;
+            renderAppointments();
+        });
+        chips.setAdapter(adapter);
+        dayCards = new LinearLayout[]{
+                view.findViewById(R.id.day_mon), view.findViewById(R.id.day_tue), view.findViewById(R.id.day_wed),
+                view.findViewById(R.id.day_thu), view.findViewById(R.id.day_fri), view.findViewById(R.id.day_sat)};
+        dayLabels = new TextView[]{
+                view.findViewById(R.id.tv_day_mon_label), view.findViewById(R.id.tv_day_tue_label),
+                view.findViewById(R.id.tv_day_wed_label), view.findViewById(R.id.tv_day_thu_label),
+                view.findViewById(R.id.tv_day_fri_label), view.findViewById(R.id.tv_day_sat_label)};
+        dayNumbers = new TextView[]{
+                view.findViewById(R.id.tv_day_mon_num), view.findViewById(R.id.tv_day_tue_num),
+                view.findViewById(R.id.tv_day_wed_num), view.findViewById(R.id.tv_day_thu_num),
+                view.findViewById(R.id.tv_day_fri_num), view.findViewById(R.id.tv_day_sat_num)};
+        for (int i = 0; i < dayCards.length; i++) {
+            final int index = i;
+            dayCards[i].setOnClickListener(v -> selectDate(index));
+        }
+        renderDates(view);
+        new PetRepository(requireContext()).list(result -> {
+            if (getView() != view) return;
+            if (result == null || !result.isSuccess() || result.getData() == null) {
+                showStatus(R.string.schedule_pet_load_error);
+                return;
+            }
+            List<PetDto> pets = result.getData();
+            if (pets.isEmpty()) {
+                selectedPetId = null;
+                adapter.setData(pets, null);
+                timeline.removeAllViews();
+                showStatus(R.string.schedule_no_pets);
+                return;
+            }
+
+            // Keep the current/restored pet when it still exists; otherwise match
+            // Daily Care's default: select the first pet in backend order.
+            boolean stillExists = false;
+            if (selectedPetId != null) {
+                for (PetDto pet : pets) {
+                    if (selectedPetId.equals(pet.id)) {
+                        stillExists = true;
+                        break;
+                    }
+                }
+            }
+            if (!stillExists) {
+                selectedPetId = pets.get(0).id;
+            }
+
+            adapter.setData(pets, selectedPetId);
+            for (int i = 0; i < pets.size(); i++) {
+                if (selectedPetId.equals(pets.get(i).id)) {
+                    chips.scrollToPosition(i);
+                    break;
+                }
+            }
+            renderAppointments();
+        });
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("pet_id", selectedPetId);
+        state.putString("date", selectedDate);
+    }
+
+    private String dateAt(int offset) {
+        return LocalDate.now(AppointmentTimeline.ZONE).plusDays(offset).toString();
+    }
+
+    private void renderDates(View view) {
+        TextView title = view.findViewById(R.id.tv_schedule_title);
+        if (title != null) {
+            title.setText("My Schedule");
+        }
+
+        TextView tvMonthYear = view.findViewById(R.id.tv_month_year);
+        if (tvMonthYear != null) {
+            tvMonthYear.setText(LocalDate.parse(selectedDate).format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.US)));
+        }
+
+        for (int i = 0; i < dayCards.length; i++) {
+            LocalDate date = LocalDate.parse(dateAt(i));
+            dayLabels[i].setText(date.format(DateTimeFormatter.ofPattern("EEE", Locale.US)));
+            dayNumbers[i].setText(String.valueOf(date.getDayOfMonth()));
+            boolean selected = dateAt(i).equals(selectedDate);
+            dayCards[i].setBackgroundResource(selected ? R.drawable.bg_calendar_active : R.drawable.bg_calendar_inactive);
+            dayLabels[i].setTextColor(ContextCompat.getColor(requireContext(),
+                    selected ? R.color.white : R.color.txt_secondary));
+            dayNumbers[i].setTextColor(ContextCompat.getColor(requireContext(),
+                    selected ? R.color.white : R.color.txt_primary));
+        }
+    }
+
+    private void selectDate(int index) {
+        selectedDate = dateAt(index);
+        renderDates(requireView());
+        renderAppointments();
+    }
+
+    private void showStatus(int message) {
+        if (timeline != null) timeline.removeAllViews();
+        status.setText(message);
+        status.setVisibility(View.VISIBLE);
+    }
+
+    private void renderAppointments() {
+        int generation = ++appointmentGeneration;
+        timeline.removeAllViews();
+        if (selectedPetId == null) {
+            showStatus(R.string.appointment_select_pet);
+            return;
+        }
+        status.setVisibility(View.GONE);
+        String petId = selectedPetId;
+        String date = selectedDate;
+        appointmentRepository.listAppointments("schedule", petId, date, result -> {
+            if (getView() == null || generation != appointmentGeneration) return;
+            if (result.getData() == null) {
+                showStatus(R.string.schedule_appointment_load_error);
+                return;
+            }
+            for (AppointmentDto booking : result.getData()) {
+                if (!petId.equals(booking.getPetId()) || !date.equals(booking.getAppointmentDate())) continue;
+                View row = getLayoutInflater().inflate(R.layout.item_schedule_appointment, timeline, false);
+                ((TextView) row.findViewById(R.id.appointment_row_time)).setText(formatTime(booking.getAppointmentTime()));
+                ((TextView) row.findViewById(R.id.appointment_row_title)).setText(booking.getServiceName());
+                ((TextView) row.findViewById(R.id.appointment_row_clinic)).setText(booking.getClinicName());
+                if (timeline.getChildCount() > 0) {
+                    LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) row.getLayoutParams();
+                    params.topMargin = Math.round(16 * getResources().getDisplayMetrics().density);
+                }
+                timeline.addView(row);
+            }
+            if (timeline.getChildCount() == 0) showStatus(R.string.schedule_no_appointments);
+        });
+    }
+
+    @Override
+    public void onDestroyView() {
+        appointmentGeneration++;
+        super.onDestroyView();
+    }
+
+    private String formatTime(String value) {
+        try {
+            return new SimpleDateFormat("h:mm a", Locale.US)
+                    .format(new SimpleDateFormat("HH:mm", Locale.US).parse(value));
+        } catch (Exception ignored) {
+            return value == null ? "" : value;
+        }
+    }
+}

@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Pettie Admin Medical Records">
+    <meta name="author" content="Pettie Team">
+
+    <title>Pettie Admin - Medical Records</title>
+
+    <!-- Custom fonts for this template -->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template -->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+
+    <!-- Typography scale + medical records styles (synced with index/appointments/services) -->
+    <style>
+        /* Typography scale (same 4 tiers as Dashboard) */
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #2e3744;
+        }
+
+        .text-data-strong {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .text-data-normal {
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+
+        .text-meta {
+            font-size: 0.8125rem;
+        }
+
+        #recordsTable thead th {
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        #recordsTable {
+            table-layout: fixed;
+            width: 100%;
+            min-width: 880px;
+        }
+
+        /* Long diagnosis text: single line with ellipsis */
+        .diag-ellipsis {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Filter toolbar */
+        #mrDateFilter,
+        #mrSearchInput,
+        #mrFooterInfo {
+            font-size: 0.8125rem;
+        }
+
+        #mrDateFilter,
+        #mrSearchInput {
+            height: 36px;
+        }
+
+        /* Pagination (primary blue, 13px tier) */
+        #mrPagination .page-link {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #4e73df;
+            border-color: #dddfeb;
+        }
+
+        #mrPagination .page-item.active .page-link {
+            background-color: #4e73df;
+            border-color: #4e73df;
+            color: #fff;
+        }
+
+        #mrPagination .page-item.disabled .page-link {
+            color: #858796;
+        }
+
+        /* Primary action button */
+        #newRecordBtn,
+        #scanPetQrBtn {
+            height: 36px;
+            padding: 0 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 50rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Scan Pet QR modal action buttons (same tier as the primary action button) */
+        #petQrLookupBtn,
+        #petQrStartBtn,
+        #petQrStopBtn,
+        #petQrCloseBtn {
+            padding: 0.375rem 1rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 50rem;
+        }
+
+        #petQrLookupBtn {
+            height: 38px; /* aligns with the adjacent .form-control */
+        }
+
+        /* Row action buttons: outline pill */
+        .btn-view,
+        .btn-edit {
+            padding: 4px 12px;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            border-radius: 50rem;
+            background-color: #fff;
+        }
+
+        .btn-view {
+            color: #858796;
+            border: 1px solid #858796;
+        }
+
+        .btn-view:hover,
+        .btn-view:focus {
+            color: #5a5c69;
+            background-color: #f8f9fc;
+            border-color: #858796;
+            box-shadow: none;
+        }
+
+        .btn-edit {
+            color: #4e73df;
+            border: 1px solid #4e73df;
+        }
+
+        .btn-edit:hover,
+        .btn-edit:focus {
+            color: #224abe;
+            background-color: #eaecfb;
+            border-color: #4e73df;
+            box-shadow: none;
+        }
+    </style>
+
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar (synced with index.html / appointments.html / services.html) -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center py-3" href="index.html">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="sidebar-brand-text mx-2">PETTIE ADMIN</div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link" href="index.html">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Appointments -->
+            <li class="nav-item">
+                <a class="nav-link" href="appointments.html">
+                    <i class="fas fa-fw fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Service Management -->
+            <li class="nav-item">
+                <a class="nav-link" href="services.html">
+                    <i class="fas fa-fw fa-concierge-bell"></i>
+                    <span>Service Management</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Medical Records (Active) -->
+            <li class="nav-item active">
+                <a class="nav-link" href="medical-records.html">
+                    <i class="fas fa-fw fa-notes-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Clinic Settings -->
+            <li class="nav-item">
+                <a class="nav-link" href="clinic-settings.html">
+                    <i class="fas fa-fw fa-cog"></i>
+                    <span>Clinic Settings</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-800 font-weight-bold text-meta" id="topbarClinicName">Clinic Admin</span>
+                                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Page Heading -->
+                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h3 mb-0 text-gray-800">Medical Records</h1>
+                    </div>
+
+                    <!-- Medical Records Card -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="card shadow mb-4">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                                        <h6 class="m-0 font-weight-bold card-title">Medical Records</h6>
+                                        <div class="d-flex align-items-center flex-wrap">
+                                            <button type="button" class="btn btn-outline-primary mr-2 mb-1 mb-sm-0" id="scanPetQrBtn"
+                                                data-toggle="modal" data-target="#scanPetQrModal">
+                                                <i class="fas fa-qrcode mr-1"></i>Scan Pet QR
+                                            </button>
+                                            <a class="btn btn-primary" id="newRecordBtn" href="medical-record-edit.html?mode=new">
+                                                <i class="fas fa-plus mr-1"></i>New Record
+                                            </a>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-end align-items-center flex-wrap mt-3">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <input type="date" id="mrDateFilter" class="form-control form-control-sm rounded-pill mr-2"
+                                                style="max-width: 165px;" aria-label="Filter by visit date">
+                                            <input type="search" id="mrSearchInput" class="form-control form-control-sm rounded-pill"
+                                                style="max-width: 220px;">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-items-center mb-0" id="recordsTable" width="100%" cellspacing="0">
+                                            <colgroup>
+                                                <col style="width: 13%;">
+                                                <col style="width: 14%;">
+                                                <col style="width: 17%;">
+                                                <col style="width: 17%;">
+                                                <col style="width: 20%;">
+                                                <col style="width: 19%;">
+                                            </colgroup>
+                                            <thead class="bg-light text-uppercase text-gray-600 text-xs font-weight-bold">
+                                                <tr>
+                                                    <th class="py-3 pl-4">RECORD ID</th>
+                                                    <th class="py-3">VISIT DATE</th>
+                                                    <th class="py-3">OWNER / PET</th>
+                                                    <th class="py-3">VETERINARIAN</th>
+                                                    <th class="py-3">DIAGNOSIS</th>
+                                                    <th class="py-3 pr-4">ACTIONS</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-sm" id="mrTableBody">
+                                                <tr><td colspan="6" class="text-center text-meta text-muted py-4">Loading medical records...</td></tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-white border-top-0 py-3">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                                        <span class="text-meta text-muted" id="mrFooterInfo">Showing 0 records</span>
+                                        <nav aria-label="Medical records pages">
+                                            <ul class="pagination pagination-sm mb-0" id="mrPagination"></ul>
+                                        </nav>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Pettie Pet Care App 2026</span>
+                    </div>
+                </div>
+            </footer>
+            <!-- End of Footer -->
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="login.html">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scan Pet QR Modal-->
+    <div class="modal fade" id="scanPetQrModal" tabindex="-1" role="dialog" aria-labelledby="scanPetQrModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="scanPetQrModalLabel"><i class="fas fa-qrcode mr-2"></i>Scan Pet QR</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-row align-items-end mb-2">
+                        <div class="col-md-8 mb-2 mb-md-0">
+                            <label class="text-meta text-gray-600 mb-1" for="petQrCodeInput">Health ID / QR code</label>
+                            <input type="text" class="form-control" id="petQrCodeInput" autocomplete="off">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn btn-primary btn-block" id="petQrLookupBtn">
+                                <i class="fas fa-search mr-1"></i>Lookup
+                            </button>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center flex-wrap">
+                        <button type="button" class="btn btn-outline-primary mr-2" id="petQrStartBtn">
+                            <i class="fas fa-camera mr-1"></i>Start camera scan
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary d-none" id="petQrStopBtn">Stop scan</button>
+                    </div>
+                    <div id="petQrReader" class="mt-3 d-none"></div>
+                    <div id="petQrFeedback" class="alert d-none py-2 px-3 mt-3" role="alert"></div>
+                    <div id="petQrResult" class="d-none mt-3"></div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" id="petQrCloseBtn" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="js/sb-admin-2.min.js"></script>
+    <script src="js/admin-auth.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+
+    <!-- Medical records: real data (API /v1/clinic-admin/medical-records) -->
+    <script>
+        (function () {
+            'use strict';
+
+            var dateInput = document.getElementById('mrDateFilter');
+            var searchInput = document.getElementById('mrSearchInput');
+            var tbody = document.getElementById('mrTableBody');
+            var footerInfo = document.getElementById('mrFooterInfo');
+            var paginationEl = document.getElementById('mrPagination');
+            if (!tbody) return;
+
+            var searchTimer = null;
+
+            // Pagination state (server-side, 15 records per page)
+            var pageLimit = 15;
+            var currentPage = 1;
+            var totalPages = 1;
+            var totalItems = 0;
+
+            function fmtDate(value) {
+                if (!value) return '-';
+                var d = new Date(String(value).slice(0, 10) + 'T00:00:00');
+                if (isNaN(d.getTime())) return String(value).slice(0, 10);
+                var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                return months[d.getMonth()] + ' ' + ('0' + d.getDate()).slice(-2) + ', ' + d.getFullYear();
+            }
+
+            function shortCode(id) {
+                if (!id) return '#MR-UNKNOWN';
+                return '#MR-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
+            }
+
+            function rowHtml(r) {
+                var id = r.id || r.record_id || '';
+                var owner = r.owner_name || r.ownerName || '';
+                var pet = r.pet_name || r.petName || '';
+                var species = r.species_name || r.speciesName || '';
+                var vet = r.attending_vet || r.attendingVet || '-';
+                var diagnosis = r.diagnosis || '-';
+                var condition = r.condition_status || r.conditionStatus || '';
+                var visitDate = r.visit_date || r.visitDate || '';
+                var detailUrl = 'medical-record-detail.html?id=' + encodeURIComponent(id);
+                var editUrl = 'medical-record-edit.html?id=' + encodeURIComponent(id);
+                return '<tr data-date="' + visitDate + '">' +
+                    '<td class="align-middle pl-4 text-data-strong text-gray-800">' + shortCode(id) + '</td>' +
+                    '<td class="align-middle text-data-normal text-gray-800">' + fmtDate(visitDate) + '</td>' +
+                    '<td class="align-middle">' +
+                        '<div class="text-data-strong text-gray-800">' + owner + '</div>' +
+                        '<div class="text-meta text-gray-600">' + pet + (species ? ' - ' + species : '') + '</div>' +
+                    '</td>' +
+                    '<td class="align-middle text-data-normal text-gray-800">' + vet + '</td>' +
+                    '<td class="align-middle">' +
+                        '<div class="text-data-strong text-gray-800 diag-ellipsis">' + diagnosis + '</div>' +
+                        '<div class="text-meta text-gray-600 diag-ellipsis">' + condition + '</div>' +
+                    '</td>' +
+                    '<td class="align-middle pr-4">' +
+                        '<a class="btn btn-view mr-1" href="' + detailUrl + '">View</a>' +
+                        '<a class="btn btn-edit" href="' + editUrl + '">Edit</a>' +
+                    '</td>' +
+                '</tr>';
+            }
+
+            function renderPagination() {
+                if (!paginationEl) return;
+                var pages = totalPages > 0 ? totalPages : 1;
+                var html = '';
+                html += '<li class="page-item' + (currentPage <= 1 ? ' disabled' : '') + '">' +
+                    '<a class="page-link" href="#" data-page="prev">&laquo; Previous</a></li>';
+                for (var p = 1; p <= pages; p++) {
+                    html += '<li class="page-item' + (p === currentPage ? ' active' : '') + '">' +
+                        '<a class="page-link" href="#" data-page="' + p + '">' + p + '</a></li>';
+                }
+                html += '<li class="page-item' + (currentPage >= pages ? ' disabled' : '') + '">' +
+                    '<a class="page-link" href="#" data-page="next">Next &raquo;</a></li>';
+                paginationEl.innerHTML = html;
+            }
+
+            function resetPageAndLoad() {
+                currentPage = 1;
+                loadRecords();
+            }
+
+            async function loadRecords() {
+                var params = [];
+                params.push('page=' + encodeURIComponent(String(currentPage)));
+                params.push('limit=' + encodeURIComponent(String(pageLimit)));
+                if (dateInput && dateInput.value) params.push('date=' + encodeURIComponent(dateInput.value));
+                var q = searchInput && searchInput.value ? searchInput.value.trim() : '';
+                if (q) params.push('search=' + encodeURIComponent(q));
+
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-meta text-muted py-4">Loading medical records...</td></tr>';
+                try {
+                    var res = await window.PettieAdminApi.apiFetch('/clinic-admin/medical-records?' + params.join('&'));
+                    var payload = (res && res.data) || null;
+                    var rows;
+                    var pagination = null;
+                    if (Array.isArray(payload)) {
+                        rows = payload;
+                        pagination = (res && res.pagination) || null;
+                    } else if (payload) {
+                        rows = payload.medical_records || payload.medicalRecords || payload.records || payload.items || [];
+                        pagination = payload.pagination || (res && res.pagination) || null;
+                    } else {
+                        rows = [];
+                    }
+
+                    if (pagination) {
+                        currentPage = Number(pagination.page) || currentPage;
+                        totalPages = Number(pagination.totalPages) || 0;
+                        totalItems = Number(pagination.totalItems) || 0;
+                    } else {
+                        totalItems = rows.length;
+                        totalPages = 1;
+                    }
+
+                    // Page no longer exists (e.g. filters narrowed) -> clamp and reload.
+                    if (totalPages > 0 && currentPage > totalPages) {
+                        currentPage = totalPages;
+                        loadRecords();
+                        return;
+                    }
+
+                    if (!rows.length) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-meta text-muted py-4">No medical records found</td></tr>';
+                    } else {
+                        tbody.innerHTML = rows.map(rowHtml).join('');
+                    }
+                    if (footerInfo) {
+                        if (totalItems > 0 && rows.length) {
+                            var from = (currentPage - 1) * pageLimit + 1;
+                            var to = from + rows.length - 1;
+                            footerInfo.textContent = 'Showing ' + from + '\u2013' + to + ' of ' + totalItems + ' records';
+                        } else {
+                            footerInfo.textContent = 'Showing 0 records';
+                        }
+                    }
+                    renderPagination();
+                } catch (err) {
+                    console.error('[MEDICAL-RECORDS] Failed to load records:', err);
+                    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-meta text-muted py-4">Failed to load medical records</td></tr>';
+                    totalItems = 0;
+                    totalPages = 0;
+                    if (footerInfo) footerInfo.textContent = 'Showing 0 records';
+                    renderPagination();
+                }
+            }
+
+            if (dateInput) dateInput.addEventListener('change', function () { resetPageAndLoad(); });
+            if (searchInput) {
+                searchInput.addEventListener('input', function () {
+                    clearTimeout(searchTimer);
+                    searchTimer = setTimeout(function () { resetPageAndLoad(); }, 300);
+                });
+            }
+
+            if (paginationEl) {
+                paginationEl.addEventListener('click', function (event) {
+                    var link = event.target.closest('[data-page]');
+                    if (!link) return;
+                    event.preventDefault();
+                    if (link.parentNode && link.parentNode.classList.contains('disabled')) return;
+                    var target = link.getAttribute('data-page');
+                    if (target === 'prev') {
+                        if (currentPage > 1) { currentPage -= 1; loadRecords(); }
+                    } else if (target === 'next') {
+                        if (currentPage < totalPages) { currentPage += 1; loadRecords(); }
+                    } else {
+                        var p = parseInt(target, 10);
+                        if (!isNaN(p) && p !== currentPage) { currentPage = p; loadRecords(); }
+                    }
+                });
+            }
+
+            loadRecords();
+        })();
+    </script>
+
+    <!-- Scan Pet QR: lookup by Health ID / scanned QR token (API /v1/clinic-admin/pets/lookup) -->
+    <script>
+        (function () {
+            'use strict';
+
+            var modalEl = document.getElementById('scanPetQrModal');
+            if (!modalEl) return;
+
+            var input = document.getElementById('petQrCodeInput');
+            var lookupBtn = document.getElementById('petQrLookupBtn');
+            var startBtn = document.getElementById('petQrStartBtn');
+            var stopBtn = document.getElementById('petQrStopBtn');
+            var readerEl = document.getElementById('petQrReader');
+            var feedbackEl = document.getElementById('petQrFeedback');
+            var resultEl = document.getElementById('petQrResult');
+
+            var scanner = null;
+            var scanning = false;
+
+            function escapeHtml(text) {
+                return String(text === undefined || text === null ? '' : text)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function val(value) {
+                return value === undefined || value === null || value === '' ? '-' : String(value);
+            }
+
+            function fmtDate(value) {
+                if (!value) return '-';
+                var d = new Date(String(value).slice(0, 10) + 'T00:00:00');
+                if (isNaN(d.getTime())) return String(value).slice(0, 10);
+                var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                return months[d.getMonth()] + ' ' + ('0' + d.getDate()).slice(-2) + ', ' + d.getFullYear();
+            }
+
+            function backendOrigin() {
+                var base = (window.PettieAdminApi && window.PettieAdminApi.API_BASE) || '/v1';
+                return String(base).replace(/\/v1\/?$/, '');
+            }
+
+            function fileHref(fileUrl) {
+                if (!fileUrl) return '';
+                var u = String(fileUrl);
+                if (/^https?:\/\//i.test(u)) return u;
+                return backendOrigin() + (u.charAt(0) === '/' ? u : '/' + u);
+            }
+
+            function showFeedback(type, message) {
+                if (!feedbackEl) { window.alert(message); return; }
+                feedbackEl.className = 'alert py-2 px-3 mt-3 alert-' + type;
+                feedbackEl.textContent = message;
+                feedbackEl.classList.remove('d-none');
+            }
+
+            function hideFeedback() {
+                if (!feedbackEl) return;
+                feedbackEl.className = 'alert d-none py-2 px-3 mt-3';
+                feedbackEl.textContent = '';
+            }
+
+            async function stopScanner() {
+                var current = scanner;
+                var wasScanning = scanning;
+                scanning = false;
+                scanner = null;
+                if (current && wasScanning) {
+                    try { await current.stop(); } catch (e) { /* already stopped */ }
+                    try { await current.clear(); } catch (e) { /* ignore */ }
+                }
+                if (stopBtn) stopBtn.classList.add('d-none');
+                if (startBtn) startBtn.classList.remove('d-none');
+                if (readerEl) {
+                    readerEl.classList.add('d-none');
+                    readerEl.innerHTML = '';
+                }
+            }
+
+            function onScanSuccess(decodedText) {
+                var code = String(decodedText || '').trim();
+                if (!code) return;
+                if (input) input.value = code;
+                stopScanner().then(function () { lookupPet(code); });
+            }
+
+            async function startScanner() {
+                hideFeedback();
+                if (typeof Html5Qrcode === 'undefined') {
+                    showFeedback('danger', 'QR scanner library failed to load. Please check your internet connection — you can still type the Health ID manually.');
+                    return;
+                }
+                if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showFeedback('danger', 'Camera scanning requires a secure context (https or http://localhost). You can still type the Health ID manually.');
+                    return;
+                }
+                if (scanning) return;
+                try {
+                    if (readerEl) {
+                        readerEl.classList.remove('d-none');
+                        readerEl.innerHTML = '';
+                    }
+                    scanner = new Html5Qrcode('petQrReader', { verbose: false });
+                    scanning = true;
+                    await scanner.start(
+                        { facingMode: 'environment' },
+                        { fps: 10, qrbox: { width: 250, height: 250 } },
+                        onScanSuccess,
+                        function () { /* per-frame decode failures are expected */ }
+                    );
+                    if (startBtn) startBtn.classList.add('d-none');
+                    if (stopBtn) stopBtn.classList.remove('d-none');
+                } catch (err) {
+                    console.error('[SCAN-PET-QR] Failed to start camera:', err);
+                    await stopScanner();
+                    showFeedback('danger', 'Could not start camera: ' + ((err && err.message) || err) + '. You can type the Health ID manually.');
+                }
+            }
+
+            function infoItem(label, value) {
+                return '<div class="col-sm-6 mb-2">' +
+                    '<div class="text-meta text-gray-600">' + escapeHtml(label) + '</div>' +
+                    '<div class="text-data-strong text-gray-800">' + escapeHtml(value) + '</div>' +
+                '</div>';
+            }
+
+            function renderPetProfile(data) {
+                if (!resultEl) return;
+                var pet = data.pet || {};
+                var owner = data.owner || {};
+                var allergies = data.pet_allergies || data.petAllergies || data.allergies || [];
+                var records = data.medical_records || data.medicalRecords || [];
+
+                var allergyNames = allergies.map(function (a) {
+                    return typeof a === 'string' ? a : (a.allergen || a.name || '');
+                }).filter(Boolean);
+
+                var allergyHtml = allergyNames.length
+                    ? '<div class="alert alert-danger py-2 px-3"><i class="fas fa-exclamation-triangle mr-1"></i><strong>Allergies:</strong> ' + escapeHtml(allergyNames.join(', ')) + '</div>'
+                    : '<div class="alert alert-success py-2 px-3"><i class="fas fa-check-circle mr-1"></i><strong>No known allergies</strong></div>';
+
+                var speciesLine = [pet.species || pet.species_name || pet.speciesName || '', pet.breed || '']
+                    .filter(function (v) { return !!v; }).join(' / ');
+                var avatarUrl = pet.avatar_url || pet.avatarUrl || '';
+                var avatarHtml = avatarUrl
+                    ? '<img src="' + escapeHtml(fileHref(avatarUrl)) + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:50%;">'
+                    : '<div class="d-flex align-items-center justify-content-center bg-light rounded-circle" style="width:72px;height:72px;"><i class="fas fa-paw text-primary" style="font-size:28px;"></i></div>';
+
+                var recordRows = records.length ? records.map(function (r) {
+                    var recordId = r.id || r.record_id || r.recordId || '';
+                    var diag = r.diagnosis || r.treatment || '-';
+                    var cond = r.condition_status || r.conditionStatus || '';
+                    return '<tr>' +
+                        '<td class="align-middle text-data-normal text-gray-800">' + escapeHtml(fmtDate(r.visit_date || r.visitDate)) + '</td>' +
+                        '<td class="align-middle text-data-normal text-gray-800">' + escapeHtml(val(r.clinic_name || r.clinicName)) + '</td>' +
+                        '<td class="align-middle"><div class="text-data-strong text-gray-800">' + escapeHtml(val(diag)) + '</div>' + (cond ? '<div class="text-meta text-gray-600">' + escapeHtml(cond) + '</div>' : '') + '</td>' +
+                        '<td class="align-middle text-data-normal text-gray-800">' + escapeHtml(val(r.record_type || r.recordType)) + '</td>' +
+                        '<td class="align-middle text-data-normal text-gray-800">' + escapeHtml(val(r.attending_vet || r.attendingVet)) + '</td>' +
+                        '<td class="align-middle">' + (recordId ? '<a class="btn btn-view" href="medical-record-detail.html?id=' + encodeURIComponent(recordId) + '">View</a>' : '-') + '</td>' +
+                    '</tr>';
+                }).join('') : '<tr><td colspan="6" class="text-center text-meta text-muted py-3">No medical records yet</td></tr>';
+
+                var weight = (pet.weight_kg !== undefined && pet.weight_kg !== null && pet.weight_kg !== '')
+                    ? (pet.weight_kg + ' kg') : '-';
+
+                resultEl.innerHTML =
+                    allergyHtml +
+                    '<div class="d-flex align-items-center flex-wrap mb-3">' + avatarHtml +
+                        '<div class="ml-3">' +
+                            '<div class="h5 mb-1 text-gray-800">' + escapeHtml(val(pet.name || pet.pet_name || pet.petName)) + '</div>' +
+                            '<div class="text-meta text-gray-600">' + escapeHtml(val(pet.health_id || pet.healthId)) + (speciesLine ? ' &middot; ' + escapeHtml(speciesLine) : '') + '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<h6 class="font-weight-bold text-gray-800 mt-3">Pet Information</h6>' +
+                    '<div class="row">' +
+                        infoItem('Species / Breed', speciesLine || '-') +
+                        infoItem('Gender', val(pet.gender)) +
+                        infoItem('Weight', weight) +
+                        infoItem('Date of Birth', fmtDate(pet.date_of_birth || pet.dateOfBirth)) +
+                        infoItem('Health ID', val(pet.health_id || pet.healthId)) +
+                        infoItem('Last Vet Visit', fmtDate(pet.last_vet_visit_date || pet.lastVetVisitDate)) +
+                    '</div>' +
+                    '<h6 class="font-weight-bold text-gray-800 mt-3">Owner</h6>' +
+                    '<div class="row">' +
+                        infoItem('Owner Name', val(owner.full_name || owner.owner_name || owner.ownerName || owner.name)) +
+                        infoItem('Phone', val(owner.phone_number || owner.phoneNumber || owner.phone)) +
+                        infoItem('Email', val(owner.email || owner.owner_email || owner.ownerEmail)) +
+                    '</div>' +
+                    '<h6 class="font-weight-bold text-gray-800 mt-4">Medical History</h6>' +
+                    '<div class="table-responsive"><table class="table table-hover table-sm align-items-center mb-0"><thead class="bg-light text-uppercase text-gray-600 text-xs font-weight-bold"><tr>' +
+                        '<th class="py-2">VISIT DATE</th><th class="py-2">CLINIC</th><th class="py-2">DIAGNOSIS</th><th class="py-2">TYPE</th><th class="py-2">VETERINARIAN</th><th class="py-2">ACTION</th>' +
+                    '</tr></thead><tbody class="text-sm">' + recordRows + '</tbody></table></div>';
+                resultEl.classList.remove('d-none');
+            }
+
+            async function lookupPet(explicitCode) {
+                var code = String(
+                    explicitCode !== undefined ? explicitCode : (input ? input.value : '')
+                ).trim();
+                if (!code) {
+                    showFeedback('danger', 'Please enter a Health ID (#PT-XXXX) or scan a Pet QR code.');
+                    if (input) input.focus();
+                    return;
+                }
+                if (!window.PettieAdminApi || typeof window.PettieAdminApi.apiFetch !== 'function') {
+                    showFeedback('danger', 'API client is not available on this page.');
+                    return;
+                }
+
+                hideFeedback();
+                if (resultEl) {
+                    resultEl.classList.add('d-none');
+                    resultEl.innerHTML = '';
+                }
+                var originalHtml = lookupBtn ? lookupBtn.innerHTML : '';
+                if (lookupBtn) { lookupBtn.disabled = true; lookupBtn.textContent = 'Looking up...'; }
+                showFeedback('info', 'Looking up pet...');
+
+                try {
+                    var res = await window.PettieAdminApi.apiFetch(
+                        '/clinic-admin/pets/lookup?code=' + encodeURIComponent(code)
+                    );
+                    renderPetProfile((res && res.data) || {});
+                    hideFeedback();
+                } catch (err) {
+                    console.error('[SCAN-PET-QR] Lookup failed:', err);
+                    showFeedback('danger', (err && err.message) || 'Pet not found for the provided code.');
+                } finally {
+                    if (lookupBtn) { lookupBtn.disabled = false; lookupBtn.innerHTML = originalHtml; }
+                }
+            }
+
+            function resetUi() {
+                if (input) input.value = '';
+                hideFeedback();
+                if (resultEl) {
+                    resultEl.classList.add('d-none');
+                    resultEl.innerHTML = '';
+                }
+            }
+
+            if (lookupBtn) lookupBtn.addEventListener('click', function () { lookupPet(); });
+            if (input) input.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    lookupPet();
+                }
+            });
+            if (startBtn) startBtn.addEventListener('click', startScanner);
+            if (stopBtn) stopBtn.addEventListener('click', function () { stopScanner(); });
+
+            if (window.jQuery) {
+                window.jQuery(modalEl).on('shown.bs.modal', function () {
+                    resetUi();
+                    if (input) input.focus();
+                });
+                window.jQuery(modalEl).on('hidden.bs.modal', function () {
+                    stopScanner();
+                });
+            }
+        })();
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,11 @@
+{
+  "BACKEND_ORIGIN": "https://pettie.indonesiacentral.cloudapp.azure.com",
+  "DEPLOYED_BACKEND_ORIGIN": "https://pettie.indonesiacentral.cloudapp.azure.com",
+  "PROFILE_IMAGE_ORIGIN": "https://pettie.indonesiacentral.cloudapp.azure.com",
+  "PAYMENT_CALLBACK_ORIGIN": "https://pettie.app",
+  "LISTEN_HOST": "0.0.0.0",
+  "LISTEN_PORT": 3000,
+  "TEST_HOST": "127.0.0.1",
+  "SMOKE_PORT": 3100
+}
+

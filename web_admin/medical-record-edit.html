@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Pettie Admin Medical Record Editor">
+    <meta name="author" content="Pettie Team">
+
+    <title>Pettie Admin - Medical Record Editor</title>
+
+    <!-- Custom fonts for this template -->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template -->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+
+    <!-- Typography scale + record editor styles (synced with detail/records pages) -->
+    <style>
+        /* Typography scale (same 4 tiers as Dashboard) */
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #2e3744;
+        }
+
+        .record-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2e3744;
+        }
+
+        .text-data-strong {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .text-meta {
+            font-size: 0.8125rem;
+        }
+
+        /* Back link */
+        .record-back-link {
+            font-size: 0.8125rem;
+            color: #858796;
+        }
+
+        .record-back-link:hover,
+        .record-back-link:focus {
+            color: #4e73df;
+            text-decoration: none;
+        }
+
+        /* Form labels: tier 2 */
+        .form-label-custom {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #5a5c69;
+            margin-bottom: 0.35rem;
+        }
+
+        /* Inputs, selects and file labels: tier 2 */
+        #recordForm .form-control,
+        #recordForm .custom-file-label {
+            font-size: 0.875rem;
+        }
+
+        /* Helper text: tier 3 */
+        .helper-text {
+            font-size: 0.8125rem;
+            color: #858796;
+        }
+
+        /* Header action buttons */
+        .btn-action {
+            height: 36px;
+            padding: 0 16px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            border-radius: 50rem;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Attached file cards */
+        .file-card {
+            border: 1px solid #e3e6f0;
+            border-radius: 12px;
+            background-color: #f8f9fc;
+            padding: 0.6rem 0.9rem;
+        }
+
+        .file-card + .file-card {
+            margin-top: 0.5rem;
+        }
+
+        .file-icon {
+            font-size: 1.125rem;
+            color: #e74a3b;
+            width: 1.25rem;
+            text-align: center;
+        }
+
+        .file-icon.file-icon-image {
+            color: #4e73df;
+        }
+
+        /* Small remove (x) button */
+        .btn-remove {
+            width: 24px;
+            height: 24px;
+            padding: 0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            line-height: 1;
+            color: #858796;
+            background-color: #fff;
+            border: 1px solid #d1d3e2;
+        }
+
+        .btn-remove:hover,
+        .btn-remove:focus {
+            color: #e74a3b;
+            background-color: #fdecea;
+            border-color: #e74a3b;
+            box-shadow: none;
+        }
+    </style>
+
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar (synced with the other admin pages) -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center py-3" href="index.html">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="sidebar-brand-text mx-2">PETTIE ADMIN</div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link" href="index.html">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Appointments -->
+            <li class="nav-item">
+                <a class="nav-link" href="appointments.html">
+                    <i class="fas fa-fw fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Service Management -->
+            <li class="nav-item">
+                <a class="nav-link" href="services.html">
+                    <i class="fas fa-fw fa-concierge-bell"></i>
+                    <span>Service Management</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Medical Records (Active) -->
+            <li class="nav-item active">
+                <a class="nav-link" href="medical-records.html">
+                    <i class="fas fa-fw fa-notes-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Clinic Settings -->
+            <li class="nav-item">
+                <a class="nav-link" href="clinic-settings.html">
+                    <i class="fas fa-fw fa-cog"></i>
+                    <span>Clinic Settings</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <span class="mr-2 d-none d-lg-inline text-gray-800 font-weight-bold text-meta" id="topbarClinicName">Clinic Admin</span>
+                                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Back link -->
+                    <a class="record-back-link d-inline-block mb-2" href="medical-records.html">
+                        <i class="fas fa-arrow-left mr-1"></i>Back to Medical Records
+                    </a>
+
+                    <form id="recordForm" novalidate>
+
+                        <!-- Page header -->
+                        <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+                            <h1 class="record-title m-0 mr-3 mb-2 mb-sm-0" id="pageTitle">Edit Medical Record &middot; #MR-1284</h1>
+                            <div class="d-flex align-items-center">
+                                <a class="btn btn-outline-secondary btn-action mr-2" href="medical-records.html">Cancel</a>
+                                <button type="submit" class="btn btn-primary btn-action">Save Record</button>
+                            </div>
+                        </div>
+
+                        <!-- Save feedback (demo) -->
+                        <div class="alert alert-success py-2 px-3 d-none" id="saveFeedback" role="alert">
+                            Record saved successfully.
+                        </div>
+
+                        <div class="row">
+
+                            <!-- Left column: clinical form -->
+                            <div class="col-lg-8">
+
+                                <!-- Card: Diagnosis & Test Results (app tab 1) -->
+                                <div class="card shadow mb-4">
+                                    <div class="card-header py-3 bg-white border-bottom-0">
+                                        <h6 class="m-0 font-weight-bold card-title">Diagnosis &amp; Test Results</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label class="form-label-custom" for="testNotesInput">Test Summary</label>
+                                            <textarea id="testNotesInput" class="form-control" rows="2"></textarea>
+                                        </div>
+
+                                        <div class="form-group mb-0">
+                                            <label class="form-label-custom d-block" for="testFilesInput">Upload Test Results (.pdf, .jpg, .png)</label>
+                                            <div class="custom-file mb-3">
+                                                <input type="file" class="custom-file-input" id="testFilesInput"
+                                                    accept=".pdf,.jpg,.jpeg,.png" multiple>
+                                                <label class="custom-file-label" for="testFilesInput">Choose files (.pdf, .jpg, .png)</label>
+                                            </div>
+                                            <div id="testFileList"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Card: Final Diagnosis & Prescription (app tab 2) -->
+                                <div class="card shadow mb-4">
+                                    <div class="card-header py-3 bg-white border-bottom-0">
+                                        <h6 class="m-0 font-weight-bold card-title">Final Diagnosis &amp; Prescription</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label class="form-label-custom" for="diagnosisInput">Diagnosis / Condition</label>
+                                            <input type="text" class="form-control" id="diagnosisInput">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label-custom" for="conditionStatus">Medical Condition Status</label>
+                                            <select class="form-control" id="conditionStatus">
+                                                <option value="Improving">Improving</option>
+                                                <option value="Stable">Stable</option>
+                                                <option value="Resolved">Resolved</option>
+                                                <option value="Under observation">Under observation</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label-custom" for="clinicalConclusion">Clinical Conclusion</label>
+                                            <textarea class="form-control" id="clinicalConclusion" rows="4"
+                                                placeholder="Describe the final clinical conclusion shown on the owner's mobile app..."></textarea>
+                                        </div>
+
+                                        <div class="form-group mb-0">
+                                            <label class="form-label-custom d-block" for="prescriptionInput">Upload Prescription File (.pdf)</label>
+                                            <div class="custom-file mb-3">
+                                                <input type="file" class="custom-file-input" id="prescriptionInput" accept=".pdf">
+                                                <label class="custom-file-label" for="prescriptionInput">Choose PDF...</label>
+                                            </div>
+                                            <div id="prescriptionFileRow" class="d-none">
+                                                <div class="file-card d-flex justify-content-between align-items-center flex-wrap">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-file-pdf file-icon mr-2" id="prescriptionIcon"></i>
+                                                        <div>
+                                                            <div class="text-data-strong text-gray-800" id="prescriptionName">Medication.pdf</div>
+                                                            <div class="text-meta text-gray-600" id="prescriptionSize">984 KB</div>
+                                                        </div>
+                                                    </div>
+                                                    <button type="button" class="btn-remove" id="removePrescriptionBtn" aria-label="Remove file">&times;</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!-- Right column: record settings -->
+                            <div class="col-lg-4">
+                                <div class="card shadow mb-4">
+                                    <div class="card-header py-3 bg-white border-bottom-0">
+                                        <h6 class="m-0 font-weight-bold card-title">Visit &amp; Record Status</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-group">
+                                            <label class="form-label-custom" for="linkedAppointment">Appointment ID</label>
+                                                <select class="form-control" id="linkedAppointment">
+                                                    <option value="">-- Select appointment --</option>
+                                                </select>
+                                            <small class="helper-text d-block mt-2">
+                                                Select the appointment ID associated with this medical record.
+                                            </small>
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label-custom" for="visitDate">Visit Date</label>
+                                            <input type="date" class="form-control" id="visitDate">
+                                        </div>
+
+                                        <div class="form-group">
+                                            <label class="form-label-custom" for="veterinarian">Veterinarian</label>
+                                            <select class="form-control" id="veterinarian">
+                                                <option value="Dr. Maya Chen">Dr. Maya Chen</option>
+                                                <option value="Dr. Arjun Patel">Dr. Arjun Patel</option>
+                                                <option value="Dr. Sophie Nguyen">Dr. Sophie Nguyen</option>
+                                                <option value="Dr. Daniel Vo">Dr. Daniel Vo</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Pettie Pet Care App 2026</span>
+                    </div>
+                </div>
+            </footer>
+            <!-- End of Footer -->
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="login.html">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="js/sb-admin-2.min.js"></script>
+    <script src="js/admin-auth.js"></script>
+
+    <!-- Medical record create/edit: real data (API /v1/clinic-admin) -->
+    <script>
+        (function () {
+            'use strict';
+
+            var params = new URLSearchParams(window.location.search || '');
+            var mode = (params.get('mode') || '').toLowerCase();
+            var recordId = (params.get('id') || '').trim();
+            var preselectedAppointmentId = (params.get('appointmentId') || '').trim();
+            var isNew = !recordId || mode === 'new';
+
+            var titleEl = document.getElementById('pageTitle');
+            var form = document.getElementById('recordForm');
+            var feedback = document.getElementById('saveFeedback');
+            var diagnosisInput = document.getElementById('diagnosisInput');
+            var conditionSelect = document.getElementById('conditionStatus');
+            var testNotesInput = document.getElementById('testNotesInput');
+            var conclusionInput = document.getElementById('clinicalConclusion');
+            var appointmentSelect = document.getElementById('linkedAppointment');
+            var visitDateInput = document.getElementById('visitDate');
+            var vetSelect = document.getElementById('veterinarian');
+
+            var testInput = document.getElementById('testFilesInput');
+            var testLabel = document.querySelector('.custom-file label[for="testFilesInput"]');
+            var testList = document.getElementById('testFileList');
+            var testFiles = []; // { file: File, name, size }
+
+            var prescriptionInput = document.getElementById('prescriptionInput');
+            var prescriptionLabel = document.querySelector('.custom-file label[for="prescriptionInput"]');
+            var prescriptionRow = document.getElementById('prescriptionFileRow');
+            var prescriptionName = document.getElementById('prescriptionName');
+            var prescriptionSize = document.getElementById('prescriptionSize');
+            var removePrescriptionBtn = document.getElementById('removePrescriptionBtn');
+            var prescriptionFile = null; // { file: File, name, size }
+
+            function showFeedback(type, message) {
+                if (!feedback) return;
+                feedback.className = 'alert py-2 px-3 alert-' + type;
+                feedback.textContent = message;
+                feedback.classList.remove('d-none');
+            }
+            function hideFeedback() {
+                if (!feedback) return;
+                feedback.className = 'alert alert-success py-2 px-3 d-none';
+                feedback.textContent = '';
+            }
+
+            function pad(value) { return ('0' + value).slice(-2); }
+            function todayIso() {
+                var d = new Date();
+                return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+            }
+            function formatSize(bytes) {
+                if (typeof bytes !== 'number' || isNaN(bytes)) return '';
+                if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+                return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+            }
+            function escapeHtml(text) {
+                return String(text)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+            function fileIconClass(name) {
+                return /\.(jpe?g|png)$/i.test(String(name || ''))
+                    ? 'fa-file-image file-icon file-icon-image'
+                    : 'fa-file-pdf file-icon';
+            }
+            function shortCode(id) {
+                if (!id) return '#MR-UNKNOWN';
+                return '#MR-' + String(id).replace(/-/g, '').slice(0, 6).toUpperCase();
+            }
+            function normalizeBookingCode(code) {
+                var c = String(code || '').trim();
+                if (!c) return '';
+                return c.charAt(0) === '#' ? c : ('#' + c);
+            }
+            function backendOrigin() {
+                var base = (window.PettieAdminApi && window.PettieAdminApi.API_BASE) || '/v1';
+                return String(base).replace(/\/v1\/?$/, '');
+            }
+            function fileHref(fileUrl) {
+                if (!fileUrl) return '#';
+                var u = String(fileUrl);
+                if (/^https?:\/\//i.test(u)) return u;
+                return backendOrigin() + (u.charAt(0) === '/' ? u : '/' + u);
+            }
+
+            function setTitle() {
+                if (!titleEl) return;
+                titleEl.textContent = isNew ? 'Create New Medical Record' : 'Edit Medical Record \u00B7 ' + shortCode(recordId);
+            }
+
+            function ensureVetOption(value) {
+                if (!vetSelect || !value) return;
+                var exists = Array.prototype.some.call(vetSelect.options, function (opt) { return opt.value === value; });
+                if (!exists) {
+                    var opt = document.createElement('option');
+                    opt.value = value;
+                    opt.textContent = value;
+                    vetSelect.appendChild(opt);
+                }
+                vetSelect.value = value;
+            }
+
+            function renderExistingAttachments(examFiles, medFiles) {
+                // Show existing server files above the pickers (read-only info)
+                if (testList) {
+                    var existingHtml = '';
+                    (examFiles || []).forEach(function (f) {
+                        var name = f.file_name || f.fileName || 'Test result';
+                        var url = fileHref(f.file_url || f.fileUrl);
+                        existingHtml += '<div class="file-card d-flex justify-content-between align-items-center">' +
+                            '<div class="d-flex align-items-center">' +
+                                '<i class="fas ' + fileIconClass(name) + ' mr-2"></i>' +
+                                '<div>' +
+                                    '<div class="text-data-strong text-gray-800">' + escapeHtml(name) + '</div>' +
+                                    '<div class="text-meta text-gray-600">Already uploaded</div>' +
+                                '</div>' +
+                            '</div>' +
+                            '<a class="btn btn-file" href="' + url + '" target="_blank" rel="noopener">View</a>' +
+                        '</div>';
+                    });
+                    testList.innerHTML = existingHtml || '<div class="text-meta text-gray-600">No test files uploaded yet.</div>';
+                }
+
+                if (medFiles && medFiles.length) {
+                    var f = medFiles[0];
+                    prescriptionFile = { existing: true, name: f.file_name || f.fileName || 'Medication.pdf', size: null, url: fileHref(f.file_url || f.fileUrl) };
+                    renderPrescription();
+                } else {
+                    renderPrescription();
+                }
+            }
+
+            // ---------- Test results (new files) ----------
+            function renderTestFiles() {
+                if (!testList) return;
+                // preserve any existing-file cards already rendered? we rebuild new-file section separately
+            }
+
+            function renderNewTestFiles() {
+                var container = document.getElementById('newTestFileList');
+                if (!container) return;
+                if (!testFiles.length) { container.innerHTML = ''; return; }
+                container.innerHTML = testFiles.map(function (item, index) {
+                    return '<div class="file-card d-flex justify-content-between align-items-center">' +
+                        '<div class="d-flex align-items-center">' +
+                            '<i class="fas ' + fileIconClass(item.name) + ' mr-2"></i>' +
+                            '<div>' +
+                                '<div class="text-data-strong text-gray-800">' + escapeHtml(item.name) + '</div>' +
+                                '<div class="text-meta text-gray-600">' + formatSize(item.size) + ' (new)</div>' +
+                            '</div>' +
+                        '</div>' +
+                        '<button type="button" class="btn-remove" data-remove-test="' + index + '" aria-label="Remove file">&times;</button>' +
+                    '</div>';
+                }).join('');
+            }
+
+            // Insert a container for new test files after existing list
+            if (testList && !document.getElementById('newTestFileList')) {
+                var newList = document.createElement('div');
+                newList.id = 'newTestFileList';
+                testList.parentNode.insertBefore(newList, testList.nextSibling);
+            }
+
+            if (testInput) {
+                testInput.addEventListener('change', function () {
+                    var picked = Array.prototype.slice.call(testInput.files || []);
+                    picked.forEach(function (file) {
+                        var duplicate = testFiles.some(function (item) { return item.name === file.name && item.size === file.size; });
+                        if (!duplicate) testFiles.push({ file: file, name: file.name, size: file.size });
+                    });
+                    testInput.value = '';
+                    if (testLabel) testLabel.textContent = 'Choose files (.pdf, .jpg, .png)';
+                    renderNewTestFiles();
+                });
+            }
+
+            document.addEventListener('click', function (event) {
+                var btn = event.target.closest('button[data-remove-test]');
+                if (!btn) return;
+                var index = Number(btn.getAttribute('data-remove-test'));
+                if (!isNaN(index)) {
+                    testFiles.splice(index, 1);
+                    renderNewTestFiles();
+                }
+            });
+
+            // ---------- Prescription (single file) ----------
+            function renderPrescription() {
+                if (!prescriptionRow) return;
+                if (!prescriptionFile) {
+                    prescriptionRow.classList.add('d-none');
+                    if (prescriptionName) prescriptionName.textContent = '';
+                    if (prescriptionSize) prescriptionSize.textContent = '';
+                    return;
+                }
+                prescriptionRow.classList.remove('d-none');
+                if (prescriptionName) prescriptionName.textContent = prescriptionFile.name;
+                if (prescriptionSize) prescriptionSize.textContent = prescriptionFile.existing ? 'Already uploaded' : formatSize(prescriptionFile.size);
+                var icon = document.getElementById('prescriptionIcon');
+                if (icon) icon.className = 'fas ' + fileIconClass(prescriptionFile.name) + ' mr-2';
+                // if existing, make name clickable
+                if (prescriptionFile.existing && prescriptionFile.url) {
+                    if (prescriptionName) {
+                        prescriptionName.innerHTML = '<a href="' + prescriptionFile.url + '" target="_blank" rel="noopener">' + escapeHtml(prescriptionFile.name) + '</a>';
+                    }
+                } else {
+                    if (prescriptionName) prescriptionName.textContent = prescriptionFile.name;
+                }
+            }
+
+            if (prescriptionInput) {
+                prescriptionInput.addEventListener('change', function () {
+                    var file = prescriptionInput.files && prescriptionInput.files[0];
+                    if (file) {
+                        prescriptionFile = { file: file, name: file.name, size: file.size, existing: false };
+                    }
+                    prescriptionInput.value = '';
+                    if (prescriptionLabel) prescriptionLabel.textContent = 'Choose PDF...';
+                    renderPrescription();
+                });
+            }
+
+            if (removePrescriptionBtn) {
+                removePrescriptionBtn.addEventListener('click', function () {
+                    prescriptionFile = null;
+                    renderPrescription();
+                });
+            }
+
+            var createAppointments = [];
+
+            function syncVisitDateFromSelectedAppointment() {
+                if (!appointmentSelect || !visitDateInput) return;
+                var selectedId = appointmentSelect.value;
+                if (!selectedId) return;
+                var appt = createAppointments.find(function (a) { return a.id === selectedId; });
+                if (!appt) return;
+                var apptDate = appt.appointment_date || appt.appointmentDate || '';
+                if (apptDate) visitDateInput.value = String(apptDate).slice(0, 10);
+            }
+
+            if (appointmentSelect) {
+                appointmentSelect.addEventListener('change', syncVisitDateFromSelectedAppointment);
+            }
+
+            async function loadAppointmentsForCreate() {
+                if (!appointmentSelect) return;
+                appointmentSelect.disabled = false;
+                appointmentSelect.innerHTML = '<option value="">-- Select appointment --</option>';
+                try {
+                    var res = await window.PettieAdminApi.apiFetch('/clinic-admin/appointments?status=ALL&limit=200');
+                    var payload = (res && res.data) || null;
+                    var rows = Array.isArray(payload) ? payload : ((payload && (payload.appointments || payload.items)) || []);
+                    createAppointments = rows;
+                    rows.forEach(function (a) {
+                        var code = normalizeBookingCode(a.booking_code || a.bookingCode || '');
+                        var label = code;
+                        var owner = a.owner_name || a.ownerName || '';
+                        var pet = a.pet_name || a.petName || '';
+                        if (owner || pet) label += ' - ' + owner + (pet ? ' / ' + pet : '');
+                        var opt = document.createElement('option');
+                        opt.value = a.id;
+                        opt.textContent = label || a.id;
+                        appointmentSelect.appendChild(opt);
+                    });
+
+                    // Đến từ nút "+ Record" (mode=new&appointmentId=...): chọn sẵn lịch hẹn đó.
+                    if (preselectedAppointmentId) {
+                        var found = createAppointments.some(function (a) { return a.id === preselectedAppointmentId; });
+                        if (found) {
+                            appointmentSelect.value = preselectedAppointmentId;
+                            appointmentSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    }
+                } catch (err) {
+                    console.error('[MEDICAL-RECORD-EDIT] Failed to load appointments:', err);
+                    showFeedback('danger', 'Failed to load appointments list. Please refresh the page.');
+                }
+            }
+
+            async function loadRecordForEdit() {
+                var res = await window.PettieAdminApi.apiFetch('/clinic-admin/medical-records/' + encodeURIComponent(recordId));
+                var r = (res && res.data) || null;
+                if (!r) throw new Error('Medical record not found');
+
+                if (diagnosisInput) diagnosisInput.value = r.diagnosis || '';
+                if (testNotesInput) testNotesInput.value = r.test_notes || r.testNotes || '';
+                if (conditionSelect && (r.condition_status || r.conditionStatus)) conditionSelect.value = r.condition_status || r.conditionStatus;
+                if (conclusionInput) {
+                    conclusionInput.value = (r.final_diagnosis && (r.final_diagnosis.notes || r.final_diagnosis.diagnosis)) || r.treatment || r.notes || '';
+                }
+                if (visitDateInput) visitDateInput.value = (r.visit_date || r.visitDate || '').slice(0, 10);
+                if (vetSelect) ensureVetOption(r.attending_vet || r.attendingVet || '');
+
+                // Appointment locked
+                if (appointmentSelect) {
+                    appointmentSelect.innerHTML = '';
+                    var opt = document.createElement('option');
+                    opt.value = r.appointment_id || r.appointmentId || '';
+                    var code = normalizeBookingCode(r.booking_code || r.bookingCode || '');
+                    opt.textContent = code || (r.appointment_id || r.appointmentId || 'No appointment');
+                    opt.selected = true;
+                    appointmentSelect.appendChild(opt);
+                    appointmentSelect.disabled = true;
+                }
+
+                // Existing attachments
+                var examFiles = [];
+                (r.examinations || []).forEach(function (ex) {
+                    (ex.attachments || []).forEach(function (f) { examFiles.push(f); });
+                });
+                var medFiles = [];
+                (r.medications || []).forEach(function (m) {
+                    (m.attachments || []).forEach(function (f) { medFiles.push(f); });
+                });
+                renderExistingAttachments(examFiles, medFiles);
+                renderNewTestFiles();
+            }
+
+            async function init() {
+                setTitle();
+                hideFeedback();
+
+                if (isNew) {
+                    if (visitDateInput) visitDateInput.value = todayIso();
+                    if (testList) testList.innerHTML = '<div class="text-meta text-gray-600">No test files uploaded yet.</div>';
+                    renderNewTestFiles();
+                    renderPrescription();
+                    await loadAppointmentsForCreate();
+                } else {
+                    try {
+                        await loadRecordForEdit();
+                    } catch (err) {
+                        console.error('[MEDICAL-RECORD-EDIT] Failed to load record:', err);
+                        window.alert((err && err.message) || 'Failed to load medical record');
+                        window.location.href = 'medical-records.html';
+                        return;
+                    }
+                }
+            }
+
+            if (form) {
+                form.addEventListener('submit', async function (event) {
+                    event.preventDefault();
+                    hideFeedback();
+
+                    var appointmentId = appointmentSelect ? appointmentSelect.value : '';
+                    if (isNew && !appointmentId) {
+                        showFeedback('danger', 'Please select an appointment.');
+                        return;
+                    }
+
+                    var visitDate = visitDateInput ? visitDateInput.value : '';
+                    if (!visitDate) {
+                        showFeedback('danger', 'Please select a visit date.');
+                        return;
+                    }
+
+                    var fd = new FormData();
+                    if (appointmentId) fd.append('appointment_id', appointmentId);
+                    fd.append('visit_date', visitDate);
+                    fd.append('attending_vet', vetSelect ? vetSelect.value : '');
+                    fd.append('diagnosis', diagnosisInput ? diagnosisInput.value.trim() : '');
+                    fd.append('condition_status', conditionSelect ? conditionSelect.value : '');
+                    var conclusion = conclusionInput ? conclusionInput.value.trim() : '';
+                    fd.append('clinical_conclusion', conclusion);
+                    fd.append('treatment', conclusion || (diagnosisInput && diagnosisInput.value.trim()) || 'Clinic visit');
+                    fd.append('test_notes', testNotesInput ? testNotesInput.value.trim() : '');
+
+                    testFiles.forEach(function (item) {
+                        if (item && item.file) fd.append('test_results', item.file, item.name);
+                    });
+                    if (prescriptionFile && prescriptionFile.file) {
+                        fd.append('prescription_file', prescriptionFile.file, prescriptionFile.name);
+                    }
+
+                    var submitBtn = form.querySelector('button[type="submit"]');
+                    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Saving...'; }
+
+                    try {
+                        var res;
+                        if (isNew) {
+                            res = await window.PettieAdminApi.apiFetch('/clinic-admin/medical-records', { method: 'POST', body: fd });
+                        } else {
+                            res = await window.PettieAdminApi.apiFetch('/clinic-admin/medical-records/' + encodeURIComponent(recordId), { method: 'PATCH', body: fd });
+                        }
+                        var saved = (res && res.data) || {};
+                        var savedId = saved.id || saved.record_id || recordId;
+                        window.location.href = 'medical-record-detail.html?id=' + encodeURIComponent(savedId);
+                    } catch (err) {
+                        console.error('[MEDICAL-RECORD-EDIT] Save failed:', err);
+                        showFeedback('danger', (err && err.message) || 'Failed to save medical record.');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                    } finally {
+                        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Save Record'; }
+                    }
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', init);
+        })();
+    </script>
+
+</body>
+
+</html>

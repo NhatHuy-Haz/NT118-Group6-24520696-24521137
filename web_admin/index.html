@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Pettie Admin Dashboard">
+    <meta name="author" content="Pettie Team">
+
+    <title>Pettie Admin - Dashboard</title>
+
+    <!-- Custom fonts for this template-->
+    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    <!-- Custom styles for this template-->
+    <link href="css/sb-admin-2.min.css" rel="stylesheet">
+
+    <!-- Custom badge and pet avatar -->
+    <style>
+        /* Uniform Number Sizing across all summary cards */
+        .metric-value {
+            font-size: 1.35rem !important;
+            font-weight: 700 !important;
+            color: #5a5c69 !important;
+            line-height: 1.2;
+        }
+
+        /* Badge Custom Styles */
+        .badge-consultation {
+            background-color: #E0F2FE;
+            color: #0369A1;
+        }
+
+        .badge-checkedin {
+            background-color: #D1FAE5;
+            color: #047857;
+        }
+
+        .badge-confirmed {
+            background-color: #E0E7FF;
+            color: #3730A3;
+        }
+
+        .badge-completed {
+            background-color: #D1FAE5;
+            color: #047857;
+        }
+
+        .badge-cancelled {
+            background-color: #FEE2E2;
+            color: #B91C1C;
+        }
+
+        .badge-pending {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+
+        .appt-filter .btn {
+            font-size: 0.8125rem;
+            padding: 0.25rem 0.6rem;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .booking-chart-wrap {
+            position: relative;
+            height: 260px;
+        }
+
+        .medical-record-item {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #e3e6f0;
+        }
+
+        .medical-record-item:last-child {
+            border-bottom: 0;
+        }
+
+        .weekly-chart-wrap {
+            position: relative;
+            height: 260px;
+        }
+
+        .pet-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Typography scale */
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #2e3744;
+        }
+
+        .text-data-strong {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .text-data-medium {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .text-data-normal {
+            font-size: 0.875rem;
+            font-weight: 400;
+        }
+
+        .text-meta {
+            font-size: 0.8125rem;
+        }
+
+        .text-meta-strong {
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        #apptTable thead th {
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        #apptTable .badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        #apptSearch {
+            font-size: 0.8125rem;
+        }
+
+        #apptFooterInfo {
+            font-size: 0.8125rem;
+        }
+
+        /* Row action: medical record (pill outline blue, same metrics as Complete) */
+        .btn-record {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            padding: 0.2rem 0.7rem;
+            line-height: 1.2;
+            border-radius: 50rem;
+            color: #4e73df;
+            background-color: #fff;
+            border: 1px solid #4e73df;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .btn-record:hover,
+        .btn-record:focus {
+            color: #224abe;
+            background-color: #eaecfb;
+            border-color: #4e73df;
+            text-decoration: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+            <!-- Sidebar - Brand -->
+            <a class="sidebar-brand d-flex align-items-center justify-content-center py-3" href="index.html">
+                <div class="sidebar-brand-icon rotate-n-15">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="sidebar-brand-text mx-2">PETTIE ADMIN</div>
+            </a>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Nav Item - Dashboard -->
+            <li class="nav-item active">
+                <a class="nav-link" href="index.html">
+                    <i class="fas fa-fw fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Appointments -->
+            <li class="nav-item">
+                <a class="nav-link" href="appointments.html">
+                    <i class="fas fa-fw fa-calendar-alt"></i>
+                    <span>Appointments</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Service Management -->
+            <li class="nav-item">
+                <a class="nav-link" href="services.html">
+                    <i class="fas fa-fw fa-concierge-bell"></i>
+                    <span>Service Management</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Medical Records -->
+            <li class="nav-item">
+                <a class="nav-link" href="medical-records.html">
+                    <i class="fas fa-fw fa-notes-medical"></i>
+                    <span>Medical Records</span>
+                </a>
+            </li>
+
+            <!-- Nav Item - Clinic Settings -->
+            <li class="nav-item">
+                <a class="nav-link" href="clinic-settings.html">
+                    <i class="fas fa-fw fa-cog"></i>
+                    <span>Clinic Settings</span>
+                </a>
+            </li>
+
+            <!-- Divider -->
+            <hr class="sidebar-divider d-none d-md-block">
+
+            <!-- Sidebar Toggler -->
+            <div class="text-center d-none d-md-inline">
+                <button class="rounded-circle border-0" id="sidebarToggle"></button>
+            </div>
+
+        </ul>
+        <!-- End of Sidebar -->
+        <!-- Content Wrapper -->
+        <div id="content-wrapper" class="d-flex flex-column">
+
+            <!-- Main Content -->
+            <div id="content">
+
+                <!-- Topbar -->
+                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+                        <i class="fa fa-bars"></i>
+                    </button>
+
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown no-arrow">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <!-- Hiển thị Tên Clinic thay cho Administrator -->
+                                <span class="mr-2 d-none d-lg-inline text-gray-800 font-weight-bold text-meta">Paws and Claws Animal Hospital</span>
+                                <img class="img-profile rounded-circle" src="img/undraw_profile.svg">
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
+                                <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
+                                    <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
+                                    Logout
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- End of Topbar -->
+                <!-- Begin Page Content -->
+                <div class="container-fluid">
+
+                    <!-- Page Heading -->
+                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                        <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+                    </div>
+
+                    <!-- Row 1: 4 Summary Metric Cards -->
+                    <div class="row">
+
+                        <!-- Card 1: Today's Appointments -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100 py-2">
+                                <div class="card-body py-2">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Today's Appointments</div>
+                                            <div class="metric-value" id="metricAppointmentsToday">24</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Medical Records -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-warning shadow h-100 py-2">
+                                <div class="card-body py-2">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Medical Records</div>
+                                            <div class="metric-value" id="metricMedicalRecords">10</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Today's Revenue -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100 py-2">
+                                <div class="card-body py-2">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Today's Revenue</div>
+                                            <div class="metric-value" id="metricRevenueToday">$450.00</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Active Services -->
+                        <div class="col-xl-3 col-md-6 mb-4">
+                            <div class="card border-left-danger shadow h-100 py-2">
+                                <div class="card-body py-2">
+                                    <div class="row no-gutters align-items-center">
+                                        <div class="col mr-2">
+                                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Active Services</div>
+                                            <div class="metric-value" id="metricActiveServices">15</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Row 2: Today's Appointments Table & Popular Services Chart -->
+                    <div class="row">
+
+                        <!-- Today's Appointments Table (8 Columns) -->
+                        <div class="col-lg-8 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title mb-2">Today's Appointments</h6>
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap">
+                                        <div class="d-flex flex-wrap appt-filter mb-1" role="group" id="apptFilters">
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill mr-2 mb-1 active" data-filter="all">All</button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill mr-2 mb-1" data-filter="upcoming">Upcoming</button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill mr-2 mb-1" data-filter="completed">Completed</button>
+                                            <button type="button" class="btn btn-sm btn-outline-primary rounded-pill mb-1" data-filter="cancelled">Cancelled</button>
+                                        </div>
+                                        <input type="search" id="apptSearch" class="form-control form-control-sm rounded-pill mb-1"
+                                            style="max-width: 210px;">
+                                    </div>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-items-center mb-0" id="apptTable">
+                                            <thead class="bg-light text-uppercase text-gray-600 text-xs font-weight-bold">
+                                                <tr>
+                                                    <th class="py-3 pl-4">ID</th>
+                                                    <th class="py-3">DATE</th>
+                                                    <th class="py-3">TIME</th>
+                                                    <th class="py-3">OWNER / PET</th>
+                                                    <th class="py-3">SERVICE</th>
+                                                    <th class="py-3">PAYMENT</th>
+                                                    <th class="py-3">STATUS</th>
+                                                    <th class="py-3">ACTIONS</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody class="text-sm">
+                                                <tr data-status="confirmed">
+                                                    <td class="align-middle pl-4 text-data-strong text-gray-800">#APT-101</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">10:00</td>
+                                                    <td class="align-middle">
+                                                        <div class="text-data-strong text-gray-800">Nhat Huy</div>
+                                                        <div class="text-meta text-gray-600">Mochi - Dog</div>
+                                                    </td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Wellness exam</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Credit Card</td>
+                                                    <td class="align-middle"><span class="badge badge-confirmed px-2 py-1 rounded">Confirmed</span></td>
+                                                </tr>
+                                                <tr data-status="completed">
+                                                    <td class="align-middle pl-4 text-data-strong text-gray-800">#APT-102</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">10:15</td>
+                                                    <td class="align-middle">
+                                                        <div class="text-data-strong text-gray-800">Emma Wilson</div>
+                                                        <div class="text-meta text-gray-600">Luna - Cat</div>
+                                                    </td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Vaccination</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Pay at Clinic</td>
+                                                    <td class="align-middle"><span class="badge badge-completed px-2 py-1 rounded">Completed</span></td>
+                                                </tr>
+                                                <tr data-status="completed">
+                                                    <td class="align-middle pl-4 text-data-strong text-gray-800">#APT-103</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">10:30</td>
+                                                    <td class="align-middle">
+                                                        <div class="text-data-strong text-gray-800">James Miller</div>
+                                                        <div class="text-meta text-gray-600">Coco - Dog</div>
+                                                    </td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Dental care</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Credit Card</td>
+                                                    <td class="align-middle"><span class="badge badge-completed px-2 py-1 rounded">Completed</span></td>
+                                                </tr>
+                                                <tr data-status="cancelled">
+                                                    <td class="align-middle pl-4 text-data-strong text-gray-800">#APT-104</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">10:45</td>
+                                                    <td class="align-middle">
+                                                        <div class="text-data-strong text-gray-800">Olivia Brown</div>
+                                                        <div class="text-meta text-gray-600">Bella - Cat</div>
+                                                    </td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Wellness exam</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Pay at Clinic</td>
+                                                    <td class="align-middle"><span class="badge badge-cancelled px-2 py-1 rounded">Cancelled</span></td>
+                                                </tr>
+                                                <tr data-status="confirmed">
+                                                    <td class="align-middle pl-4 text-data-strong text-gray-800">#APT-105</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">11:00</td>
+                                                    <td class="align-middle">
+                                                        <div class="text-data-strong text-gray-800">Noah Davis</div>
+                                                        <div class="text-meta text-gray-600">Max - Dog</div>
+                                                    </td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Digital X-Ray</td>
+                                                    <td class="align-middle text-data-normal text-gray-800">Credit Card</td>
+                                                    <td class="align-middle"><span class="badge badge-confirmed px-2 py-1 rounded">Confirmed</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center py-3">
+                                    <span class="text-meta text-muted" id="apptFooterInfo">Showing 0 of 0 appointments today</span>
+                                    <a href="appointments.html" class="text-primary text-meta font-weight-bold text-decoration-none">View All <i class="fas fa-arrow-right ml-1"></i></a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right column: Popular Services Ratio + Recent Medical Records -->
+                        <div class="col-lg-4 mb-4">
+                            <div class="card shadow mb-3">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title mb-2">Popular Services</h6>
+                                </div>
+                                <div class="card-body p-3">
+                                    <div class="d-flex align-items-center justify-content-between">
+                                        <div style="width: 125px; height: 125px; flex-shrink: 0;">
+                                            <canvas id="myPieChart"></canvas>
+                                        </div>
+                                        <div class="d-flex flex-column flex-grow-1 pl-4" id="popularServicesList">
+                                            <div class="d-flex align-items-center justify-content-between mb-1 text-meta">
+                                                <span class="d-flex align-items-center">
+                                                    <span class="legend-dot bg-primary mr-2"></span> Vaccination
+                                                </span>
+                                                <span class="text-muted font-weight-bold" id="popularServicePct0">40%</span>
+                                            </div>
+                                            <div class="d-flex align-items-center justify-content-between mb-1 text-meta">
+                                                <span class="d-flex align-items-center">
+                                                    <span class="legend-dot bg-success mr-2"></span> Grooming
+                                                </span>
+                                                <span class="text-muted font-weight-bold" id="popularServicePct1">25%</span>
+                                            </div>
+                                            <div class="d-flex align-items-center justify-content-between mb-1 text-meta">
+                                                <span class="d-flex align-items-center">
+                                                    <span class="legend-dot bg-info mr-2"></span> Health Check
+                                                </span>
+                                                <span class="text-muted font-weight-bold" id="popularServicePct2">20%</span>
+                                            </div>
+                                            <div class="d-flex align-items-center justify-content-between mb-1 text-meta">
+                                                <span class="d-flex align-items-center">
+                                                    <span class="legend-dot bg-warning mr-2"></span> Dental Care
+                                                </span>
+                                                <span class="text-muted font-weight-bold" id="popularServicePct3">10%</span>
+                                            </div>
+                                            <div class="d-flex align-items-center justify-content-between mb-1 text-meta">
+                                                <span class="d-flex align-items-center">
+                                                    <span class="legend-dot bg-danger mr-2"></span> Surgery &amp; X-Ray
+                                                </span>
+                                                <span class="text-muted font-weight-bold" id="popularServicePct4">5%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Recent Medical Records -->
+                            <div class="card shadow">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title mb-2">Medical Records</h6>
+                                </div>
+                                <div class="card-body py-2" id="medicalRecordsList">
+                                    <div class="text-center text-meta text-muted py-3">Loading medical records...</div>
+                                </div>
+                                <div class="card-footer bg-white border-top-0 text-right py-2">
+                                    <a href="medical-records.html" class="text-meta font-weight-bold text-primary text-decoration-none">View All <i class="fas fa-arrow-right ml-1"></i></a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Row 3: Today's Booking Capacity & Weekly Bookings/Revenue -->
+                    <div class="row">
+
+                        <!-- Today's Booking Capacity -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title mb-2">Today's Booking</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="booking-chart-wrap">
+                                        <canvas id="bookingCapacityChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Weekly Bookings & Revenue -->
+                        <div class="col-lg-6 mb-4">
+                            <div class="card shadow h-100">
+                                <div class="card-header py-3 bg-white border-bottom-0">
+                                    <h6 class="m-0 font-weight-bold card-title mb-2">Weekly Bookings &amp; Revenue</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="weekly-chart-wrap">
+                                        <canvas id="weeklyBookingsChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+                <!-- /.container-fluid -->
+
+            </div>
+            <!-- End of Main Content -->
+            <!-- Footer -->
+            <footer class="sticky-footer bg-white">
+                <div class="container my-auto">
+                    <div class="copyright text-center my-auto">
+                        <span>Copyright &copy; Pettie Pet Care App 2026</span>
+                    </div>
+                </div>
+            </footer>
+
+        </div>
+        <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
+                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
+                    <a class="btn btn-primary" href="login.html">Logout</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap core JavaScript-->
+    <script src="vendor/jquery/jquery.min.js"></script>
+    <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Core plugin JavaScript-->
+    <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+
+    <!-- Custom scripts for all pages-->
+    <script src="js/sb-admin-2.min.js"></script>
+
+    <!-- Page level plugins -->
+    <script src="vendor/chart.js/Chart.min.js"></script>
+
+    <script src="js/demo/chart-pie-demo.js"></script>
+    <script src="js/demo/dashboard-extras.js"></script>
+
+    <!-- Admin session guard + topbar identity + logout -->
+    <script src="js/admin-auth.js"></script>
+
+    <!-- Clinic Admin: live dashboard data (API /v1/clinic-admin/dashboard) -->
+    <script>
+        (function () {
+            'use strict';
+
+            function money(value) {
+                return '$' + Number(value || 0).toFixed(2);
+            }
+
+            function badgeClass(status) {
+                var s = String(status || '').toLowerCase();
+                if (s === 'completed') return 'badge-completed';
+                if (s === 'cancelled') return 'badge-cancelled';
+                return 'badge-confirmed';
+            }
+
+            function badgeHtml(status) {
+                var label = String(status || '').toUpperCase();
+                return '<span class="badge ' + badgeClass(status) + ' px-2 py-1 rounded">' + label + '</span>';
+            }
+
+            function fmtDate(value) {
+                if (!value) return '';
+                var d = new Date(value);
+                if (isNaN(d.getTime())) return String(value).slice(0, 10);
+                var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                return months[d.getMonth()] + ' ' + ('0' + d.getDate()).slice(-2) + ', ' + d.getFullYear();
+            }
+
+            function fmtTime(value) {
+                return value ? String(value).slice(0, 5) : '';
+            }
+
+            function relLabel(dateStr) {
+                var today = new Date();
+                var target = dateStr ? new Date(dateStr) : null;
+                if (!target || isNaN(target.getTime())) return '';
+                var days = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()) - new Date(target.getFullYear(), target.getMonth(), target.getDate())) / 86400000);
+                if (days === 0) return 'Today';
+                if (days === 1) return 'Yesterday';
+                if (days > -1 && days < 7) return days + ' days ago';
+                return fmtDate(dateStr);
+            }
+
+            function apptRowHtml(row) {
+                var status = row.status || 'UNKNOWN';
+                var ownerName = row.owner_name || '';
+                var petName = row.pet_name || '';
+                var species = row.species_name || '';
+                var serviceName = row.service_name || '';
+                var paymentMethod = row.payment_method || '';
+                var paymentStatus = row.payment_status || row.paymentStatus || '';
+                if (paymentMethod === 'Pay at Clinic' && paymentStatus) {
+                    paymentMethod += ' &middot; ' + paymentStatus;
+                }
+                var totalPrice = Number(row.total_price) || 0;
+                var time = fmtTime(row.appointment_time);
+                var dateLabel = row.appointment_date ? fmtDate(row.appointment_date) : '';
+                var petLabel = petName + (species ? ' - ' + species : '');
+                var statusUpper = String(status).toUpperCase();
+                var actionBtn = '';
+                if (statusUpper === 'CONFIRMED') {
+                    actionBtn = '<button type="button" class="btn btn-complete btn-sm btn-success px-2 py-1 mr-1" data-action="complete" data-id="' + row.id + '">Complete</button>';
+                } else if (statusUpper === 'COMPLETED') {
+                    var medicalRecordId = row.medical_record_id || row.medicalRecordId || '';
+                    actionBtn = medicalRecordId
+                        ? '<a class="btn btn-record" href="medical-record-detail.html?id=' + encodeURIComponent(medicalRecordId) + '">View Record</a>'
+                        : '<a class="btn btn-record" href="medical-record-edit.html?mode=new&appointmentId=' + encodeURIComponent(row.id || '') + '">+ Record</a>';
+                }
+
+                return '<tr data-status="' + String(status).toLowerCase() + '" data-date="' + (row.appointment_date || '') + '">' +
+                    '<td class="align-middle pl-4 text-data-strong text-gray-800">' + (row.booking_code || '#') + '</td>' +
+                    '<td class="align-middle text-data-normal text-gray-800">' + fmtDate(row.appointment_date) + '</td>' +
+                    '<td class="align-middle text-data-normal text-gray-800">' + fmtTime(row.appointment_time) + '</td>' +
+                    '<td class="align-middle">' +
+                    '<div class="text-data-strong text-gray-800">' + ownerName + '</div>' +
+                    '<div class="text-meta text-gray-600">' + petLabel + '</div>' +
+                    '</td>' +
+                    '<td class="align-middle text-data-normal text-gray-800">' + serviceName + '</td>' +
+                    '<td class="align-middle text-data-normal text-gray-800">' + paymentMethod + '</td>' +
+                    '<td class="align-middle">' + badgeHtml(status) + '</td>' +
+                    '<td class="align-middle pr-4">' + actionBtn + '</td>' +
+                    '</tr>';
+            }
+
+            function renderTodayAppointments(list) {
+                var tbody = document.querySelector('#apptTable tbody');
+                if (!tbody) return;
+                var rows = list || [];
+                if (!rows.length) {
+                    tbody.innerHTML = '<tr><td colspan="8" class="text-center text-meta text-muted py-4">No appointments today</td></tr>';
+                } else {
+                    tbody.innerHTML = rows.map(apptRowHtml).join('');
+                }
+                var footer = document.getElementById('apptFooterInfo');
+                if (footer) {
+                    footer.textContent = 'Showing ' + rows.length + ' of ' + rows.length + ' appointments today';
+                }
+                if (window.__applyDashboardAppointmentFilters) window.__applyDashboardAppointmentFilters();
+            }
+
+            function renderMedicalRecords(list) {
+                var container = document.getElementById('medicalRecordsList');
+                if (!container) return;
+                var records = list || [];
+                if (!records.length) {
+                    container.innerHTML = '<div class="text-center text-meta text-muted py-3">No medical records yet</div>';
+                    return;
+                }
+                var html = '';
+                records.forEach(function (record) {
+                    var dateLabel = relLabel(record.visit_date);
+                    var treatment = record.treatment || record.record_type || 'Visit';
+                    var vet = record.attending_vet || record.attendingVet || '';
+                    var serviceName = record.treatment ? String(record.treatment) : String(treatment);
+                    var detailUrl = 'medical-record-detail.html?id=' + encodeURIComponent(record.id || '');
+                    html += '<div class="medical-record-item">' +
+                        '<div class="flex-grow-1">' +
+                            '<div class="text-data-strong text-gray-800">' + (record.pet_name || '') + '</div>' +
+                            '<div class="text-meta text-gray-600">' + (serviceName) + (vet ? ' - ' + vet : '') + '</div>' +
+                        '</div>' +
+                        '<div class="ml-3 text-right">' +
+                            '<div class="text-meta text-muted">' + dateLabel + '</div>' +
+                            '<a class="text-primary small font-weight-bold" href="' + detailUrl + '">View</a>' +
+                        '</div>' +
+                    '</div>';
+                });
+                container.innerHTML = html;
+            }
+
+            async function loadPopularServices(topServices) {
+                var list = document.getElementById('popularServicesList');
+                var top = (topServices || []).slice(0, 5);
+                var colors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'];
+                var total = 0;
+                top.forEach(function (s) { total += Number(s.bookingCount || s.booking_count || 0); });
+
+                if (list) {
+                    if (!top.length) {
+                        list.innerHTML = '<div class="text-meta text-muted">No service data yet</div>';
+                    } else {
+                        list.innerHTML = top.map(function (s, i) {
+                            var count = Number(s.bookingCount || s.booking_count || 0);
+                            var pct = total > 0 ? (Math.round((count / total) * 1000) / 10) : 0;
+                            var name = s.serviceName || s.service_name || 'Service';
+                            return '<div class="d-flex align-items-center justify-content-between mb-1 text-meta">' +
+                                '<span class="d-flex align-items-center">' +
+                                    '<span class="legend-dot mr-2" style="background-color:' + colors[i % colors.length] + ';"></span> ' + name +
+                                '</span>' +
+                                '<span class="text-muted font-weight-bold">' + pct + '%</span>' +
+                            '</div>';
+                        }).join('');
+                    }
+                }
+
+                if (window.myPieChart) {
+                    var labels = top.map(function (s) { return s.serviceName || s.service_name || 'Service'; });
+                    var values = top.map(function (s) { return Number(s.bookingCount || s.booking_count || 0); });
+                    window.myPieChart.data.labels = labels.length ? labels : ['No data'];
+                    window.myPieChart.data.datasets[0].data = values.length ? values : [1];
+                    window.myPieChart.data.datasets[0].backgroundColor = labels.length ? colors.slice(0, values.length) : ['#e3e6f0'];
+                    window.myPieChart.data.datasets[0].hoverBackgroundColor = labels.length ? colors.slice(0, values.length) : ['#d1d3e2'];
+                    window.myPieChart.update();
+                }
+            }
+
+            async function updateAppointmentStatus(id, status) {
+                if (!id) return;
+                try {
+                    var res = await window.PettieAdminApi.apiFetch('/clinic-admin/appointments/' + id + '/status', {
+                        method: 'PATCH',
+                        body: { status: status }
+                    });
+                    if (res && res.success) {
+                        await loadDashboard();
+                    }
+                } catch (err) {
+                    console.error('[DASHBOARD] Status update failed:', err);
+                }
+            }
+
+            document.addEventListener('click', function (event) {
+                var btn = event.target.closest('button[data-action="complete"]');
+                if (!btn) return;
+                event.preventDefault();
+                var id = btn.getAttribute('data-id');
+                var row = btn.closest('tr');
+                if (row && row.getAttribute('data-status') === 'confirmed') {
+                    updateAppointmentStatus(id, 'COMPLETED');
+                }
+            });
+
+            document.addEventListener('click', function (event) {
+                var item = event.target.closest('[data-record-id]');
+                if (!item) return;
+                var recordId = item.getAttribute('data-record-id');
+                if (recordId) window.location.href = 'medical-record-detail.html?id=' + encodeURIComponent(recordId);
+            });
+
+            async function loadDashboard() {
+                try {
+                    var res = await window.PettieAdminApi.apiFetch('/clinic-admin/dashboard');
+                    var data = (res && res.data) || {};
+
+                    var stats = data.stats || {};
+                    var apptsMetric = document.getElementById('metricAppointmentsToday');
+                    if (apptsMetric) apptsMetric.textContent = String(Number(stats.totalAppointments) || 0);
+
+                    var recordsMetric = document.getElementById('metricMedicalRecords');
+                    if (recordsMetric) recordsMetric.textContent = String((data.recentMedicalRecords || []).length);
+
+                    var revenueMetric = document.getElementById('metricRevenueToday');
+                    if (revenueMetric) revenueMetric.textContent = money(stats.estimatedRevenue);
+
+                    var servicesMetric = document.getElementById('metricActiveServices');
+                    if (servicesMetric) servicesMetric.textContent = String(Number(stats.activeServices) || 0);
+
+                    await loadPopularServices(data.topServices);
+
+                    renderTodayAppointments(data.todayAppointments);
+                    renderMedicalRecords(data.recentMedicalRecords);
+
+                    if (typeof window.updateDashboardExtraCharts === 'function') {
+                        window.updateDashboardExtraCharts(
+                            data.todayHourlyBookings || data.today_hourly_bookings || [],
+                            data.weeklyStats || data.weekly_stats || [],
+                            data.maxSlotsPerHour || data.max_slots_per_hour || 4
+                        );
+                    }
+                } catch (err) {
+                    console.error('[DASHBOARD] Failed to load dashboard data:', err);
+                }
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                loadDashboard();
+            });
+        })();
+    </script>
+
+</body>
+
+</html>

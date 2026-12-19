@@ -1,0 +1,553 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/startup">
+
+    <!-- Startup -->
+    <fragment
+        android:id="@+id/startup"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.onboarding.startup"
+        tools:layout="@layout/fragment_startup">
+        <action
+            android:id="@+id/action_startup_to_onboarding_one"
+            app:destination="@id/startup_onboarding_one" />
+    </fragment>
+
+    <!-- Onboarding One -->
+    <fragment
+        android:id="@+id/startup_onboarding_one"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.onboarding.startup_onboarding_one"
+        tools:layout="@layout/fragment_startup_onboarding_one">
+        <action
+            android:id="@+id/action_onboarding_one_to_two"
+            app:destination="@id/startup_onboarding_two" />
+        <action
+            android:id="@+id/action_onboarding_one_to_login"
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/startup"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Onboarding Two -->
+    <fragment
+        android:id="@+id/startup_onboarding_two"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.onboarding.startup_onboarding_two"
+        tools:layout="@layout/fragment_startup_onboarding_two">
+        <action
+            android:id="@+id/action_onboarding_two_to_three"
+            app:destination="@id/startup_onboarding_three" />
+        <action
+            android:id="@+id/action_onboarding_two_to_login"
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/startup"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Onboarding Three -->
+    <fragment
+        android:id="@+id/startup_onboarding_three"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.onboarding.startup_onboarding_three"
+        tools:layout="@layout/fragment_startup_onboarding_three">
+        <action
+            android:id="@+id/action_onboarding_three_to_login"
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/startup"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- LOGIN FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_login"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.auth.auth_login"
+        android:label="auth_login"
+        tools:layout="@layout/fragment_auth_login">
+
+        <action
+            android:id="@+id/action_auth_login_to_auth_signup"
+            app:destination="@id/auth_signup" />
+
+        <action
+            android:id="@+id/action_auth_login_to_auth_forgot_pwd"
+            app:destination="@id/auth_forgot_pwd" />
+
+        <action
+            android:id="@+id/action_auth_login_to_home"
+            app:destination="@id/home"
+            app:popUpTo="@id/auth_login"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- SIGNUP FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_signup"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.auth.auth_signup"
+        android:label="auth_signup"
+        tools:layout="@layout/fragment_auth_signup">
+        <action
+            android:id="@+id/action_auth_signup_to_home"
+            app:destination="@id/home"
+            app:popUpTo="@id/auth_login"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- FORGOT PASSWORD FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_forgot_pwd"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.auth.auth_forgot_pwd"
+        android:label="auth_forgot_pwd"
+        tools:layout="@layout/fragment_auth_forgot_pwd">
+
+        <action
+            android:id="@+id/action_auth_forgot_pwd_to_auth_otp"
+            app:destination="@id/auth_otp" />
+    </fragment>
+
+    <!-- OTP FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_otp"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.auth.auth_otp_verification"
+        android:label="auth_otp"
+        tools:layout="@layout/fragment_auth_otp_verification">
+
+        <action
+            android:id="@+id/action_auth_otp_to_auth_new_pwd"
+            app:destination="@id/auth_new_pwd" />
+    </fragment>
+
+    <!-- NEW PASSWORD FRAGMENT -->
+    <fragment
+        android:id="@+id/auth_new_pwd"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.auth.auth_new_pwd"
+        android:label="auth_new_pwd"
+        tools:layout="@layout/fragment_auth_new_pwd">
+
+        <action
+            android:id="@+id/action_auth_new_pwd_to_auth_login"
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/auth_login"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Profile User Fragment -->
+    <fragment
+        android:id="@+id/profile_user"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.profile.profile_user"
+        android:label="profile_user"
+        tools:layout="@layout/fragment_profile_user">
+
+        <action
+            android:id="@+id/action_profile_user_to_profile_user_edit"
+            app:destination="@id/profile_user_edit" />
+
+        <action
+            android:id="@+id/action_profile_user_to_profile_pet"
+            app:destination="@id/profile_pet" />
+
+        <action
+            android:id="@+id/action_profile_user_to_auth_login"
+            app:destination="@id/auth_login"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- Profile User Edit Fragment -->
+    <fragment
+        android:id="@+id/profile_user_edit"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.profile.profile_user_edit"
+        android:label="profile_user_edit"
+        tools:layout="@layout/fragment_profile_user_edit" />
+
+    <!-- Profile Pet List Fragment -->
+    <fragment
+        android:id="@+id/profile_pet"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.pet.profile_pet"
+        android:label="profile_pet"
+        tools:layout="@layout/fragment_profile_pet">
+
+        <action
+            android:id="@+id/action_profile_pet_to_profile_pet_add"
+            app:destination="@id/profile_pet_add" />
+
+        <action
+            android:id="@+id/action_profile_pet_to_profile_pet_detail"
+            app:destination="@id/profile_pet_edit" />
+    </fragment>
+
+    <!-- Profile Pet Detail Fragment (Sá»­ dá»¥ng class profile_pet_edit) -->
+    <fragment
+        android:id="@+id/profile_pet_edit"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.pet.profile_pet_edit"
+        android:label="profile_pet_detail"
+        tools:layout="@layout/fragment_profile_pet_edit">
+
+        <action
+            android:id="@+id/action_profile_pet_detail_to_profile_pet_edit_detail"
+            app:destination="@id/profile_pet_edit_detail" />
+    </fragment>
+
+    <!-- Profile Pet Edit Detail Fragment  -->
+    <fragment
+        android:id="@+id/profile_pet_edit_detail"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.pet.profile_pet_edit_detail"
+        android:label="profile_pet_edit_detail"
+        tools:layout="@layout/fragment_profile_pet_edit_detail" />
+
+    <!-- Profile Pet Add Fragment  -->
+    <fragment
+        android:id="@+id/profile_pet_add"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.pet.profile_pet_add"
+        android:label="profile_pet_add"
+        tools:layout="@layout/fragment_profile_pet_add" />
+
+    <!-- FINDING CLINIC FRAGMENT -->
+    <fragment
+        android:id="@+id/finding_clinic"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.clinic.finding_clinic"
+        android:label="finding_clinic"
+        tools:layout="@layout/fragment_finding_clinic">
+
+        <action
+            android:id="@+id/action_finding_clinic_to_clinic_detail"
+            app:destination="@id/clinic_detail" />
+
+        <action
+            android:id="@+id/action_finding_clinic_to_upcoming_appointment"
+            app:destination="@id/upcoming_appointment" />
+
+        <action
+            android:id="@+id/action_finding_clinic_to_map"
+            app:destination="@id/clinic_map" />
+    </fragment>
+
+    <!-- CLINIC MAP FRAGMENT -->
+    <fragment
+        android:id="@+id/clinic_map"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.clinic.ClinicMapFragment"
+        android:label="clinic_map"
+        tools:layout="@layout/fragment_clinic_map">
+
+        <action
+            android:id="@+id/action_clinic_map_to_clinic_detail"
+            app:destination="@id/clinic_detail" />
+    </fragment>
+
+    <!-- CLINIC DETAIL FRAGMENT -->
+    <fragment
+        android:id="@+id/clinic_detail"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.clinic.clinic_detail"
+        android:label="clinic_detail"
+        tools:layout="@layout/fragment_clinic_detail">
+
+        <action
+            android:id="@+id/action_clinic_detail_to_review"
+            app:destination="@id/review" />
+
+        <action
+            android:id="@+id/action_clinic_detail_to_upcoming_appointment"
+            app:destination="@id/upcoming_appointment" />
+        <action
+            android:id="@+id/action_clinic_detail_to_booking"
+            app:destination="@id/booking" />
+        <action
+            android:id="@+id/action_clinic_detail_to_view_service"
+            app:destination="@id/view_service" />
+        <action
+            android:id="@+id/action_clinic_detail_to_map"
+            app:destination="@id/clinic_map" />
+    </fragment>
+
+    <!-- UPCOMING APPOINTMENT FRAGMENT -->
+    <fragment
+        android:id="@+id/upcoming_appointment"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.appointment.upcoming_appointment"
+        android:label="upcoming_appointment"
+        tools:layout="@layout/fragment_upcoming_appointment">
+
+        <action
+            android:id="@+id/action_upcoming_appointment_to_booking"
+            app:destination="@id/booking" />
+
+        <action
+            android:id="@+id/action_upcoming_appointment_to_reschedule"
+            app:destination="@id/reschedule" />
+
+        <action
+            android:id="@+id/action_upcoming_appointment_to_cancel"
+            app:destination="@id/cancel" />
+
+        <action
+            android:id="@+id/action_upcoming_appointment_to_history_appointment"
+            app:destination="@id/history_appointment"
+            app:popUpTo="@id/upcoming_appointment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- HISTORY APPOINTMENT FRAGMENT -->
+    <fragment
+        android:id="@+id/history_appointment"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.appointment.history_appointment"
+        android:label="history_appointment"
+        tools:layout="@layout/fragment_history_appointment">
+
+        <action
+            android:id="@+id/action_history_appointment_to_booking"
+            app:destination="@id/booking" />
+
+        <action
+            android:id="@+id/action_history_appointment_to_review"
+            app:destination="@id/review" />
+
+        <action
+            android:id="@+id/action_history_appointment_to_write_review"
+            app:destination="@id/write_review" />
+
+        <action
+            android:id="@+id/action_history_appointment_to_upcoming_appointment"
+            app:destination="@id/upcoming_appointment"
+            app:popUpTo="@id/history_appointment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- BOOKING FRAGMENT -->
+    <fragment
+        android:id="@+id/booking"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.booking.booking"
+        android:label="booking"
+        tools:layout="@layout/fragment_booking">
+
+        <action
+            android:id="@+id/action_booking_to_payment"
+            app:destination="@id/payment" />
+
+        <action
+            android:id="@+id/action_booking_to_view_service"
+            app:destination="@id/view_service" />
+    </fragment>
+
+    <!-- VIEW SERVICE BOTTOM SHEET -->
+    <dialog
+        android:id="@+id/view_service"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.clinic.view_service"
+        android:label="view_service"
+        tools:layout="@layout/fragment_view_service">
+        <action
+            android:id="@+id/action_view_service_to_booking"
+            app:destination="@id/booking" />
+    </dialog>
+
+    <!-- PAYMENT FRAGMENT -->
+    <fragment
+        android:id="@+id/payment"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.payment.payment"
+        android:label="payment"
+        tools:layout="@layout/fragment_payment">
+
+        <action
+            android:id="@+id/action_payment_to_confirmation"
+            app:destination="@id/confirmation" />
+    </fragment>
+
+    <!-- CONFIRMATION FRAGMENT -->
+    <fragment
+        android:id="@+id/confirmation"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.booking.confirmation"
+        android:label="confirmation"
+        tools:layout="@layout/fragment_confirmation">
+
+        <action
+            android:id="@+id/action_confirmation_to_upcoming_appointment"
+            app:destination="@id/upcoming_appointment"
+            app:popUpTo="@id/finding_clinic"
+            app:popUpToInclusive="false" />
+    </fragment>
+
+    <!-- REVIEW FRAGMENT -->
+    <fragment
+        android:id="@+id/review"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.appointment.review"
+        android:label="review"
+        tools:layout="@layout/fragment_review">
+
+    </fragment>
+
+    <!-- WRITE REVIEW BOTTOM SHEET -->
+    <dialog
+        android:id="@+id/write_review"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.appointment.write_review"
+        android:label="write_review"
+        tools:layout="@layout/fragment_write_review" />
+
+    <!-- CANCEL BOTTOM SHEET -->
+    <dialog
+        android:id="@+id/cancel"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.booking.cancel"
+        android:label="cancel"
+        tools:layout="@layout/fragment_cancel">
+
+        <action
+            android:id="@+id/action_cancel_to_history_appointment"
+            app:destination="@id/history_appointment"
+            app:popUpTo="@id/upcoming_appointment"
+            app:popUpToInclusive="true" />
+    </dialog>
+
+    <!-- RESCHEDULE FRAGMENT -->
+    <fragment
+        android:id="@+id/reschedule"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.booking.reschedule"
+        android:label="reschedule"
+        tools:layout="@layout/fragment_booking">
+
+        <action
+            android:id="@+id/action_reschedule_to_upcoming_appointment"
+            app:destination="@id/upcoming_appointment"
+            app:popUpTo="@id/upcoming_appointment"
+            app:popUpToInclusive="true" />
+
+        <action
+            android:id="@+id/action_reschedule_to_view_service"
+            app:destination="@id/view_service" />
+    </fragment>
+
+    <!-- HOME SCREEN -->
+    <fragment
+        android:id="@+id/home"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.home.home"
+        android:label="fragment_home"
+        tools:layout="@layout/fragment_home">
+
+        <action
+            android:id="@+id/action_home_to_home_chat"
+            app:destination="@id/home_chat" />
+        <action
+            android:id="@+id/action_home_to_schedule_care"
+            app:destination="@id/schedule_care" />
+        <action
+            android:id="@+id/action_home_to_schedule_meeting"
+            app:destination="@id/schedule_meeting" />
+    </fragment>
+
+    <!-- HOME CHAT SCREEN -->
+    <fragment
+        android:id="@+id/home_chat"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.home.home_chat"
+        android:label="fragment_home_chat"
+        tools:layout="@layout/fragment_home_chat" />
+
+    <!-- SCHEDULE CARE SCREEN -->
+    <fragment
+        android:id="@+id/schedule_care"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.schedule.schedule_care"
+        android:label="schedule_care"
+        tools:layout="@layout/fragment_schedule_care">
+        <action
+            android:id="@+id/action_schedule_care_to_schedule_meeting"
+            app:destination="@id/schedule_meeting" />
+        <action
+            android:id="@+id/action_schedule_care_to_schedule_add"
+            app:destination="@id/schedule_add" />
+    </fragment>
+
+    <!-- SCHEDULE MEETING SCREEN -->
+    <fragment
+        android:id="@+id/schedule_meeting"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.schedule.schedule_meeting"
+        android:label="schedule_meeting"
+        tools:layout="@layout/fragment_schedule_meeting">
+        <action
+            android:id="@+id/action_schedule_meeting_to_schedule_care"
+            app:destination="@id/schedule_care" />
+    </fragment>
+
+    <!-- SCHEDULE ADD SCREEN (BOTTOM SHEET DIALOG) -->
+    <dialog
+        android:id="@+id/schedule_add"
+        android:name="com.example.nt118_group6_24520696_24521137.feature.schedule.schedule_add"
+        android:label="schedule_add"
+        tools:layout="@layout/fragment_schedule_add" />
+
+    <!-- HEALTH MAIN SCREEN -->
+    <fragment
+        android:id="@+id/health"
+        android:name="com.example.nt118_group6_24520696_24521137.ui.health.HealthFragment"
+        android:label="fragment_health"
+        tools:layout="@layout/fragment_health">
+
+        <action
+            android:id="@+id/action_health_to_health_qr"
+            app:destination="@id/health_qr" />
+
+        <action
+            android:id="@+id/action_health_to_health_test"
+            app:destination="@id/health_test" />
+    </fragment>
+
+    <!-- HEALTH QR SCREEN -->
+    <fragment
+        android:id="@+id/health_qr"
+        android:name="com.example.nt118_group6_24520696_24521137.ui.health.HealthQrFragment"
+        android:label="fragment_health_qr"
+        tools:layout="@layout/fragment_health_qr">
+
+        <argument
+            android:name="petId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+    </fragment>
+
+    <!-- HEALTH TEST SCREEN (DIAGNOSIS & TESTS) -->
+    <fragment
+        android:id="@+id/health_test"
+        android:name="com.example.nt118_group6_24520696_24521137.ui.health.HealthTestFragment"
+        android:label="fragment_health_test"
+        tools:layout="@layout/fragment_health_test">
+
+        <argument
+            android:name="recordId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <argument
+            android:name="appointmentId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <action
+            android:id="@+id/action_health_test_to_health_medication"
+            app:destination="@id/health_medication"
+            app:popUpTo="@id/health"
+            app:popUpToInclusive="false" />
+    </fragment>
+
+    <!-- HEALTH MEDICATION SCREEN (FINAL DIAGNOSIS) -->
+    <fragment
+        android:id="@+id/health_medication"
+        android:name="com.example.nt118_group6_24520696_24521137.ui.health.HealthMedicationFragment"
+        android:label="fragment_health_medication"
+        tools:layout="@layout/fragment_health_medication">
+
+        <argument
+            android:name="recordId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <argument
+            android:name="appointmentId"
+            app:argType="string"
+            app:nullable="true"
+            android:defaultValue="@null" />
+
+        <action
+            android:id="@+id/action_health_medication_to_health_test"
+            app:destination="@id/health_test"
+            app:popUpTo="@id/health"
+            app:popUpToInclusive="false" />
+    </fragment>
+
+</navigation>
